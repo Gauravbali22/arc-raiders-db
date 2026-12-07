@@ -1,8 +1,8 @@
 {
- "contenuti": 1,
+ "contenuti": 2,
  "app": 1,
- "data": "2026-12-07",
- "note": "Prima versione dell'app.",
+ "data": "2026-12-08",
+ "note": "Nuove schede in «Strumenti»: Lista della spesa, Piano del raid, Valore dello zaino, Eventi e avvisi, Il mio profilo. Dati aggiornati.",
  "note_app": "",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "",

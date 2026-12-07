@@ -849,7 +849,7 @@ function route(){
  if(!D)return;const h=location.hash.slice(1);const prev=LASTH;LASTH=h;if(FIRST){FIRST=false;renderAll()}
  const tab=TABS.find(t=>t[0]===h);
  if(tab){if(h===TAB&&!$('#q').value.trim()&&$('#grid').children.length){showDetail('');$('#det').classList.remove('open');return}
-  if(prev&&TABS.find(t=>t[0]===prev))SCR[prev]=scrollY;TAB=h;LIMIT=120;$('#q').value='';renderAll();showDetail('');const y=SCR[h]||0;requestAnimationFrame(()=>scrollTo(0,y));return}
+  if(prev&&TABS.find(t=>t[0]===prev))SCR[prev]=scrollY;TAB=h;LIMIT=120;$('#q').value='';renderAll();showDetail('');const y=SCR[h]||0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));return}
  if(/^[ipbmqhjvc]-/.test(h)){const t={i:null,p:'progetti',b:'nemici',m:'mappe',q:'missioni',h:'rifugio',j:'rifugio',v:'venditori',c:'condizioni'}[h[0]];
   if(h[0]==='i'){const e=D.items[fromH(h.slice(2))];if(e&&!$('#q').value.trim()){const nt={arma:'armi',mat:'materiali',ogg:'oggetti'}[e.k];if(nt!==TAB){TAB=nt;renderAll()}}}
   else if(t&&t!==TAB&&!$('#q').value.trim()){TAB=t;renderAll()}
@@ -919,6 +919,308 @@ let got=0;const loadPack=(i,t=0)=>fetch('immagini-'+i+'.json',{cache:t?'reload':
 fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
+
+/*TOOLS-START*/
+// ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
+(function(){
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const TL={spesa:LS('arc-db-spesa',[]),inv:LS('arc-db-inv',{}),zaino:LS('arc-db-zaino',{}),evfav:LS('arc-db-evfav',[]),lead:LS('arc-db-evlead',10),at:LS('arc-db-at',{}),raid:LS('arc-db-raid',{m:'diga',t:[]}),deep:LS('arc-db-deep',false),bench:LS('arc-db-bench',{})};
+window.TL=TL;
+const save=k=>SS({spesa:'arc-db-spesa',inv:'arc-db-inv',zaino:'arc-db-zaino',evfav:'arc-db-evfav',lead:'arc-db-evlead',at:'arc-db-at',raid:'arc-db-raid',deep:'arc-db-deep',bench:'arc-db-bench'}[k],TL[k]);
+const fmt=n=>Number(n||0).toLocaleString('it-IT');
+const IT=id=>D&&D.items[id];
+const nm=id=>(IT(id)||{}).n||id;
+const ROM=['I','II','III','IV','V'];
+
+// ---------- tabs
+TABS.splice(TABS.findIndex(t=>t[0]==='armi'),0,['spesa','Lista della spesa'],['raid','Piano del raid'],['zaino','Valore dello zaino'],['eventi','Eventi e avvisi'],['profilo','Il mio profilo']);
+GRP.spesa='Strumenti';
+Object.assign(PT,{spesa:['Lista della spesa','Scegli cosa vuoi creare o potenziare: ti dico quali materiali ti mancano e dove farmarli.'],
+ raid:['Piano del raid','Scegli la mappa e cosa cerchi: ti propongo un giro tra le zone migliori e l\'uscita più comoda.'],
+ zaino:['Valore dello zaino','A fine raid aggiungi cosa hai raccolto: ti dico cosa tenere, cosa riciclare e cosa vendere.'],
+ eventi:['Eventi e avvisi','Orari delle condizioni sulle mappe e promemoria per quelle che ti interessano.'],
+ profilo:['Il mio profilo','Collega ArcTracker per segnare tutto in automatico, oppure importa i progetti da una foto.']});
+Object.assign(ICO,{spesa:'<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+ raid:'<path d="M4 19c4-1 3-6 7-7s3-6 9-7"/><circle cx="4" cy="19" r="2"/><path d="m17 3 3 2-2 3"/>',
+ zaino:'<path d="M7 8a5 5 0 0 1 10 0v12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M7 13h10"/>',
+ eventi:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ profilo:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'});
+const TOOLS=['spesa','raid','zaino','eventi','profilo'];
+const _tc=tabCount;tabCount=k=>k==='spesa'?(TL.spesa.length||''):k==='zaino'?(Object.keys(TL.zaino).length||''):TOOLS.includes(k)?'':_tc(k);
+const _rl=renderList;renderList=function(){if(TOOLS.includes(TAB)&&!$('#q').value.trim()){$('#grid').innerHTML='';const lg=document.getElementById('rarleg');if(lg)lg.hidden=true;return}return _rl()};
+const _rf=renderFilters;renderFilters=function(){_rf();if($('#q').value.trim())return;if(TOOLS.includes(TAB)){$('#filters').innerHTML='';RENDER[TAB]()}};
+const X=()=>$('#extra');
+
+// ---------- ricerca oggetti (picker)
+function finder(id,ph,filter){return `<div class="tfind"><input id="${id}" placeholder="${esc(ph)}" autocomplete="off" data-tf="${id}"><div class="tsug" id="${id}-s"></div></div>`}
+const FILT={};
+function suggest(inp){const q=nrm(inp.value),f=FILT[inp.id]||(()=>true),box=document.getElementById(inp.id+'-s');if(!q){box.innerHTML='';return}
+ const L=Object.values(D.items).filter(f).map(e=>{const a=nrm(e.n),b=nrm(e.en||'');const s=a.startsWith(q)||b.startsWith(q)?3:a.includes(q)||b.includes(q)?2:q.split(' ').every(w=>a.includes(w)||b.includes(w))?1:0;return[s,e]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).slice(0,8);
+ box.innerHTML=L.length?L.map(([,e])=>`<button class="chip${e.r?rcl(e.r):''}" data-pick="${esc(inp.id)}" data-id="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}${e.en&&e.en!==e.n?` <small class="mut">${esc(e.en)}</small>`:''}</button>`).join(''):'<span class="mut">Niente con questo nome.</span>'}
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.tf)suggest(t);if(t.dataset&&t.dataset.inv){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[t.dataset.inv]=v;else delete TL.inv[t.dataset.inv];save('inv');clearTimeout(window._invT);window._invT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.inv;RENDER.spesa();if(f){const el=document.querySelector(`[data-inv="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}}},700)}
+ if(t.dataset&&t.dataset.zq){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.zaino[t.dataset.zq]=v;else delete TL.zaino[t.dataset.zq];save('zaino');clearTimeout(window._zT);window._zT=setTimeout(()=>{const f=t.dataset.zq;RENDER.zaino();const el=document.querySelector(`[data-zq="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}},700)}});
+
+// ---------- 1) LISTA DELLA SPESA
+FILT['sp-f']=e=>(e.rc&&Object.keys(e.rc).length)||(e.up&&e.up.length);
+function curLv(e){const m=(e.id.match(/_(i|ii|iii|iv)$/)||[])[1];return m?ROM.indexOf(m.toUpperCase())+1:1}
+function needOf(t){const e=IT(t.id),o={};const add=(c,q)=>Object.entries(c||{}).forEach(([k,v])=>o[k]=(o[k]||0)+v*q);
+ if(t.k==='craft'&&e)add(e.rc,t.q||1);
+ if(t.k==='up'&&e)(e.up||[]).forEach(u=>{const L=ROM.indexOf(u.lv)+1;if(L>t.from&&L<=t.to)add(u.c,1)});
+ if(t.k==='bench'){const b=D.benches.find(x=>x.id===t.id);const l=b&&b.lv.find(x=>x.lv===t.lv);if(l)add(l.rq,1)}
+ return o}
+function label(t){const e=IT(t.id);if(t.k==='craft')return `Crea ${t.q>1?t.q+'× ':''}${e?e.n:t.id}`;if(t.k==='up')return `${e?e.n.replace(/ I+V?$/,''):t.id}: dal livello ${ROM[t.from-1]} al ${ROM[t.to-1]}`;
+ const b=D.benches.find(x=>x.id===t.id);return `${b?b.n:t.id} livello ${t.lv}`}
+function totals(){const o={};TL.spesa.forEach(t=>{if(t.off)return;Object.entries(needOf(t)).forEach(([k,v])=>o[k]=(o[k]||0)+v)});
+ if(TL.deep){// scomponi i materiali raffinati mancanti in quelli base
+  for(let pass=0;pass<3;pass++){Object.keys(o).forEach(k=>{const e=IT(k);const miss=o[k]-(TL.inv[k]||0);if(e&&e.k==='mat'&&e.rc&&miss>0&&/raffinat/i.test(e.t||'')){o[k]-=miss;if(o[k]<=0)delete o[k];Object.entries(e.rc).forEach(([m,q])=>o[m]=(o[m]||0)+q*miss)}})}}
+ return o}
+function whereShort(id){const e=IT(id);if(!e)return '';const p=[];
+ const my=['diga','citta'].filter(k=>e.z&&e.z[k]&&e.z[k].length).map(k=>{const m=D.maps.find(x=>x.k===k);return m.n+': '+e.z[k].slice(0,2).map(i=>m.z[i].n).join(', ')});
+ if(my.length)p.push('📍 '+my.join(' · '));else if(e.c)p.push('📍 Zone '+e.c.join(', '));
+ if(e.ct&&e.ct.length)p.push('📦 '+e.ct.slice(0,3).map(i=>D.cn[i]).join(', '));
+ if(e.dr&&e.dr.length)p.push('🤖 '+e.dr.slice(0,3).map(b=>(D.bots.find(x=>x.id===b)||{}).n||b).join(', '));
+ if(e.rf&&e.rf.length)p.push('♻️ ricicla '+e.rf.slice(0,2).map(([k])=>nm(k)).join(', '));
+ if(e.rc)p.push('🛠️ si crea con '+Object.entries(e.rc).map(([k,q])=>q+'× '+nm(k)).join(' + '));
+ return p.join('<br>')}
+RENDER={};window.RENDER=RENDER;
+RENDER.spesa=function(){const tot=totals(),ids=Object.keys(tot).sort((a,b)=>((TL.inv[a]||0)>=tot[a])-((TL.inv[b]||0)>=tot[b])||nm(a).localeCompare(nm(b)));
+ const miss=ids.filter(k=>(TL.inv[k]||0)<tot[k]);
+ const benchOpts=D.benches.flatMap(b=>b.lv.filter(l=>l.rq&&Object.keys(l.rq).length&&l.lv>(TL.bench[b.id]||0)).slice(0,1).map(l=>`<button class="f" data-sp-bench="${esc(b.id)}" data-lv="${l.lv}">${esc(b.n)} liv. ${l.lv}</button>`)).join('');
+ let h=`<div class="tool"><div class="tcard"><h3>1. Cosa vuoi fare?</h3>${finder('sp-f','Cerca un\'arma, una granata, una modifica… (es. Incudine)')}
+ <p class="hint" style="margin-top:10px">Oppure un banco del rifugio:</p><div class="filters">${benchOpts||'<span class="mut">Tutti i banchi al massimo.</span>'}</div>
+ <div id="sp-pick"></div></div>`;
+ h+=`<div class="tcard"><h3>2. La tua lista ${TL.spesa.length?`<button class="f sm" data-sp-clear>${window._spc?'Sicuro? Tocca di nuovo':'Svuota'}</button>`:''}</h3>${TL.spesa.length?`<div class="tlist">${TL.spesa.map((t,i)=>{const e=IT(t.id);return `<div class="trow${t.off?' off':''}">${e?pic(e.img):'<span class="ph"></span>'}<span class="tl"><b>${esc(label(t))}</b><small>${Object.entries(needOf(t)).map(([k,q])=>q+'× '+esc(nm(k))).join(' · ')}</small></span><button class="f sm" data-sp-off="${i}" title="Escludi per ora">${t.off?'Includi':'Pausa'}</button><button class="f sm" data-sp-del="${i}" aria-label="Togli">✕</button></div>`}).join('')}</div>`:'<p class="mut">Ancora vuota: aggiungi qualcosa sopra.</p>'}</div>`;
+ if(ids.length){h+=`<div class="tcard"><h3>3. Materiali: ${miss.length?`te ne mancano ${miss.length}`:'hai tutto! ✅'}</h3>
+ <p class="hint">Scrivi quanti ne hai già nel deposito${TL.at.user?' (oppure premi «Aggiorna da ArcTracker» nel profilo)':''}. <label class="tog"><input type="checkbox" data-sp-deep ${TL.deep?'checked':''}> Scomponi i materiali raffinati in quelli base</label></p>
+ <div class="tmat">${ids.map(k=>{const e=IT(k)||{},have=TL.inv[k]||0,need=tot[k],ok=have>=need;return `<div class="mrow${ok?' ok':''}"><button class="mi" data-go="i-${toH(k)}">${pic(e.img)}</button><div class="mt"><b>${esc(nm(k))}</b> <span class="need">${ok?'✓ ':''}${fmt(Math.min(have,need))}/${fmt(need)}</span>${ok?'':`<small>${whereShort(k)}</small>`}</div><label class="qty">Ho<input type="number" min="0" inputmode="numeric" value="${have||''}" data-inv="${esc(k)}"></label></div>`}).join('')}</div></div>`;
+  if(miss.length){const cats=[...new Set(miss.flatMap(k=>(IT(k)||{}).c||[]))],ct=[...new Set(miss.flatMap(k=>(IT(k)||{}).ct||[]))];const z={};D.maps.forEach(m=>{const s=new Set();miss.forEach(k=>((IT(k)||{}).z||{})[m.k]&&IT(k).z[m.k].forEach(i=>s.add(i)));if(s.size)z[m.k]=[...s]});
+   h+=`<div class="tcard"><h3>4. Dove farmare tutto</h3><p class="hint">Zone e contenitori dove trovi i materiali che ti mancano. <button class="f sm" data-sp-raid>Fammi il piano del raid con questi</button></p>${mapWidget(z,{cats,ct,id:'spesa'})}</div>`}}
+ h+='</div>';X().innerHTML=h};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pick],[data-sp-add],[data-sp-del],[data-sp-off],[data-sp-clear],[data-sp-bench],[data-sp-deep],[data-sp-raid],[data-z-add],[data-z-del],[data-z-clear],[data-rd-map],[data-rd-del],[data-rd-cat],[data-rd-spesa],[data-ev-fav],[data-ev-lead],[data-ev-notif],[data-ev-test],[data-at-save],[data-at-sync],[data-at-forget],[data-shot],[data-shot-apply],[data-shot-tg],[data-ev-reload]');if(!t)return;
+ const d=t.dataset;
+ if(d.pick){const e=IT(d.id);const inp=document.getElementById(d.pick);inp.value='';document.getElementById(d.pick+'-s').innerHTML='';
+  if(d.pick==='sp-f'){const P=document.getElementById('sp-pick');const lv=curLv(e),mx=(e.up||[]).length+1;
+   P.innerHTML=`<div class="box" style="margin-top:10px"><div style="display:flex;gap:10px;align-items:center">${pic(e.img)}<b>${esc(e.n)}</b></div>${e.rc&&Object.keys(e.rc).length?`<p><button class="f" data-sp-add="craft" data-id="${esc(e.id)}" data-q="1">Crealo (1)</button> <button class="f" data-sp-add="craft" data-id="${esc(e.id)}" data-q="3">Creane 3</button> <button class="f" data-sp-add="craft" data-id="${esc(e.id)}" data-q="5">Creane 5</button></p>`:''}${mx>1?`<p>Potenzialo: ${Array.from({length:mx},(_, i)=>i+1).filter(L=>L>1).map(L=>`<button class="f" data-sp-add="up" data-id="${esc(e.id)}" data-to="${L}">fino al ${ROM[L-1]}</button>`).join(' ')} <span class="mut">(da livello ${ROM[lv-1]})</span></p>`:''}</div>`;return}
+  if(d.pick==='z-f'){TL.zaino[d.id]=(TL.zaino[d.id]||0)+1;save('zaino');RENDER.zaino();renderTabs();document.getElementById('z-f').focus();return}
+  if(d.pick==='rd-f'){if(!TL.raid.t.includes(d.id))TL.raid.t.push(d.id);save('raid');RENDER.raid();return}}
+ if(d.spAdd){const e=IT(d.id);const tt=d.spAdd==='craft'?{k:'craft',id:d.id,q:+d.q}:{k:'up',id:d.id,from:curLv(e),to:+d.to};TL.spesa.push(tt);save('spesa');RENDER.spesa();renderTabs();return}
+ if(d.spBench){TL.spesa.push({k:'bench',id:d.spBench,lv:+d.lv});save('spesa');RENDER.spesa();renderTabs();return}
+ if(d.spDel){TL.spesa.splice(+d.spDel,1);save('spesa');RENDER.spesa();renderTabs();return}
+ if(d.spOff){const x=TL.spesa[+d.spOff];x.off=!x.off;save('spesa');RENDER.spesa();return}
+ if('spClear' in d){if(window._spc){TL.spesa=[];save('spesa');window._spc=false;renderTabs()}else{window._spc=true;setTimeout(()=>{window._spc=false},4000)}RENDER.spesa();return}
+ if('spDeep' in d){TL.deep=t.checked;save('deep');RENDER.spesa();return}
+ if('spRaid' in d){const tot=totals();TL.raid.t=Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k]);save('raid');go('raid',1);return}
+ if(d.zDel){delete TL.zaino[d.zDel];save('zaino');RENDER.zaino();renderTabs();return}
+ if('zClear' in d){TL.zaino={};save('zaino');RENDER.zaino();renderTabs();return}
+ if(d.rdMap){TL.raid.m=d.rdMap;save('raid');RENDER.raid();return}
+ if(d.rdDel){TL.raid.t=TL.raid.t.filter(x=>x!==d.rdDel);save('raid');RENDER.raid();return}
+ if(d.rdCat){const c='cat:'+d.rdCat;TL.raid.t=TL.raid.t.includes(c)?TL.raid.t.filter(x=>x!==c):[...TL.raid.t,c];save('raid');RENDER.raid();return}
+ if('rdSpesa' in d){const tot=totals();TL.raid.t=[...new Set([...TL.raid.t,...Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k])])];save('raid');RENDER.raid();return}
+ if(d.evFav){const i=TL.evfav.indexOf(d.evFav);if(i>=0)TL.evfav.splice(i,1);else TL.evfav.push(d.evFav);save('evfav');armAlerts();RENDER.eventi();return}
+ if(d.evLead){TL.lead=+d.evLead;save('lead');armAlerts();RENDER.eventi();return}
+ if('evNotif' in d){askNotif().then(()=>RENDER.eventi());return}
+ if('evTest' in d){notify('Prova avviso','Così ti arriverà il promemoria degli eventi.');return}
+ if('evReload' in d){EV.t=0;loadEvents(true);return}
+ if('atSave' in d){TL.at={app:$('#at-app').value.trim(),user:$('#at-user').value.trim()};save('at');atSync();return}
+ if('atSync' in d){atSync();return}
+ if('atForget' in d){TL.at={};save('at');RENDER.profilo();return}
+ if('shot' in d){$('#shot-in').click();return}
+ if('shotApply' in d){own=own||{};let n=0;SHOT.res.forEach(s=>{if(s.sel&&D.bps.find(b=>b.id===s.sel)&&!own[s.sel]){own[s.sel]=1;n++}});saveOwn();SHOT.msg=`Fatto: ${n} progetti segnati come «Ce l'ho».`;renderShot();renderTabs();return}
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='shot-in'&&ev.target.files[0])readShot(ev.target.files[0])});
+
+// ---------- 2) PIANO DEL RAID
+FILT['rd-f']=e=>e.k!=='arma'||true;
+const EXW={Elevator:'Ascensore',Hatch:'Botola',Lift:'Montacarichi',Airshaft:'Condotto',Train:'Treno',Exfil:'Uscita',Extraction:'Uscita',Shaft:'Condotto',Door:'Porta',Gate:'Cancello'};
+const EXIT_IT=n=>{const w=n.trim().split(' ');const last=w[w.length-1];return EXW[last]?EXW[last]+' '+w.slice(0,-1).join(' '):n};
+function plan(m,T){const items=T.filter(x=>!x.startsWith('cat:')),cats=T.filter(x=>x.startsWith('cat:')).map(x=>x.slice(4));
+ const sc=m.z.map((z,i)=>{let s=0,why=[];items.forEach(id=>{const e=IT(id);if(e&&e.z&&e.z[m.k]&&e.z[m.k].includes(i)){s+=3;why.push(e.n)}else if(e&&e.c&&z.c&&e.c.some(c=>z.c.includes(c))){s+=1;why.push(e.n)}});cats.forEach(c=>{if(z.c&&z.c.includes(c)){s+=2;why.push(c)}});
+  if(s)s+=({alto:2,medio:1}[z.l]||0);return{i,s,why:[...new Set(why)],z}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ let pick=sc.slice(0,4);if(!pick.length)return null;
+ // ordina: parti dalla zona più "esterna" e fai il giro più corto, poi l'uscita più vicina all'ultima
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const cx=m.w/2,cy=m.h/2;
+ let rest=[...pick],route=[rest.sort((a,b)=>d(b.z,{x:cx,y:cy})-d(a.z,{x:cx,y:cy})).shift()];
+ while(rest.length){const last=route[route.length-1].z;rest.sort((a,b)=>d(a.z,last)-d(b.z,last));route.push(rest.shift())}
+ const ex=(m.x||[]).map(e=>({x:e[0],y:e[1],n:EXIT_IT(e[2])}));const last=route[route.length-1].z;ex.sort((a,b)=>d(a,last)-d(b,last));
+ const P=(m.p||[]).filter(p=>p[4]===0&&route.some(r=>d({x:p[0],y:p[1]},r.z)<m.w/9)&&(p[2].some(c=>cats.concat(items.flatMap(id=>(IT(id)||{}).c||[])).map(x=>D.cats.indexOf(x)).includes(c))||items.some(id=>((IT(id)||{}).ct||[]).includes(p[5]))));
+ return{route,ex:ex.slice(0,3),P,others:sc.slice(4,7)}}
+function routeMap(m,pl){const R=Math.round(m.w/42),S=Math.max(9,Math.round(m.w/120));const pts=pl.route.map(r=>r.z);const ex=pl.ex[0];
+ const line=[...pts,ex].filter(Boolean).map(p=>p.x+','+p.y).join(' ');
+ return `<div class="mapbox"><div class="mapin"><img src="mappe/${m.k}.jpg" alt="Mappa di ${esc(m.n)}" width="${m.w}" height="${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}">
+ <polyline points="${line}" fill="none" stroke="#fff" stroke-width="${S*1.1}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><polyline points="${line}" fill="none" stroke="#2340d8" stroke-width="${S*.55}" stroke-dasharray="${S*1.6} ${S}" stroke-linejoin="round"/>
+ ${pl.P.map(p=>`<rect class="poi" x="${p[0]-S}" y="${p[1]-S}" width="${2*S}" height="${2*S}" rx="3" transform="rotate(45 ${p[0]} ${p[1]})"><title>${esc(D.pn[p[3]])}</title></rect>`).join('')}
+ ${(m.x||[]).map((e,i)=>`<g class="exit${ex&&e[0]===ex.x&&e[1]===ex.y?' best':''}"><circle cx="${e[0]}" cy="${e[1]}" r="${S*1.5}"/><path d="M${e[0]-S*.6} ${e[1]}h${S*1.2}m-${S*.5} -${S*.5}l${S*.5} ${S*.5}l-${S*.5} ${S*.5}"/><title>${esc(EXIT_IT(e[2]))}</title></g>`).join('')}
+ ${pl.route.map((r,i)=>`<g><circle cx="${r.z.x}" cy="${r.z.y}" r="${R}" fill="${{alto:'#e63c32',medio:'#f0be28'}[r.z.l]||'#50aaf0'}" stroke="#fff" stroke-width="6"/><text x="${r.z.x}" y="${r.z.y+11}" text-anchor="middle" style="font:800 32px Inter;fill:#fff">${i+1}</text><text class="zl" x="${r.z.x+R+8}" y="${r.z.y+10}">${esc(r.z.n)}</text></g>`).join('')}
+ </svg></div><button class="zb" data-zoom>Ingrandisci</button></div><div class="legend"><span><i style="background:#2340d8"></i>Percorso</span><span><i class="dq"></i>Contenitore utile</span><span><i style="background:#18a957;border-radius:50%"></i>Uscita (in grande la più vicina)</span></div>`}
+RENDER.raid=function(){const m=D.maps.find(x=>x.k===TL.raid.m)||D.maps[0];const T=TL.raid.t;const tot=totals();const nMiss=Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k]).length;
+ let h=`<div class="tool"><div class="tcard"><h3>1. Mappa</h3><div class="filters">${D.maps.map(x=>`<button class="f" data-rd-map="${x.k}" aria-pressed="${x.k===m.k}">${esc(x.n)}</button>`).join('')}</div>
+ <h3 style="margin-top:14px">2. Cosa cerchi</h3>${finder('rd-f','Aggiungi un materiale o un oggetto (es. batterie)')}
+ <div class="filters" style="margin-top:8px">${D.cats.map(c=>`<button class="f sm" data-rd-cat="${esc(c)}" aria-pressed="${T.includes('cat:'+c)}">${esc(c)}</button>`).join('')}</div>
+ ${nMiss?`<p><button class="f" data-rd-spesa>+ I ${nMiss} materiali che mi mancano dalla lista della spesa</button></p>`:''}
+ ${T.filter(x=>!x.startsWith('cat:')).length?`<div class="chips">${T.filter(x=>!x.startsWith('cat:')).map(id=>`<span class="chip${IT(id)&&IT(id).r?rcl(IT(id).r):''}">${pic((IT(id)||{}).img)} ${esc(nm(id))} <button class="x" data-rd-del="${esc(id)}" aria-label="Togli">✕</button></span>`).join('')}</div>`:''}</div>`;
+ const pl=T.length?plan(m,T):null;
+ if(!T.length)h+=`<div class="tcard"><p class="mut">Scegli almeno una cosa da cercare o un tipo di zona.</p></div>`;
+ else if(!pl)h+=`<div class="tcard"><p>Su ${esc(m.n)} non trovo zone per quello che cerchi. Prova un'altra mappa.</p></div>`;
+ else{const ex=pl.ex[0];h+=`<div class="tcard"><h3>3. Il tuo giro su ${esc(m.n)}</h3><ol class="route">${pl.route.map(r=>`<li><b>${esc(r.z.n)}</b> <span class="tag">loot ${esc(r.z.l)}</span><br><small>${r.why.slice(0,6).map(esc).join(', ')}${r.z.d?' · '+esc(r.z.d):''}</small></li>`).join('')}${ex?`<li class="exit"><b>Esci da: ${esc(ex.n)}</b><br><small>L'uscita più vicina all'ultima zona.${pl.ex[1]?` Se è chiusa o c'è gente: ${esc(pl.ex[1].n)}${pl.ex[2]?' oppure '+esc(pl.ex[2].n):''}.`:''}</small></li>`:'<li class="exit">Per questa mappa non ho le uscite: usa quelle che vedi in gioco.</li>'}</ol>
+ ${pl.P.length?`<p class="hint">${pl.P.length} contenitori utili lungo il giro (rombi sulla mappa).</p>`:''}${routeMap(m,pl)}
+ ${pl.others.length?`<p class="hint">Se hai tempo: ${pl.others.map(o=>esc(o.z.n)).join(', ')}.</p>`:''}<p class="hint">Consiglio: in squadra dividetevi le zone 1 e 2 e ritrovatevi alla 3. Le uscite sono quelle note a dicembre 2026; con alcune condizioni (es. Raid notturno) alcune sono chiuse.</p></div>`}
+ X().innerHTML=h+'</div>'};
+
+// ---------- 3) VALORE DELLO ZAINO
+FILT['z-f']=e=>true;
+function verdict(e){const a=e.adv&&e.adv[0];if(a)return a;if(e.k==='arma')return 'tieni';if(e.us&&e.us.length)return 'tieni';if(e.ri&&Object.keys(e.ri).length)return 'ricicla';return 'vendi'}
+const recVal=e=>Object.entries(e.ri||{}).reduce((s,[k,q])=>s+(+((IT(k)||{}).v)||0)*q,0);
+RENDER.zaino=function(){const ids=Object.keys(TL.zaino).filter(IT);const G={tieni:[],ricicla:[],vendi:[]};let vs=0,vr=0;
+ const need=totals();
+ ids.forEach(k=>{const e=IT(k),q=TL.zaino[k];let v=verdict(e);if(need[k]&&(TL.inv[k]||0)<need[k])v='tieni';G[v].push(k);vs+=(+e.v||0)*q;vr+=recVal(e)*q});
+ const row=k=>{const e=IT(k),q=TL.zaino[k],v=+e.v||0,r=recVal(e);const why=need[k]&&(TL.inv[k]||0)<need[k]?'Ti serve per la lista della spesa.':(e.adv&&e.adv[1])||(r>v?`Riciclato vale di più (${fmt(r)} contro ${fmt(v)}).`:'');
+  return `<div class="mrow"><button class="mi" data-go="i-${toH(k)}">${pic(e.img)}</button><div class="mt"><b>${esc(e.n)}</b> <span class="need">${fmt(v*q)} 🪙</span><small>${esc(why)}${e.ri&&Object.keys(e.ri).length?`<br>♻️ ${Object.entries(e.ri).map(([m,n])=>n*q+'× '+esc(nm(m))).join(', ')}`:''}</small></div><label class="qty">Quanti<input type="number" min="0" inputmode="numeric" value="${q}" data-zq="${esc(k)}"></label><button class="f sm" data-z-del="${esc(k)}" aria-label="Togli">✕</button></div>`};
+ const box=(k,t,c)=>G[k].length?`<div class="tcard zg ${k}"><h3>${t} <span class="mut">(${G[k].length})</span></h3><p class="hint">${c}</p><div class="tmat">${G[k].map(row).join('')}</div></div>`:'';
+ let h=`<div class="tool"><div class="tcard"><h3>Cosa hai nello zaino?</h3>${finder('z-f','Scrivi un oggetto e toccalo per aggiungerlo')}${ids.length?`<div class="ztot"><div><small>Se vendi tutto</small><b>${fmt(vs)} 🪙</b></div><div><small>Oggetti</small><b>${ids.reduce((s,k)=>s+TL.zaino[k],0)}</b></div><div><button class="f sm" data-z-clear>Svuota zaino</button></div></div>`:'<p class="mut">Zaino vuoto. Aggiungi quello che hai raccolto nel raid.</p>'}</div>`;
+ h+=box('tieni','✅ Tieni','Servono per creare, potenziare, missioni o rifugio.')+box('ricicla','♻️ Ricicla','Al banco di riciclo rendono materiali utili.')+box('vendi','💰 Vendi','Non servono a niente: vendili ai commercianti.');
+ X().innerHTML=h+'</div>'};
+
+// ---------- 4) EVENTI E AVVISI
+const EV={list:[],t:0,src:'',err:''};window.EV=EV;
+const EVURL='https://raw.githubusercontent.com/Gauravbali22/arc-raiders-db/main/eventi.json';
+const MAPEN={'Dam Battlegrounds':'diga','Dam Battleground':'diga','Buried City':'citta','The Blue Gate':'varco','Blue Gate':'varco','Spaceport':'spazioporto','The Spaceport':'spazioporto','Riven Tides':'spezzamarea','Stella Montis':'stella','Pendola Pass':'pendola'};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function evName(n){const e=D.events.find(x=>x.id===slug(n));return e?e.n:n}
+function mapName(n){const k=MAPEN[n];const m=k&&D.maps.find(x=>x.k===k);return m?m.n.replace(' A',''):n}
+async function netJSON(url,headers){if(window.arcApp&&window.arcApp.httpGet){const r=await window.arcApp.httpGet(url,headers||{});return typeof r==='string'?JSON.parse(r):r}
+ const r=await fetch(url,{headers:headers||{},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function loadEvents(force){if(!force&&Date.now()-EV.t<10*60e3&&EV.list.length)return;EV.t=Date.now();
+ try{let j=null;if(window.arcApp&&window.arcApp.officialSchedule){j=await window.arcApp.officialSchedule()}else j=await netJSON(EVURL+'?t='+Math.floor(Date.now()/6e5));
+  const arr=(j.events||j.liveEntries||j||[]);EV.list=arr.map(x=>({c:x.conditionName||x.originalName||x.c,m:x.mapDisplayName||x.originalMap||x.m,s:+(x.startTimestamp||x.start||x.s),e:+(x.endTimestamp||x.end||x.e)})).filter(x=>x.c&&x.s).sort((a,b)=>a.s-b.s);EV.src=j.syncedAt||j.updated||'';EV.err='';SS('arc-db-evcache',{list:EV.list,src:EV.src})}
+ catch(e){const c=LS('arc-db-evcache',null);if(c){EV.list=c.list;EV.src=c.src;EV.err='offline'}else EV.err=String(e.message||e)}
+ armAlerts();if(TAB==='eventi'&&!$('#q').value.trim())RENDER.eventi()}
+window.loadEvents=loadEvents;
+function notify(title,body){try{if(window.arcApp&&window.arcApp.notify){window.arcApp.notify(title,body);return}if('Notification' in window&&Notification.permission==='granted'){new Notification(title,{body});return}}catch(e){}
+ const d=document.createElement('div');d.className='toast';d.innerHTML=`<b>${esc(title)}</b><br>${esc(body)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}
+async function askNotif(){if(window.arcApp&&window.arcApp.notify)return;if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
+let TIMERS=[];
+function armAlerts(){TIMERS.forEach(clearTimeout);TIMERS=[];const now=Date.now(),lead=TL.lead*60e3;const up=EV.list.filter(x=>x.e>now&&TL.evfav.some(f=>f===x.c||f===x.c+'|'+x.m));
+ if(window.arcApp&&window.arcApp.scheduleNotifications){window.arcApp.scheduleNotifications(up.filter(x=>x.s-lead>now).map(x=>({title:`${evName(x.c)} tra ${TL.lead} min`,body:`Su ${mapName(x.m)} alle ${new Date(x.s).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`,at:x.s-lead})));return}
+ up.forEach(x=>{const w=x.s-lead-now;if(w>0&&w<2**31-1)TIMERS.push(setTimeout(()=>notify(`${evName(x.c)} tra ${TL.lead} min`,`Su ${mapName(x.m)} alle ${new Date(x.s).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`),w))})}
+RENDER.eventi=function(){loadEvents();const now=Date.now();const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});const day=t=>new Date(t).toLocaleDateString('it-IT',{weekday:'short',day:'numeric'});
+ const cur=EV.list.filter(x=>x.s<=now&&x.e>now),nx=EV.list.filter(x=>x.s>now).slice(0,40);
+ const fav=c=>TL.evfav.includes(c);const evInfo=c=>D.events.find(x=>x.id===slug(c));
+ const card=x=>{const i=evInfo(x.c);return `<div class="evr${fav(x.c)?' fav':''}"><div class="evt"><b>${hm(x.s)}</b><small>${day(x.s)}</small></div><div class="evb"><b>${esc(evName(x.c))}</b> · ${esc(mapName(x.m))}${i&&i.c==='Maggiore'?' <span class="tag">maggiore</span>':''}<small>${i?esc(i.d):''}${i&&i.bp&&i.bp.length?`<br>📘 Progetti più facili: ${i.bp.slice(0,5).map(b=>esc((D.bps.find(p=>p.id===b)||{}).n||nm(b))).join(', ')}${i.bp.length>5?'…':''}`:''}</small></div><button class="f sm" data-ev-fav="${esc(x.c)}" aria-pressed="${fav(x.c)}">${fav(x.c)?'🔔 Avvisami':'🔕'}</button></div>`};
+ const perm=window.arcApp&&window.arcApp.notify?'app':('Notification' in window?Notification.permission:'no');
+ let h=`<div class="tool"><div class="tcard"><h3>Avvisi</h3><p class="hint">Tocca 🔕 su un evento per ricevere un avviso ogni volta che arriva (vale per tutte le mappe). Avviso con anticipo di: ${[5,10,15,30].map(m=>`<button class="f sm" data-ev-lead="${m}" aria-pressed="${TL.lead===m}">${m} min</button>`).join(' ')}</p>
+ ${perm==='app'?'<p class="hint">✅ Le notifiche arrivano anche ad app chiusa.</p>':perm==='granted'?'<p class="hint">✅ Notifiche attive mentre la pagina è aperta. Con l\'app installata arrivano anche ad app chiusa.</p>':perm==='denied'?'<p class="hint">Le notifiche sono bloccate dal browser: vedrai l\'avviso dentro la pagina.</p>':`<p><button class="f" data-ev-notif>Attiva le notifiche</button> <button class="f sm" data-ev-test>Prova</button></p>`}
+ ${TL.evfav.length?`<div class="chips">${TL.evfav.map(c=>`<span class="chip">🔔 ${esc(evName(c))} <button class="x" data-ev-fav="${esc(c)}">✕</button></span>`).join('')}</div>`:''}
+ <div class="filters" style="margin-top:8px"><span class="mut" style="align-self:center">Aggiungi:</span>${D.events.map(e=>{const en=e.id.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');return fav(en)?'':`<button class="f sm" data-ev-fav="${esc(en)}">${esc(e.n)}</button>`}).join('')}</div></div>`;
+ if(!EV.list.length)h+=`<div class="tcard"><h3>Orari</h3><p>${EV.err?'Non riesco a scaricare gli orari ufficiali adesso.':'Scarico gli orari ufficiali…'} Gli orari arrivano dalla pagina ufficiale di Embark e si aggiornano ogni mezz'ora.</p>${EV.err?`<p class="mut">Gli avvisi che hai scelto restano salvati e partono appena gli orari sono disponibili. <button class="f sm" data-ev-reload>Riprova</button></p>`:''}</div>`;
+ else h+=`<div class="tcard"><h3>Adesso</h3>${cur.length?cur.map(card).join(''):'<p class="mut">Nessuna condizione speciale in corso.</p>'}</div><div class="tcard"><h3>Prossimi</h3>${nx.map(card).join('')||'<p class="mut">Niente in programma.</p>'}<p class="hint">Orari ufficiali Embark${EV.src?', aggiornati '+new Date(EV.src).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}${EV.err==='offline'?' (copia salvata, sei offline)':''}. Ora italiana.</p></div>`;
+ X().innerHTML=h+'</div>'};
+
+// ---------- 5) PROFILO: ArcTracker + foto
+const AT='https://arctracker.io/api/v2/user/';
+const ATST={busy:false,msg:'',log:[]};
+const N=s=>String(s||'').toLowerCase().replace(/ blueprint$/,'').replace(/[^a-z0-9]+/g,'');
+function idx(){if(idx.c)return idx.c;const I={},B={};Object.values(D.items).forEach(e=>{I[N(e.id)]=e.id;I[N(e.en)]=e.id;I[N(e.id.replace(/^n_/,''))]=e.id});D.bps.forEach(b=>{B[N(b.id)]=b.id;B[N(b.en)]=b.id;B[N(b.n)]=b.id;if(b.to){B[N(b.to)]=b.id;const t=IT(b.to);if(t)B[N(t.en)]=b.id}});return idx.c={I,B}}
+const arrOf=j=>{if(Array.isArray(j))return j;if(!j||typeof j!=='object')return[];for(const k of['data','items','blueprints','stash','quests','modules','results','rows']){if(j[k]){const a=arrOf(j[k]);if(a.length)return a}}return[]};
+const pick=(o,ks)=>{for(const k of ks){const v=k.split('.').reduce((a,p)=>a&&a[p],o);if(v!=null&&v!=='')return v}return null};
+async function atGet(path){const h={'X-App-Key':TL.at.app,'Authorization':'Bearer '+TL.at.user,'Accept':'application/json'};let all=[],page=1;
+ for(;page<6;page++){const j=await netJSON(AT+path+(path.includes('?')?'&':'?')+'locale=en&per_page=500&page='+page,h);const a=arrOf(j);all=all.concat(a);const meta=j&&(j.meta||j.pagination||(j.data&&j.data.pagination));if(!meta||!a.length||(meta.last_page||meta.total_pages||1)<=page)break}return all}
+async function atSync(){if(!TL.at.app||!TL.at.user){ATST.msg='Scrivi le due chiavi.';RENDER.profilo();return}ATST.busy=true;ATST.msg='Collego ArcTracker…';ATST.log=[];RENDER.profilo();const {I,B}=idx();own=own||{};
+ const step=async(name,fn)=>{try{const r=await fn();ATST.log.push('✅ '+name+': '+r)}catch(e){ATST.log.push('⚠️ '+name+': '+(/401/.test(e.message)?'chiave non valida':/403/.test(e.message)?'manca il permesso (scope) per questa parte':/Failed to fetch|NetworkError|Load failed/.test(e.message)?'il browser blocca la connessione: usa l\'app installata':e.message))}};
+ await step('Progetti',async()=>{const a=await atGet('blueprints?filter=learned');let n=0,u=0;a.forEach(x=>{if(pick(x,['learned','is_learned','status'])===false)return;const id=B[N(pick(x,['blueprint.name','item.name','name','blueprint_name','id','slug','item_id','blueprint_id']))]||B[N(pick(x,['slug','id','item_id']))];if(id){if(!own[id]){own[id]=1;n++}}else u++});saveOwn();return `${a.length} imparati, ${n} nuovi segnati${u?`, ${u} non riconosciuti`:''}`});
+ await step('Deposito',async()=>{const a=await atGet('stash');const inv={};a.forEach(x=>{const id=I[N(pick(x,['item.id','item_id','slug','id','item.name','name']))]||I[N(pick(x,['item.name','name']))];const q=+pick(x,['quantity','amount','count','stack','qty'])||1;if(id)inv[id]=(inv[id]||0)+q});TL.inv=inv;save('inv');return `${Object.keys(inv).length} tipi di oggetti`});
+ await step('Missioni',async()=>{const a=await atGet('quests?filter=completed');let n=0;a.forEach(x=>{const k=N(pick(x,['quest.id','quest_id','slug','id','quest.name','name']));const q=D.quests.find(q=>N(q.id)===k||N(q.en||'')===k||N(q.n)===k||N(q.id)===N(pick(x,['quest.name','name'])));if(q&&!doneQ[q.id]){doneQ[q.id]=1;n++}});saveQ();return `${a.length} completate, ${n} nuove segnate`});
+ await step('Rifugio',async()=>{const a=await atGet('hideout');let n=0;a.forEach(x=>{const nmx=N(pick(x,['module.name','name','module','id','slug']));const lv=+pick(x,['level','current_level','currentLevel'])||0;const b=D.benches.find(b=>N(b.id)===nmx||N(b.id.replace(/_/g,''))===nmx||N(b.en||'')===nmx);if(b){TL.bench[b.id]=lv;n++}});save('bench');return `${n} banchi letti`});
+ TL.at.last=Date.now();save('at');ATST.busy=false;ATST.msg='Fatto.';renderTabs();RENDER.profilo()}
+window.atSync=atSync;
+const SHOT={res:[],msg:'',busy:false,img:null};
+function renderShotOld(){const el=document.getElementById('shot-out');if(!el)return;
+ el.innerHTML=SHOT.busy?'<p>Analizzo la foto…</p>':SHOT.res.length?`<p><b>Ho riconosciuto ${SHOT.res.filter(s=>s.on).length} progetti.</b> Togli quelli sbagliati, poi conferma.</p><div class="chips">${SHOT.res.map(s=>{const b=D.bps.find(x=>x.id===s.id);return `<button class="chip${s.on?' on':' offc'}" data-shot-tg="${esc(s.id)}">${pic(b.img)} ${esc(b.n)}${s.on?' ✓':''}</button>`}).join('')}</div><p><button class="f" data-shot-apply>Segna come «Ce l'ho»</button></p>${SHOT.msg?`<p class="hint">${esc(SHOT.msg)}</p>`:''}`:SHOT.msg?`<p>${esc(SHOT.msg)}</p>`:''}
+RENDER.profilo=function(){const at=TL.at;const nOwn=Object.keys(own||{}).filter(k=>own[k]).length;
+ let h=`<div class="tool"><div class="tcard"><h3>📘 Progetti trovati: ${nOwn}/${D.bps.length}</h3><p class="hint">Missioni fatte: ${Object.keys(doneQ).filter(k=>doneQ[k]).length}/${D.quests.length}. Oggetti nel deposito: ${Object.keys(TL.inv).length}.</p></div>
+ <div class="tcard"><h3>Collegamento automatico con ArcTracker</h3>
+ <p>Il gioco non permette di leggere il profilo direttamente. <b>ArcTracker</b> sì: con la sua app per PC legge il tuo account e ce lo passa con una chiave personale. Così segno da solo progetti imparati, missioni, livelli del rifugio e cosa hai nel deposito.</p>
+ <ol class="steps"><li>Installa l'app ArcTracker sul PC (si apre con Overwolf) e accedi con il tuo account del gioco.</li><li>Sul sito arctracker.io vai su <b>Settings → Developer Access</b> e crea una <b>chiave personale</b> (inizia con <code>arc_u1_</code>) con i permessi: blueprints, stash, quests, hideout.</li><li>Su <b>arctracker.io/developers/apps</b> crea un'app (nome: Arc Raiders DB) e copia la <b>chiave dell'app</b> (inizia con <code>arc_k1_</code>).</li><li>Incolla qui le due chiavi e premi Collega. Restano solo su questo dispositivo.</li></ol>
+ <div class="atf"><label>Chiave dell'app<input id="at-app" value="${esc(at.app||'')}" placeholder="arc_k1_…" autocomplete="off" spellcheck="false"></label><label>Chiave personale<input id="at-user" type="password" value="${esc(at.user||'')}" placeholder="arc_u1_…" autocomplete="off" spellcheck="false"></label></div>
+ <p><button class="f" data-at-save ${ATST.busy?'disabled':''}>${at.user?'Salva e aggiorna':'Collega'}</button> ${at.user?`<button class="f" data-at-sync ${ATST.busy?'disabled':''}>Aggiorna da ArcTracker</button> <button class="f sm" data-at-forget>Scollega</button>`:''}</p>
+ ${ATST.msg?`<p class="hint">${esc(ATST.msg)}</p>`:''}${ATST.log.length?`<ul class="atlog">${ATST.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}${at.last&&!ATST.log.length?`<p class="hint">Ultimo aggiornamento: ${new Date(at.last).toLocaleString('it-IT')}</p>`:''}
+ <p class="hint">Gli amici possono usare le loro chiavi personali sui loro telefoni.</p></div>
+ <div class="tcard"><h3>Oppure: importa i progetti da una foto</h3><p>Nel gioco apri <b>Collezioni → Progetti</b>, fai uno screenshot (o una foto dritta allo schermo) e caricalo qui. Riconosco i progetti che hai e te li faccio confermare.</p>
+ <p><button class="f" data-shot>📷 Scegli la foto</button><input type="file" id="shot-in" accept="image/*" hidden></p><div id="shot-out"></div></div></div>`;
+ X().innerHTML=h;renderShot()};
+
+// ---------- riconoscimento foto della schermata Collezioni → Progetti
+// Cerca le icone chiare dentro le caselle blu piene e le confronta con le sagome dei 91 progetti (D.bpm).
+let REFS=null;
+function refs(){if(REFS)return REFS;REFS=Object.entries(D.bpm||{}).map(([k,b64])=>{const bin=atob(b64),m=new Uint8Array(576);for(let i=0;i<576;i++)m[i]=(bin.charCodeAt(i>>3)>>(7-(i&7)))&1;return{k,m}});return REFS}
+function bpName(k){const b=D.bps.find(x=>x.id===k);if(b)return b.n;const e=IT('n_'+k)||IT('n_'+k+'_i')||IT(k);return e?e.n:k.replace(/_/g,' ')}
+function bpImg(k){const b=D.bps.find(x=>x.id===k);if(b)return b.img;const e=IT('n_'+k)||IT('n_'+k+'_i')||IT(k);return e&&e.img}
+async function readShot(file){SHOT.busy=true;SHOT.res=[];SHOT.msg='';renderShot();await new Promise(r=>setTimeout(r,30));
+ try{const url=URL.createObjectURL(file);const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+  const res=analyzeShot(im);URL.revokeObjectURL(url);SHOT.busy=false;
+  if(!res.length){SHOT.msg='Non trovo progetti nella foto. Usa la schermata Collezioni → Progetti, intera, dritta e senza riflessi.';renderShot();return}
+  SHOT.res=res;SHOT.msg='';renderShot()}
+ catch(e){SHOT.busy=false;SHOT.msg='Non riesco a leggere la foto.';renderShot()}}
+function analyzeShot(im){const W=Math.min(1600,im.width),H=Math.round(im.height*W/im.width);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);const px=g.getImageData(0,0,W,H).data,N=W*H;
+ const wh=new Uint8Array(N),bl=new Uint8Array(N),ic=new Uint8Array(N);
+ for(let i=0;i<N;i++){const r=px[i*4],gg=px[i*4+1],b=px[i*4+2],mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);wh[i]=mn>140&&mx-mn<90?1:0;const sb=b>110&&b-r>50&&b-gg>40;bl[i]=sb?1:0;ic[i]=!sb&&(r+gg+b)/3>90?1:0}
+ const morph=(src,rad,dil)=>{const t=new Uint8Array(N),o=new Uint8Array(N);
+  for(let y=0;y<H;y++){let run=0;const row=y*W;for(let x=0;x<W;x++){}for(let x=0;x<W;x++){let v=dil?0:1;for(let k=-rad;k<=rad;k++){const xx=x+k;const s=xx<0||xx>=W?0:src[row+xx];if(dil){if(s){v=1;break}}else if(!s){v=0;break}}t[row+x]=v}}
+  for(let x=0;x<W;x++)for(let y=0;y<H;y++){let v=dil?0:1;for(let k=-rad;k<=rad;k++){const yy=y+k;const s=yy<0||yy>=H?0:t[yy*W+x];if(dil){if(s){v=1;break}}else if(!s){v=0;break}}o[y*W+x]=v}return o};
+ let m=morph(morph(wh,1,false),1,true);const op=m;m=morph(morph(m,2,true),2,false);
+ const lab=new Int32Array(N);let n=0;const boxes=[];const st=[];
+ for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;n++;let x0=W,y0=H,x1=0,y1=0,cnt=0;st.push(i);lab[i]=n;while(st.length){const p=st.pop(),x=p%W,y=(p-x)/W;if(op[p])cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const q of[p-1,p+1,p-W,p+W]){if(q<0||q>=N||lab[q]||!m[q])continue;if((q===p-1&&x===0)||(q===p+1&&x===W-1))continue;lab[q]=n;st.push(q)}}boxes.push({x0,y0,x1,y1,cnt})}
+ const R=refs(),out=[];const mi=W*0.012,ma=W*0.075;
+ for(const b of boxes){const w=b.x1-b.x0+1,h=b.y1-b.y0+1;if(w<mi||h<mi||w>ma||h>ma||b.cnt<w*h*0.12)continue;
+  // deve stare in una casella blu piena
+  const ex=Math.round(Math.max(w,h)*0.3);let tot=0,blu=0;for(let y=Math.max(0,b.y0-ex);y<Math.min(H,b.y1+ex);y+=2)for(let x=Math.max(0,b.x0-ex);x<Math.min(W,b.x1+ex);x+=2){if(x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1)continue;tot++;blu+=bl[y*W+x]}
+  if(!tot||blu/tot<0.3)continue;
+  // sagoma 24x24
+  let X0=W,Y0=H,X1=-1,Y1=-1;for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++)if(ic[y*W+x]){if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y}
+  if(X1<0)continue;const sw=X1-X0+1,sh=Y1-Y0+1,S=Math.max(sw,sh),ox=X0-(S-sw)/2,oy=Y0-(S-sh)/2;const v=new Uint8Array(576);
+  for(let j=0;j<24;j++)for(let i=0;i<24;i++){let on=0,cn=0;for(let yy=0;yy<3;yy++)for(let xx=0;xx<3;xx++){const x=Math.floor(ox+(i+(xx+.5)/3)*S/24),y=Math.floor(oy+(j+(yy+.5)/3)*S/24);if(x<0||y<0||x>=W||y>=H)continue;cn++;on+=ic[y*W+x]}v[j*24+i]=cn&&on/cn>.4?1:0}
+  const sc=R.map(r=>{let a=0,u=0;for(let k=0;k<576;k++){a+=v[k]&r.m[k];u+=v[k]|r.m[k]}return{k:r.k,s:u?a/u:0}}).sort((a,b)=>b.s-a.s);
+  if(sc[0].s<0.55)continue;
+  const cc=document.createElement('canvas');cc.width=cc.height=72;const pad=ex;cc.getContext('2d').drawImage(c,b.x0-pad*.6,b.y0-pad*.6,w+pad*1.2,h+pad*1.2,0,0,72,72);
+  out.push({img:cc.toDataURL('image/jpeg',.8),opt:sc.slice(0,4).map(x=>x.k),sel:sc[0].k,s:sc[0].s,y:b.y0,x:b.x0})}
+ out.sort((a,b)=>Math.round(a.y/(W*0.04))-Math.round(b.y/(W*0.04))||a.x-b.x);return out}
+window.analyzeShot=analyzeShot;window.SHOT=SHOT;window.renderShot=()=>renderShot();
+function renderShot(){const el=document.getElementById('shot-out');if(!el)return;
+ if(SHOT.busy){el.innerHTML='<p>Analizzo la foto…</p>';return}
+ if(!SHOT.res.length){el.innerHTML=SHOT.msg?`<p>${esc(SHOT.msg)}</p>`:'';return}
+ const ok=SHOT.res.filter(s=>s.sel&&s.sel!=='-');
+ el.innerHTML=`<p><b>Ho trovato ${SHOT.res.length} progetti nella foto.</b> Controlla: se il nome è sbagliato tocca quello giusto, oppure «Ignora».</p><div class="shots">${SHOT.res.map((s,i)=>`<div class="shot${s.sel==='-'?' ign':''}"><img src="${s.img}" alt=""><div><b>${s.sel==='-'?'Ignorato':esc(bpName(s.sel))}</b>${D.bps.find(b=>b.id===s.sel)?'':s.sel!=='-'?'<small class="mut">non è nell\'elenco progetti del sito</small>':''}<div class="alt">${s.opt.filter(k=>k!==s.sel).map(k=>`<button class="f sm" data-shot-sel="${i}" data-k="${esc(k)}">${esc(bpName(k))}</button>`).join('')}<button class="f sm" data-shot-sel="${i}" data-k="-">Ignora</button></div></div></div>`).join('')}</div>
+ <p><button class="f" data-shot-apply>Segna ${ok.filter(s=>D.bps.find(b=>b.id===s.sel)).length} progetti come «Ce l'ho»</button></p>${SHOT.msg?`<p class="hint">${esc(SHOT.msg)}</p>`:''}`}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-shot-sel]');if(!t)return;SHOT.res[+t.dataset.shotSel].sel=t.dataset.k;SHOT.msg='';renderShot()});
+// ---------- stile
+const st=document.createElement('style');st.textContent=`
+#rarleg[hidden]{display:none!important}
+.tool{display:grid;gap:14px;max-width:960px}.tcard{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:16px}.tcard h3{margin:0 0 10px;font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tfind{position:relative}.tfind input,.atf input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line2,#ccc);padding:0 14px;font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}.tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tsug .chip small{opacity:.6;margin-left:4px}
+.f.sm{min-height:30px;padding:0 10px;font-size:12.5px}.f[aria-pressed=true]{background:var(--acc,#2340d8);color:#fff;border-color:transparent}
+.tlist{display:grid;gap:8px}.trow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px}.trow.off{opacity:.5}.trow img,.trow .ph,.mrow img,.mrow .ph{width:46px!important;height:46px!important;flex:none;border-radius:8px;padding:3px!important}.trow .tl{flex:1;min-width:0}.trow small,.mrow small{display:block;color:var(--mut,#666);font-size:12.5px;line-height:1.35;margin-top:2px}
+.tmat{display:grid;gap:8px}.mrow{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;border-left:4px solid #e63c32}.mrow.ok{border-left-color:#18a957;opacity:.75}.mrow .mt{flex:1;min-width:0}.mrow .need{font-weight:700;color:var(--acc,#2340d8);white-space:nowrap}.mi{border:0;background:none;padding:0;cursor:pointer}
+.qty{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut,#666);gap:2px}.qty input{width:64px;min-height:38px;text-align:center;border-radius:8px;border:1.5px solid var(--line2,#ccc);font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}
+.tog{display:inline-flex;gap:6px;align-items:center;margin-left:8px;cursor:pointer}
+.route{margin:0 0 12px;padding-left:22px;display:grid;gap:8px}.route li small{color:var(--mut,#666)}.route li.exit{color:#13864a}.route .tag{font-size:11px}
+.exit circle{fill:#18a957;stroke:#fff;stroke-width:4}.exit path{stroke:#fff;stroke-width:4;fill:none}.exit.best circle{r:28;stroke-width:7}
+.chip .x{border:0;background:none;cursor:pointer;font-size:12px;opacity:.6;padding:0 0 0 4px;color:inherit}
+.ztot{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--acc,#2340d8) 8%,transparent)}.ztot small{display:block;font-size:12px;color:var(--mut,#666)}.ztot b{font:700 24px "Barlow Condensed",sans-serif}
+.zg.tieni{border-left:5px solid #18a957}.zg.ricicla{border-left:5px solid #f0a830}.zg.vendi{border-left:5px solid #2340d8}
+.evr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.evr:last-of-type{border-bottom:0}.evr.fav .evb b{color:var(--acc,#2340d8)}.evt{width:56px;text-align:center;flex:none}.evt b{font:700 20px "Barlow Condensed",sans-serif;display:block}.evt small,.evb small{display:block;color:var(--mut,#666);font-size:12px;line-height:1.35}.evb{flex:1;min-width:0}
+.toast{position:fixed;right:16px;bottom:90px;z-index:80;background:#101c66;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:320px;font-size:14px}
+.steps{padding-left:20px;display:grid;gap:6px;margin:8px 0 12px}.atf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.atf label{font-size:13px;font-weight:600;display:grid;gap:4px}.atlog{margin:6px 0 0;padding-left:18px;font-size:14px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.shot{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;align-items:flex-start}.shot.ign{opacity:.45}.shot img{width:64px;height:64px;border-radius:8px;flex:none}.shot small{display:block}.shot .alt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+@media(max-width:700px){.atf{grid-template-columns:1fr}.tcard{padding:12px}.toast{left:12px;right:12px;bottom:84px;max-width:none}}
+:root[data-theme=dark] .tcard{background:var(--panel)}`;
+document.head.appendChild(st);
+// controlla gli eventi ogni 10 minuti anche se non sei nella scheda (per gli avvisi)
+setTimeout(()=>{if(TL.evfav.length)loadEvents()},4000);setInterval(()=>{if(TL.evfav.length)loadEvents()},10*60e3);
+})();
+
+/*TOOLS-END*/
 }
 </script>
 <script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script src="aggiorna.js"></script>
