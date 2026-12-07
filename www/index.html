@@ -922,6 +922,7 @@ fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
 
 
 
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1090,7 +1091,7 @@ const MAPEN={'Dam Battlegrounds':'diga','Dam Battleground':'diga','Buried City':
 const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function evName(n){const e=D.events.find(x=>x.id===slug(n));return e?e.n:n}
 function mapName(n){const k=MAPEN[n];const m=k&&D.maps.find(x=>x.k===k);return m?m.n.replace(' A',''):n}
-async function netJSON(url,headers){if(window.arcApp&&window.arcApp.httpGet){const r=await window.arcApp.httpGet(url,headers||{});return typeof r==='string'?JSON.parse(r):r}
+async function netJSON(url,headers){if(window.ArcApp&&typeof window.ArcApp.httpGet==='function'){const r=await window.ArcApp.httpGet(url,JSON.stringify(headers||{}));if(!r||r.status<200||r.status>=300)throw new Error('HTTP '+(r&&r.status));return typeof r.body==='string'?JSON.parse(r.body):r.body}
  const r=await fetch(url,{headers:headers||{},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function loadEvents(force){if(!force&&Date.now()-EV.t<10*60e3&&EV.list.length)return;EV.t=Date.now();
  try{let j=null;if(window.arcApp&&window.arcApp.officialSchedule){j=await window.arcApp.officialSchedule()}else j=await netJSON(EVURL+'?t='+Math.floor(Date.now()/6e5));
