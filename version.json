@@ -1,8 +1,8 @@
 {
- "contenuti": 3,
+ "contenuti": 4,
  "app": 1,
  "data": "2026-12-08",
- "note": "Visualizzazione migliorata sugli schermi grandi (2K e 4K).",
+ "note": "In basso a destra ora vedi la versione e il tasto «Aggiornamenti» per controllare quando vuoi.",
  "note_app": "",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
