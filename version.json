@@ -4,8 +4,8 @@
  "data": "2026-12-07",
  "note": "Prima versione dell'app.",
  "note_app": "",
- "apk": "https://github.com/Gauravbali22/arc-raiders-db/releases/latest/download/ArcRaidersDB.apk",
- "exe": "https://github.com/Gauravbali22/arc-raiders-db/releases/latest/download/ArcRaidersDB-Setup.exe",
+ "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
+ "exe": "",
  "file": [
   "aggiorna.js",
   "dati.json",

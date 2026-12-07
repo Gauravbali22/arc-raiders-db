@@ -4,8 +4,8 @@ Banca dati di Arc Raiders in italiano (armi, progetti, materiali, mappe, mission
 
 ## Scarica
 
-- **Android:** [ArcRaidersDB.apk](https://github.com/Gauravbali22/arc-raiders-db/releases/latest/download/ArcRaidersDB.apk)
-- **Windows:** [ArcRaidersDB-Setup.exe](https://github.com/Gauravbali22/arc-raiders-db/releases/latest/download/ArcRaidersDB-Setup.exe)
+- **Android:** [ArcRaidersDB.apk](https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk)
+- **Windows:** `ArcRaidersDB-Setup.exe` (110 MB, troppo grande per GitHub: chiedilo a Gaurav)
 
 ### Installare su Android
 1. Apri il link qui sopra dal telefono e scarica il file.
@@ -21,7 +21,7 @@ Banca dati di Arc Raiders in italiano (armi, progetti, materiali, mappe, mission
 Apri il sito nel browser Safari, tasto Condividi, «Aggiungi alla schermata Home».
 
 ## Aggiornamenti
-All'apertura l'app controlla `version.json` in questo repository. Se `contenuti` è più alto, mostra «Aggiornamento disponibile» e scarica i file elencati in `file` dalla cartella `www/`. Se `app` è più alto, invita a scaricare il nuovo APK o installer dalle Release.
+All'apertura l'app controlla `version.json` in questo repository. Se `contenuti` è più alto, mostra «Aggiornamento disponibile» e scarica i file elencati in `file` dalla cartella `www/`. Se `app` è più alto, invita a scaricare il nuovo APK (link `apk`) o installer (link `exe`).
 
 Per pubblicare un aggiornamento dei dati: copia i nuovi file in `www/`, aumenta `contenuti` di 1 in `version.json` (e aggiorna `file` e `note`), poi fai il commit.
 
