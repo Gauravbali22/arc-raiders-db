@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banca dati Arc Raiders</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+/* VOICE: strumento di squadra preciso e sobrio, come un'app companion di un gioco competitivo
+   IDEA: il terminale del Raider: barra laterale delle sezioni, inventario al centro, scheda tecnica a destra
+   PICTURE: la mappa vera con le zone accese per l'oggetto scelto, dentro la scheda
+   COLOUR and TYPE: grafite neutra con un solo accento arancio ARC; colori di rarità del gioco solo sulle icone; Inter per tutto, "Barlow Condensed" per i titoli
+   LAYOUT: barra laterale fissa (in alto sul telefono), barra di ricerca, griglia compatta, pannello di dettaglio fisso */
+:root{color-scheme:dark;
+--bg:#070707;--side:#0b0b0b;--panel:#111111;--panel2:#171615;--hover:#1c1a17;
+--ink:#f4efe4;--mut:#9c958a;--line:#262219;--line2:#3a3222;--acc:#d4af37;--acc2:#e9c766;--gold:linear-gradient(135deg,#f6e27a 0%,#d4af37 45%,#a8801f 100%);
+--yel:#f2b705;--blu:#3b9eff;--ok:#d4af37;--tile:#151515;--r:12px;--shadow:0 1px 0 rgba(255,255,255,.02) inset,0 8px 24px rgba(0,0,0,.35)}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f4ec;--side:#ffffff;--panel:#ffffff;--panel2:#f3efe4;--hover:#efe8d6;--ink:#141210;--mut:#6b6458;--line:#e6dfcc;--line2:#d9cca3;--acc:#a8801f;--acc2:#8a6914;--shadow:0 1px 2px rgba(60,45,10,.08)}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0;font-weight:700;letter-spacing:.2px}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand b{display:block;font:700 19px/1 "Barlow Condensed",sans-serif}.brand small{font-size:12px;color:var(--mut)}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tabs .lbl{font-size:11.5px;font-weight:600;color:var(--mut);padding:10px 10px 4px}
+.tabs button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--mut);font-weight:600;font-size:14px;padding:0 10px;min-height:38px;border-radius:8px;cursor:pointer;text-align:left}
+.tabs button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{background:var(--hover);color:var(--ink)}
+.tabs button[aria-selected=true]{background:light-dark(#fff1ea,#2a1a12);color:var(--acc2)}
+.tabs .n{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.side .foot{margin-top:auto;font-size:12px;color:var(--mut);padding:0 8px}
+.mainc{min-width:0;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;padding:12px 24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .sw{position:relative;flex:1}
+.bar .sw svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2}
+#q{width:100%;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel);padding:0 14px 0 36px;font-size:16px;box-shadow:var(--shadow)}
+#q::placeholder{color:var(--mut)}
+.hb{display:flex;gap:8px}
+.hbtn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+.hbtn:hover{background:var(--hover)}
+#inst{background:var(--acc);border-color:var(--acc);color:#fff}
+.page{padding:20px 24px 0}
+.page h1{font-size:30px}.page p.sub{margin:4px 0 0;color:var(--mut);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;padding:16px 24px 32px;align-items:start}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.f{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 12px;min-height:34px;font-weight:600;font-size:13px;cursor:pointer;color:var(--mut)}
+.f:hover{color:var(--ink)}
+.f[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:13.5px;color:var(--mut);margin:0 0 12px}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.prog .bar2{flex:1;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.t{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;text-align:left;font-size:13px;font-weight:600;line-height:1.25;box-shadow:var(--shadow);transition:border-color .12s,transform .12s}
+.t:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.t[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.t img,.t .ph{width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px;padding:10px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc,#6b7280) 38%,#1b2027),#14181d 75%)}
+.t span.nm{display:block;padding:0 2px 2px}
+.badge{position:absolute;top:12px;left:12px;display:grid;place-items:center;min-width:22px;height:22px;border-radius:5px;font:700 13px "Barlow Condensed",sans-serif;color:#fff;padding:0 4px}
+.tS{background:#ff5a1f}.tA{background:#e08a00}.tB{background:#1f9e8f}.tC{background:#667085}
+.have{position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel)}
+.have::after{content:"";width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.r-Comune{--rc:#8b93a1}.r-Noncomune{--rc:#2eb872}.r-Raro{--rc:#3b9eff}.r-Epico{--rc:#b46cff}.r-Leggendario{--rc:#f2b705}
+.ph.ev{display:grid!important;place-items:center;color:#fff;font:700 12px Inter;background:linear-gradient(135deg,var(--acc),#7a2e8e)!important}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.more{margin-top:12px;width:100%}
+#det{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.dh{display:flex;gap:16px;align-items:center;padding:18px;border-bottom:1px solid var(--line)}
+.dh>img,.dh>.ph{width:108px;height:108px;object-fit:contain;flex:none;border-radius:10px;padding:10px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc,#6b7280) 40%,#1b2027),#14181d 75%)}
+.dh h2{font-size:30px}
+.dh .en{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.tag.acc{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+.db{padding:4px 18px 22px}
+.db h3{font-size:18px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+.db h3::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--acc)}
+.db p{margin:6px 0;max-width:70ch}
+.back{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 10px 3px 3px;font-size:13.5px;cursor:pointer;text-align:left;min-height:38px;color:var(--ink)}
+.chip img,.chip .ph{width:30px;height:30px;object-fit:contain;background:#1b2027;border-radius:6px;flex:none;padding:2px}
+.chip b{font-variant-numeric:tabular-nums;color:var(--acc2)}
+.chip:hover{border-color:var(--acc)}
+.chip:not(:has(img,.ph)){padding:0 12px}
+.up{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.lv{flex:none;width:34px;font:700 15px "Barlow Condensed";color:var(--acc2);padding-top:8px}
+table.fx{border-collapse:collapse;width:100%;font-size:14px}
+.fx td{padding:8px 4px;border-bottom:1px solid var(--line)}.fx td:first-child{color:var(--mut)}.fx td:last-child{text-align:right;font-weight:600}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.box b.k{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.warn{color:light-dark(#b54708,#fdb022);font-size:13.5px}
+.own{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;margin-top:10px}
+.own[aria-pressed=true]{border-color:var(--ok);background:var(--ok);color:#fff}
+.adv{border-left:3px solid var(--ok)}.adv.ricicla{border-left-color:var(--yel)}.adv.vendi{border-left-color:var(--blu)}
+ol.ob{margin:6px 0;padding-left:22px}ol.ob li{margin:4px 0}
+.mt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.mt button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 11px;min-height:34px;font-weight:600;font-size:13px;cursor:pointer}
+.mt button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.mt button:disabled{opacity:.4;cursor:default}
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:#0d0f12;line-height:0;border:1px solid var(--line)}
+.mapin{position:relative;width:100%}
+.mapbox img{width:100%;height:auto;display:block}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox.zoom{overflow:auto;max-height:75vh}.mapbox.zoom .mapin{width:260%}
+.zb{position:sticky;left:8px;bottom:8px;margin:-48px 0 8px 8px;display:block;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(13,15,18,.85);color:#fff;font:600 13px Inter;cursor:pointer;line-height:1}
+.zl{font:700 34px Inter,sans-serif;paint-order:stroke;stroke:#0d0f12;stroke-width:7px;fill:#fff}
+.lmk{font:600 22px Inter,sans-serif;paint-order:stroke;stroke:#0d0f12;stroke-width:6px;fill:#cfd4dc}
+@keyframes pulse{from{r:34;opacity:.9}to{r:70;opacity:0}}
+.pul{animation:pulse 1.6s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.pul{animation:none;opacity:.4}.t{transition:none}}
+.note{font-size:13px;color:var(--mut);margin:8px 0}
+.note.ap{color:light-dark(#b54708,#fdb022)}
+.zones{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.zones li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer}
+.zones li:hover,.zones li[aria-current=true]{border-color:var(--acc)}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter;color:#0d0f12}
+.lalto{background:#e5484d;color:#fff}.lmedio{background:var(--yel)}.lbase{background:var(--blu);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:10px;height:10px;border-radius:50%}
+.src{font-size:12px;color:var(--mut);padding:0 24px 28px;max-width:110ch}.src a{color:inherit}
+@media(max-width:1100px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:static;height:auto;flex-direction:row;align-items:center;padding:10px 14px;gap:12px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1}.tabs::-webkit-scrollbar{display:none}
+ .tabs .lbl,.side .foot,.tabs .n{display:none}
+ .tabs button{flex:none}
+ .brand small{display:none}
+}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr);padding:14px 14px 28px}.page{padding:16px 14px 0}.bar{padding:10px 14px}
+ #det{position:fixed;inset:0;max-height:none;border-radius:0;z-index:30;display:none;border:0}
+ #det.open{display:block}
+ .dh{flex-wrap:wrap;padding-top:12px}
+ .back{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:8px;min-height:42px;padding:0 14px;font-weight:600;cursor:pointer}
+ body.lock{overflow:hidden}
+}
+@media(max-width:600px){.brand div{display:none}.side{flex-wrap:wrap}.hbtn span{display:none}.dh>img,.dh>.ph{width:84px;height:84px}.dh h2{font-size:26px}.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.page h1{font-size:24px}}
+
+/* ---- nero e oro ---- */
+body{font-size:15px;letter-spacing:.1px}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.side{padding:24px 14px;gap:22px;background:linear-gradient(180deg,#0e0d0b,#070707)}
+:root[data-theme=light] .side{background:#fff}
+.logo{background:var(--gold);box-shadow:0 0 0 1px #f6e27a55,0 6px 18px rgba(212,175,55,.25)}
+.logo svg{stroke:#0b0b0b}
+.brand b{font-size:22px;letter-spacing:1px;text-transform:uppercase;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs .lbl{text-transform:uppercase;letter-spacing:1.4px;font-size:10.5px;color:#7d7566;padding:14px 12px 6px}
+.tabs button{min-height:42px;padding:0 12px;border-radius:10px;position:relative}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.02));color:var(--acc2)}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+.tabs button[aria-selected=true] .n{color:var(--acc2)}
+.bar{padding:16px 32px;background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--line)}
+#q{min-height:46px;border-radius:12px;background:var(--panel);border-color:var(--line2)}
+#q:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.hbtn{min-height:46px;border-radius:12px;border-color:var(--line2);background:var(--panel)}
+.hbtn:hover{border-color:var(--acc);color:var(--acc2)}
+#inst{background:var(--gold);color:#0b0b0b;border:0}
+.page{padding:32px 32px 0}
+.page h1{font-size:40px;letter-spacing:1px}
+.page h1::after{content:"";display:block;width:56px;height:3px;margin-top:10px;border-radius:2px;background:var(--gold)}
+.page p.sub{margin-top:12px;font-size:15px}
+.wrap{gap:28px;padding:22px 32px 40px}
+.filters{gap:8px;margin-bottom:16px}
+.f{min-height:36px;border-radius:999px;padding:0 15px;border-color:var(--line2);background:transparent}
+.f:hover{border-color:var(--acc);color:var(--acc2)}
+.f[aria-pressed=true]{background:var(--gold);color:#0b0b0b;border-color:transparent}
+.prog i{background:var(--gold)}
+.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.t{padding:10px;border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));border-color:var(--line)}
+.t:hover{border-color:var(--line2);transform:translateY(-2px)}
+.t[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 10px 28px rgba(212,175,55,.15)}
+.t img,.t .ph{border-radius:10px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc,#6b6458) 34%,#141414),#0c0c0c 72%);border:1px solid rgba(255,255,255,.04)}
+.t span.nm{font-size:13px;letter-spacing:.2px}
+.badge{border-radius:6px;font-size:14px}
+.tS{background:var(--gold);color:#0b0b0b}.tA{background:#8a6c22}.tB{background:#4a4334}.tC{background:#2e2a23;color:#bfb6a5}
+.have{background:var(--gold);box-shadow:0 0 0 2px var(--panel)}.have::after{border-color:#0b0b0b}
+#det{top:98px;max-height:calc(100vh - 120px);border-radius:16px;border-color:var(--line2);background:var(--panel)}
+.dh{padding:24px;gap:20px;background:radial-gradient(ellipse at 0% 0%,rgba(var(--argb),.06),transparent 60%);border-bottom:1px solid var(--line2)}
+.dh>img,.dh>.ph{width:120px;height:120px;border-radius:14px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc,#6b6458) 38%,#141414),#0c0c0c 72%);border:1px solid var(--line2)}
+.dh h2{font-size:36px;letter-spacing:1px}
+.tag{border-radius:999px;padding:3px 10px;background:transparent;border-color:var(--line2)}
+.tag.acc{background:var(--gold);color:#0b0b0b;border-color:transparent}
+.db{padding:6px 24px 28px}
+.db h3{font-size:17px;letter-spacing:1.4px;margin:28px 0 10px;color:var(--acc2)}
+.db h3::before{width:18px;height:2px;background:var(--gold)}
+.box{border-radius:12px;border-color:var(--line);background:var(--panel2)}
+.chip{border-radius:10px;border-color:var(--line)}
+.chip:hover{border-color:var(--acc)}
+.chip b{color:var(--acc2)}
+.chip img,.chip .ph{background:#0c0c0c}
+.own{border-radius:10px;border-color:var(--line2)}
+.own[aria-pressed=true]{background:var(--gold);color:#0b0b0b;border-color:transparent}
+.adv{border-left-color:var(--acc)}
+.mt button{border-radius:999px;border-color:var(--line2);background:transparent}
+.mt button[aria-pressed=true]{background:var(--gold);color:#0b0b0b;border-color:transparent}
+.mapbox{border-radius:14px;border-color:var(--line2)}
+.zones li{border-radius:10px}
+.zones li:hover,.zones li[aria-current=true]{border-color:var(--acc)}
+.lmedio{background:var(--acc)}
+.fx td{padding:10px 4px}
+.lv{color:var(--acc2)}
+.src{padding:0 32px 32px}
+.ph.ev{background:linear-gradient(135deg,#d4af37,#5a4512)!important;color:#0b0b0b}
+@media(max-width:1100px){.tabs button[aria-selected=true]::before{display:none}.side{padding:12px 16px}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.t{padding:7px}}
+@media(max-width:900px){.page{padding:20px 16px 0}.page h1{font-size:30px}.wrap{padding:16px 16px 32px}.bar{padding:12px 16px}.dh{padding:18px}.db{padding:4px 18px 24px}}
+
+/* ---- v6: schede ---- */
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.t .nm small{display:block;font-weight:500;font-size:12px;color:var(--mut);margin-top:3px;letter-spacing:0}
+.t.wide{padding:12px}
+.t.wide img,.t.wide .ph{aspect-ratio:4/3;padding:14px 18px}
+.t.wide .nm{font:700 20px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.8px;padding:2px 4px 4px}
+.t.wide .nm small{font:500 12.5px Inter,sans-serif;text-transform:none;letter-spacing:0;margin-top:5px}
+.t .rl{position:absolute;top:18px;right:18px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--rc,#aaa);border:1px solid color-mix(in srgb,var(--rc,#888) 55%,transparent);background:rgba(0,0,0,.45)}
+.t.wide .badge{top:20px;left:20px;min-width:28px;height:28px;font-size:17px}
+.dh{flex-direction:column;align-items:stretch;padding:0;gap:0}
+.dh .back{margin:12px 16px 0;width:auto}
+.dh .hero{position:relative;height:220px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--rc,#6b6458) 40%,#121212) 0%,#0a0a0a 70%);border-bottom:1px solid var(--line2);overflow:hidden}
+.dh .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(0,0,0,.45));pointer-events:none}
+.dh .hero img,.dh .hero .ph{width:auto;height:100%;max-width:88%;object-fit:contain;padding:22px;background:none!important;border:0;filter:drop-shadow(0 14px 24px rgba(0,0,0,.6))}
+.dh .htxt{padding:20px 24px 22px;background:radial-gradient(ellipse at 0% 0%,rgba(212,175,55,.10),transparent 60%)}
+.dh.nohero .htxt{padding-top:24px}
+.dh h2{font-size:40px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;justify-content:space-between}
+.st small{font-size:11.5px;color:var(--mut);font-weight:600;letter-spacing:.3px}
+.st b{font-size:15px;line-height:1.2}
+.st b.big{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--acc2)}
+.st.w2{grid-column:1/-1}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.meter i{height:8px;border-radius:4px;background:var(--line)}.meter i.on{background:var(--gold)}
+.steps{display:grid;gap:0;position:relative}
+.step{display:flex;gap:14px;align-items:flex-start;padding:10px 0;position:relative}
+.step:not(:last-child)::before{content:"";position:absolute;left:17px;top:46px;bottom:-6px;width:2px;background:linear-gradient(var(--acc),var(--line))}
+.sn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px "Barlow Condensed",sans-serif;background:var(--panel2);border:1.5px solid var(--acc);color:var(--acc2)}
+.step small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin:0 0 6px}
+.box.tot{border-color:var(--line2);background:linear-gradient(135deg,rgba(212,175,55,.10),transparent 70%)}
+@media(max-width:900px){#det{top:0;max-height:none;border-radius:0}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dh .hero{height:180px}.dh h2{font-size:32px}.grid.wide{grid-template-columns:minmax(0,1fr)}.t.wide img,.t.wide .ph{aspect-ratio:2/1}}
+
+/* ---- v7: sfondo oggetti blu tenue ---- */
+:root{--itbg:radial-gradient(circle at 50% 35%,#2a3a66 0%,#18223f 45%,#0d1326 100%)}
+.t img,.t .ph,.dh>img,.dh>.ph{background:var(--itbg)!important;border:1px solid rgba(120,150,230,.12)}
+.dh .hero{background:radial-gradient(ellipse at 50% 45%,#2a3a66 0%,#141d38 50%,#0a0f1e 100%)!important}
+.chip img,.chip .ph{background:linear-gradient(135deg,#22305a,#121a33)!important}
+.t:hover img{background:radial-gradient(circle at 50% 35%,#33467a 0%,#1b2648 45%,#0e1429 100%)!important}
+
+/* ---- v8: sfondo blu notte ---- */
+:root{--bg:#080c18;--side:#0a0f1d;--panel:#0e1426;--panel2:#131a30;--hover:#18213b;--line:#1d2640;--line2:#2b3554;--mut:#97a0b8;--ink:#eef0f6}
+:root[data-theme=light]{--bg:#f7f4ec;--side:#ffffff;--panel:#ffffff;--panel2:#f3efe4;--hover:#efe8d6;--ink:#141210;--mut:#6b6458;--line:#e6dfcc;--line2:#d9cca3}
+.side{background:linear-gradient(180deg,#0c1224,#070a14)}
+:root[data-theme=light] .side{background:#fff}
+body{background:radial-gradient(ellipse at 70% -10%,#14204a 0%,transparent 55%) fixed,var(--bg)}
+:root[data-theme=light] body{background:var(--bg)}
+.t{background:linear-gradient(180deg,#0f162b,#0c1224)}
+:root[data-theme=light] .t{background:#fff}
+.tabs .lbl{color:#6e7794}
+
+/* ---- v9: palette "carbone e arancio segnale" (scelta di design) ---- */
+:root{--bg:#11100f;--side:#0d0c0b;--panel:#181614;--panel2:#1f1c19;--hover:#26221e;--line:#2a2622;--line2:#3a342d;
+--ink:#f2ece2;--mut:#a39a8d;--acc:#ff6a2b;--acc2:#ff8a55;--gold:linear-gradient(135deg,#ff8f4f 0%,#ff6a2b 55%,#e2501a 100%);
+--itbg:radial-gradient(circle at 50% 35%,#3a342e 0%,#25211d 45%,#141210 100%);--argb:255,106,43;--hero:radial-gradient(ellipse at 50% 45%,#3a342e 0%,#1d1a17 55%,#121110 100%);--chipbg:linear-gradient(135deg,#34302b,#1c1916);--itbd:rgba(255,255,255,.05);--itsh:none;--itover:none}
+:root[data-theme=light]{--bg:#f4f0e8;--side:#fbf9f5;--panel:#ffffff;--panel2:#f3eee5;--hover:#ece5d8;--ink:#1a1714;--mut:#6f665a;--line:#e4dccd;--line2:#d6cab6;--acc:#e2501a;--acc2:#c2410c;
+--itbg:radial-gradient(circle at 50% 35%,#4a433b 0%,#2c2723 50%,#1a1714 100%)}
+body{background:var(--bg)}
+.side{background:var(--side)}
+.t{background:var(--panel)}
+:root[data-theme=light] .t{background:#fff}
+.t img,.t .ph,.dh>img,.dh>.ph{background:var(--itbg)!important;border:1px solid rgba(255,255,255,.05)}
+.t:hover img{filter:brightness(1.12)}
+.t img,.t .ph,.dh>img,.dh>.ph{border-color:var(--itbd)!important;box-shadow:var(--itsh)}
+.dh .hero{background:var(--hero)!important}
+.dh .htxt{background:radial-gradient(ellipse at 0% 0%,rgba(var(--argb),.10),transparent 60%)}
+.chip img,.chip .ph{background:var(--chipbg)!important}
+.logo{box-shadow:0 6px 18px rgba(var(--argb),.3)}
+.logo svg{stroke:#fff}
+.brand b{background:none;color:var(--ink);-webkit-background-clip:initial;background-clip:initial}
+.tabs .lbl{color:#7a7166}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,rgba(var(--argb),.16),rgba(var(--argb),.02))}
+.f[aria-pressed=true],.mt button[aria-pressed=true],.own[aria-pressed=true],.tag.acc,.tS,#inst,.have{color:#fff}
+.have::after{border-color:#fff}
+.t[aria-current=true]{box-shadow:0 0 0 1px var(--acc),0 10px 28px rgba(var(--argb),.18)}
+#q:focus{box-shadow:0 0 0 3px rgba(var(--argb),.2)}
+.tA{background:#b4643a}.tB{background:#4f6b5e}.tC{background:#3a3530;color:#c9bfb2}
+.box.tot{background:linear-gradient(135deg,rgba(var(--argb),.10),transparent 70%)}
+.lmedio{background:#f2b705}
+.ph.ev{background:linear-gradient(135deg,#ff6a2b,#7a2a12)!important;color:#fff}
+
+/* ---- palette di prova (selettore Colori) ---- */
+:root[data-pal]{--gold:linear-gradient(135deg,var(--acc2) 0%,var(--acc) 60%,var(--acc) 100%)}
+/* 1 Ossidiana e ciano: icone su lastra di vetro scuro con riflesso ciano */
+:root[data-pal=ciano]{--acc:#22c8e5;--acc2:#67e3f5;--argb:34,200,229}
+:root[data-pal=ciano]:not([data-theme=light]){--bg:#0a0d11;--side:#07090c;--panel:#10151b;--panel2:#161d25;--hover:#1c2530;--line:#1d2630;--line2:#2b3845;--ink:#e8f1f6;--mut:#8b9aa8;
+--itbg:linear-gradient(180deg,#1a232d 0%,#121920 70%,#0e1419 100%);--itbd:rgba(34,200,229,.18);--itsh:inset 0 -2px 0 rgba(34,200,229,.55);
+--hero:linear-gradient(180deg,#1a232d,#0d1217);--chipbg:linear-gradient(180deg,#1a232d,#10161c)}
+/* 2 Grafite e lime tattico: icone su griglia da progetto */
+:root[data-pal=lime]{--acc:#a3e635;--acc2:#c5f36b;--argb:163,230,53}
+:root[data-pal=lime]:not([data-theme=light]){--bg:#0e100d;--side:#0a0b09;--panel:#151813;--panel2:#1b1f18;--hover:#22271e;--line:#252a21;--line2:#353c2f;--ink:#eef2e6;--mut:#99a08c;
+--itbg:linear-gradient(rgba(163,230,53,.07) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(163,230,53,.07) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(160deg,#20251c,#131610);--itbd:rgba(163,230,53,.16);
+--hero:linear-gradient(rgba(163,230,53,.06) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(163,230,53,.06) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 50% 45%,#232920,#10130e);--chipbg:linear-gradient(135deg,#252b20,#151812)}
+/* 3 Notte e ambra: il blu della prima versione, molto più spento */
+:root[data-pal=ambra]{--acc:#f5b942;--acc2:#ffd27a;--argb:245,185,66}
+:root[data-pal=ambra]:not([data-theme=light]){--bg:#0c1016;--side:#090c11;--panel:#121820;--panel2:#18202a;--hover:#1e2834;--line:#1f2833;--line2:#2e3a48;--ink:#eef1f5;--mut:#929eac;
+--itbg:radial-gradient(circle at 50% 30%,#34414f 0%,#222c37 50%,#151b22 100%);--itbd:rgba(255,255,255,.06);
+--hero:radial-gradient(ellipse at 50% 40%,#34414f,#131920 70%);--chipbg:linear-gradient(135deg,#2c3743,#161c24)}
+/* 4 Ametista: icone su sfumatura diagonale prugna e grigio */
+:root[data-pal=viola]{--acc:#a78bfa;--acc2:#c4b5fd;--argb:167,139,250}
+:root[data-pal=viola]:not([data-theme=light]){--bg:#0f0d14;--side:#0b0a0f;--panel:#16131d;--panel2:#1d1926;--hover:#251f30;--line:#262030;--line2:#372f46;--ink:#f1eef7;--mut:#9d95ab;
+--itbg:linear-gradient(145deg,#2d2540 0%,#1d1929 55%,#141119 100%);--itbd:rgba(167,139,250,.14);--itsh:0 6px 18px rgba(0,0,0,.35);
+--hero:linear-gradient(145deg,#2d2540,#120f17);--chipbg:linear-gradient(145deg,#2d2540,#17131f)}
+/* 5 Ghiaccio e rosso ARC: icone su carta chiara, risaltano molto */
+:root[data-pal=rosso]{--acc:#ef4444;--acc2:#f87171;--argb:239,68,68}
+:root[data-pal=rosso]:not([data-theme=light]){--bg:#0d0d0f;--side:#09090b;--panel:#151518;--panel2:#1c1c20;--hover:#232328;--line:#26262b;--line2:#36363d;--ink:#f4f4f5;--mut:#9a9aa3;
+--itbg:radial-gradient(circle at 50% 35%,#f4f3f0 0%,#dcdad5 70%,#c9c6bf 100%);--itbd:rgba(255,255,255,.2);
+--hero:radial-gradient(ellipse at 50% 45%,#f1efeb,#c8c5be 80%);--chipbg:linear-gradient(135deg,#ecebe7,#cfccc5)}
+/* 6 Verde militare e sabbia: icone su cerchio oliva */
+:root[data-pal=sabbia]{--acc:#d6b47a;--acc2:#e8cd9d;--argb:214,180,122}
+:root[data-pal=sabbia]:not([data-theme=light]){--bg:#11130e;--side:#0c0e0a;--panel:#181b14;--panel2:#1f231a;--hover:#272c21;--line:#282d22;--line2:#3a4131;--ink:#efede4;--mut:#a3a291;
+--itbg:radial-gradient(circle at 50% 50%,#3c4430 0%,#2a3022 38%,#1a1e15 39%,#161912 100%);--itbd:rgba(214,180,122,.14);
+--hero:radial-gradient(circle at 50% 50%,#3c4430 0%,#2a3022 30%,#161912 70%);--chipbg:linear-gradient(135deg,#323929,#1a1e15)}
+.f[aria-pressed=true],.mt button[aria-pressed=true],.own[aria-pressed=true],.tag.acc,.tS,#inst,.have{color:var(--onacc,#fff)}
+:root[data-pal=lime],:root[data-pal=ambra],:root[data-pal=sabbia],:root[data-pal=ciano]{--onacc:#111}
+:root[data-pal=rosso]:not([data-theme=light]) .t .rl{background:rgba(13,13,15,.85)}
+
+/* ---- stile griglia (scelto da Gaurav: stile 3) con accenti nuovi ---- */
+:root[data-pal^=g-]:not([data-theme=light]){--bg:#0f1012;--side:#0b0c0d;--panel:#16171a;--panel2:#1c1e21;--hover:#232529;--line:#25272b;--line2:#35383e;--ink:#eeeff1;--mut:#9a9ca3;
+--itbg:linear-gradient(rgba(var(--argb),.075) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(var(--argb),.075) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(160deg,#22242a,#131418);--itbd:rgba(var(--argb),.18);
+--hero:linear-gradient(rgba(var(--argb),.06) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(var(--argb),.06) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 50% 45%,#25272d,#111215);--chipbg:linear-gradient(135deg,#26282e,#15161a)}
+:root[data-pal=g-ambra]{--acc:#f0a830;--acc2:#ffc864;--argb:240,168,48;--onacc:#111}
+:root[data-pal=g-azzurro]{--acc:#4fa8ff;--acc2:#86c4ff;--argb:79,168,255;--onacc:#0b1220}
+:root[data-pal=g-corallo]{--acc:#ff5d5d;--acc2:#ff8a80;--argb:255,93,93}
+:root[data-pal=g-argento]{--acc:#d9dde3;--acc2:#ffffff;--argb:217,221,227;--onacc:#111}
+
+/* ---- stile «Progetto blu» (come la guida ai progetti, scelto da Gaurav) ---- */
+:root[data-pal=blu]{--acc:#2340d8;--acc2:#3b57f0;--argb:35,64,216;--onacc:#fff;--bpb:#1a2fa3;--navy:#101c66;--yel:#ffd24a;
+--itbg:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px) 0 0/16px 16px,radial-gradient(circle at 50% 45%,#2c45d6 0%,#1a2fa3 70%);
+--hero:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 50% 45%,#2c45d6,#16278c 80%);
+--chipbg:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/8px 8px,#1a2fa3;--itbd:transparent;--itsh:none;
+--gold:linear-gradient(135deg,#3b57f0,#2340d8)}
+:root[data-pal=blu][data-theme=light]{--bg:#ebe8e1;--side:#101c66;--panel:#ffffff;--panel2:#f6f4ef;--hover:#f0ede6;--line:#d9d4c8;--line2:#c9c2b2;--ink:#16181d;--mut:#5b5e66;--shadow:0 1px 2px rgba(20,25,60,.06)}
+:root[data-pal=blu]:not([data-theme=light]){--bg:#0b1029;--side:#070b20;--panel:#121a3d;--panel2:#18214a;--hover:#1e2856;--line:#222c5c;--line2:#2f3b74;--ink:#eef0fa;--mut:#a3aad0;--acc:#6f86ff;--acc2:#93a5ff;--argb:111,134,255}
+/* barra laterale e barra in alto blu notte */
+:root[data-pal=blu] .side{background:var(--navy)!important;border-right:0;--ink:#fff;--mut:#aeb8ee;--hover:rgba(255,255,255,.08);color:#fff}
+:root[data-pal=blu]:not([data-theme=light]) .side{background:#070b20!important}
+:root[data-pal=blu] .side .tabs .lbl{color:#7f8bd0}
+:root[data-pal=blu] .side .tabs button{color:#dfe4ff}
+:root[data-pal=blu] .side .tabs button[aria-selected=true]{background:rgba(255,255,255,.12)!important;color:#fff}
+:root[data-pal=blu] .side .tabs button[aria-selected=true]::before{background:var(--yel)!important}
+:root[data-pal=blu] .side .tabs button[aria-selected=true] svg{stroke:var(--yel)}
+:root[data-pal=blu] .side .tabs .n{color:#aeb8ee}
+:root[data-pal=blu] .logo{background:var(--yel)!important;box-shadow:0 6px 18px rgba(255,210,74,.25)}
+:root[data-pal=blu] .logo svg{stroke:#101c66}
+:root[data-pal=blu] .brand b{color:#fff}
+:root[data-pal=blu][data-theme=light] .bar{background:var(--navy);border-bottom:0;box-shadow:0 4px 14px rgba(16,28,102,.18)}
+:root[data-pal=blu][data-theme=light] .bar .hbtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+:root[data-pal=blu][data-theme=light] #q{background:#fff;border:0;color:#16181d}
+:root[data-pal=blu] .page h1::after{background:var(--yel)}
+/* schede: immagine a tutta larghezza su griglia blu, sotto bianco */
+:root[data-pal=blu] .t{padding:0;overflow:hidden;background:var(--panel)!important;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,25,60,.06);transition:transform .15s,box-shadow .15s}
+:root[data-pal=blu] .t:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(16,28,102,.18);border-color:var(--line2)}
+:root[data-pal=blu] .t[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 12px 26px rgba(35,64,216,.22)}
+:root[data-pal=blu] .t img,:root[data-pal=blu] .t .ph{border-radius:0!important;border:0!important;padding:14%}
+:root[data-pal=blu] .t:hover img{filter:brightness(1.08)}
+:root[data-pal=blu] .t span.nm{padding:4px 12px 12px}
+:root[data-pal=blu] .t.wide{padding:0}
+:root[data-pal=blu] .t.wide .nm{padding:6px 14px 14px}
+:root[data-pal=blu] .t .badge{background:#0b1240!important;color:#fff!important;border:2px solid #fff;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+:root[data-pal=blu] .t .rl{background:#fff!important;border:0!important;color:color-mix(in srgb,var(--rc,#555) 75%,#000);top:10px;right:10px;font-weight:700}
+:root[data-pal=blu] .t.wide .badge{top:10px;left:10px}
+:root[data-pal=blu] .badge{top:10px;left:10px}
+:root[data-pal=blu] .dh .hero img{background:none!important;border:0!important}
+:root[data-pal=blu] .dh .htxt{background:none}
+:root[data-pal=blu] .dh{background:none}
+:root[data-pal=blu] .tag.acc{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-pal=blu] .f[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff}
+:root[data-pal=blu][data-theme=light] .tA{background:#2340d8}:root[data-pal=blu][data-theme=light] .tB{background:#4f6b9e}:root[data-pal=blu][data-theme=light] .tC{background:#d9d4c8;color:#3a3d44}
+
+/* ---- v14: bordo luminoso a colori + scheda a comparsa ---- */
+@keyframes arcglow{0%{box-shadow:0 0 0 2px #ffd24a,0 0 22px 3px rgba(255,210,74,.65)}
+20%{box-shadow:0 0 0 2px #22d3ee,0 0 22px 3px rgba(34,211,238,.65)}
+40%{box-shadow:0 0 0 2px #ff4fd8,0 0 22px 3px rgba(255,79,216,.6)}
+60%{box-shadow:0 0 0 2px #4ade80,0 0 22px 3px rgba(74,222,128,.6)}
+80%{box-shadow:0 0 0 2px #ff7a3d,0 0 22px 3px rgba(255,122,61,.65)}
+100%{box-shadow:0 0 0 2px #ffd24a,0 0 22px 3px rgba(255,210,74,.65)}}
+.grid .t:hover,.grid .t[aria-current=true]{animation:arcglow 4s linear infinite;border-color:transparent!important}
+.grid .t:nth-child(5n+2){animation-delay:-.8s}.grid .t:nth-child(5n+3){animation-delay:-1.6s}.grid .t:nth-child(5n+4){animation-delay:-2.4s}.grid .t:nth-child(5n){animation-delay:-3.2s}
+.grid .t:hover img,.grid .t[aria-current=true] img{background:var(--itbg)!important}
+@media(prefers-reduced-motion:reduce){.grid .t:hover,.grid .t[aria-current=true]{animation:none;box-shadow:0 0 0 2px var(--acc)}}
+/* elenco a tutta larghezza, la scheda si apre a destra sopra la pagina */
+.wrap{grid-template-columns:minmax(0,1fr)!important}
+.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important}
+#det{position:fixed!important;top:0!important;right:0;bottom:0;left:auto!important;width:min(640px,100vw);max-height:none!important;height:100vh;border-radius:18px 0 0 18px!important;z-index:40;display:block!important;
+transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 60px rgba(10,15,50,.35);border:0!important;overflow:auto}
+#det.open{transform:none}
+#scrim{position:fixed;inset:0;z-index:35;background:rgba(10,14,40,.45);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s}
+body.dopen #scrim{opacity:1;pointer-events:auto}
+#det .back{display:flex!important;align-items:center;gap:8px;position:sticky;top:12px;z-index:3;margin:12px 12px -54px auto;width:auto;min-height:42px;padding:0 14px;border-radius:999px;border:0;background:rgba(10,14,40,.7);color:#fff;font-weight:600;cursor:pointer;backdrop-filter:blur(6px)}
+#det .dh .back{margin:12px 12px -54px auto}
+#det .dh{position:relative}
+@media(max-width:900px){#det{width:100vw;border-radius:0!important}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}
+
+/* ---- v15 ---- */
+.ph.noimg{display:grid!important;place-items:center;align-content:center;gap:6px;color:rgba(255,255,255,.75);text-align:center}
+.ph.noimg svg{width:34%;max-width:56px;fill:none;stroke:currentColor;stroke-width:1.6;opacity:.8}
+.ph.noimg small{font-size:11px;font-weight:600;line-height:1.2;padding:0 10px;opacity:.85}
+.chip .ph.noimg small,.dh>.ph.noimg small{display:none}
+.spec circle{fill:#ffd24a;stroke:#08122e;stroke-width:3}.spec text{fill:#08122e}
+.legend .ds{font-style:normal;color:#d9a800;margin-right:5px}
+.poi{fill:#22d3ee;stroke:#08122e;stroke-width:3}
+.legend .dq{display:inline-block;width:11px;height:11px;background:#22d3ee;transform:rotate(45deg);border:2px solid #08122e;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.box.pts{display:flex;flex-wrap:wrap;gap:6px 14px}.box.pts .k{flex-basis:100%}
+.pq{font-size:14px}.pq b{color:var(--acc)}
+.mt.pc{margin-top:12px}
+.news{display:grid;gap:12px;margin-bottom:22px}
+.nw{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.nw b{font:700 19px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.3px}
+.nw p{margin:6px 0 0}
+.box.upd{border-color:var(--acc);border-left-width:4px}
+.nw.hot{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+/* bordo luminoso: solo sulla scheda aperta; al passaggio solo con il mouse */
+.grid .t:hover{animation:none}
+@media(hover:hover){.grid .t:hover:not([aria-current=true]){animation:none;box-shadow:0 0 0 2px var(--acc),0 10px 24px rgba(0,0,0,.18)}}
+@media(hover:none){.grid .t:hover:not([aria-current=true]){box-shadow:none;transform:none}}
+
+/* ---- v16: colori di rarità come in Arc Raiders ---- */
+.r-Comune{--rc:#a3a9b3;--rt:#1b1d22}.r-Noncomune{--rc:#3ccf63;--rt:#06210f}.r-Raro{--rc:#38b6ff;--rt:#04203a}.r-Epico{--rc:#c24dff;--rt:#fff}.r-Leggendario{--rc:#ffc61a;--rt:#2a1d00}
+.grid .t[class*=" r-"] img,.grid .t[class*=" r-"] .ph,.grid .t[class*=" r-"]:hover img{background:linear-gradient(to top,color-mix(in srgb,var(--rc) 55%,transparent) 0%,color-mix(in srgb,var(--rc) 18%,transparent) 22%,transparent 46%),var(--itbg)!important;border-bottom:5px solid var(--rc)!important}
+.grid .t[class*=" r-"]{border-color:color-mix(in srgb,var(--rc) 45%,var(--line))}
+:root[data-pal] .grid .t .rl,.grid .t .rl{background:var(--rc)!important;color:var(--rt)!important;border:0!important;font-weight:700!important;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dh[class*=" r-"] .hero{background:linear-gradient(to top,color-mix(in srgb,var(--rc) 50%,transparent) 0%,transparent 45%),var(--hero)!important;border-bottom:6px solid var(--rc)}
+.dh .tag.rr{background:var(--rc);color:var(--rt);border-color:var(--rc);font-weight:700}
+.chip[class*=" r-"]{border-left:4px solid var(--rc)}
+.chip[class*=" r-"] img,.chip[class*=" r-"] .ph{box-shadow:inset 0 -3px 0 var(--rc)}
+.rarleg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.rarleg span{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--rc);color:var(--rt)}
+
+/* ---- v17: Chiedi ---- */
+.ask{max-width:900px}
+#askf{display:flex;gap:10px;margin-bottom:10px}
+#askq{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--acc);background:var(--panel);color:var(--ink);padding:0 18px;font-size:17px}
+#askf button{min-height:54px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 18px}
+.alog{display:flex;flex-direction:column;gap:10px}
+.aq{align-self:flex-end;max-width:80%;background:var(--acc);color:#fff;padding:10px 16px;border-radius:16px 16px 4px 16px;font-weight:600}
+.aa{background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:14px 18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.aa p{margin:8px 0}.aa .chips{margin:6px 0 10px}
+.aa .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:0}
+.chip.big{font-size:17px;padding-right:16px}.chip.big img,.chip.big .ph{width:44px;height:44px}
+.mut{color:var(--mut)}
+.palpop{position:fixed;z-index:60;right:16px;top:70px;width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.palpop h4{margin:2px 4px 10px;font-size:13px;color:var(--mut);font-weight:600}
+.palpop button{display:flex;align-items:center;gap:12px;width:100%;padding:9px;border-radius:10px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left;font-size:14px}
+.palpop button:hover{background:var(--hover)}
+.palpop button[aria-pressed=true]{border-color:var(--acc)}
+.palpop .sw{display:flex;width:84px;height:34px;border-radius:7px;overflow:hidden;flex:none;border:1px solid rgba(255,255,255,.1)}
+.palpop .sw i{flex:1}
+.palpop small{display:block;color:var(--mut);font-size:12px}
+
+/* v18 telefono */
+@media(max-width:700px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .app .side{position:fixed!important;left:0;right:0;bottom:0;top:auto;height:auto;z-index:25;padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important;gap:0!important;flex-wrap:nowrap!important;background:var(--navy,#101c66)!important;border:0;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -6px 18px rgba(10,14,40,.25)}
+ .app .side>:not(#tabs){display:none!important}
+ .app .side .tabs{flex-direction:row!important;overflow-x:auto;gap:2px;width:100%;scroll-snap-type:x proximity}
+ .app .side .tabs .lbl,.app .side .tabs .n{display:none!important}
+ .app .side .tabs button{flex:0 0 auto;min-width:66px;min-height:52px!important;padding:4px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px!important;font-weight:600;line-height:1.1;border-radius:10px;scroll-snap-align:start;white-space:nowrap}
+ .app .side .tabs button svg{width:21px;height:21px;margin:0!important}
+ .app .side .tabs button[aria-selected=true]{background:rgba(255,255,255,.16)!important;color:#fff!important}
+ .app .side .tabs button[aria-selected=true]::before,.app .side .tabs button[aria-selected=true]::after{display:none!important}
+ .bar{padding:8px 10px!important;gap:6px!important}
+ .bar .sw input{font-size:15px!important}
+ .bar .hbtn{min-width:40px;width:40px;height:40px;padding:0!important;justify-content:center}
+ .page{padding:12px 12px 0!important}
+ .page h1{font-size:24px!important;margin:0!important}
+ .page h1::after{display:none!important}
+ .page .sub{font-size:13px!important;margin:2px 0 8px!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .wrap{padding:8px 12px 24px!important}
+ .filters,.rarleg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -12px 8px!important;padding:0 12px 2px;gap:6px!important}
+ .filters::-webkit-scrollbar,.rarleg::-webkit-scrollbar,.app .side .tabs::-webkit-scrollbar{display:none}
+ .filters>*{flex:0 0 auto;min-height:34px!important;padding:0 12px!important;font-size:13px!important}
+ .rarleg span{flex:0 0 auto;font-size:11px!important;padding:3px 9px!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ :root[data-pal] .grid .t img,:root[data-pal] .grid .t .ph{aspect-ratio:1/1!important;padding:6%!important}
+ :root[data-pal] .grid .t.wide img,:root[data-pal] .grid .t.wide .ph{aspect-ratio:4/3!important;padding:2% 4%!important}
+ .grid .t b,.grid .t h3,.grid .t .nm{font-size:17px!important}
+ .grid .t small,.grid .t .s{font-size:12px!important}
+}
+
+/* v20 mappe */
+.mapbox{max-width:100%}
+#det{overflow-x:hidden}
+.mapbox.zoom{overflow:auto;max-height:70vh;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.mapbox.zoom .mapin{width:260%;min-width:260%}
+.mapbox .mapin img{max-width:none!important;width:100%!important;height:auto!important;padding:0!important;aspect-ratio:auto!important;border:0!important;background:none!important}
+.mapbox .zb{position:sticky;left:8px;bottom:8px}
+</style></head><body><div id="scrim" data-back></div>
+<div class="app">
+<aside class="side">
+<div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
+<nav class="tabs" role="tablist" aria-label="Sezioni" id="tabs"></nav>
+<p class="foot">Dati di marzo 2026 + guide del 6 dicembre 2026</p>
+</aside>
+<div class="mainc">
+<header class="bar"><div class="sw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cerca armi, materiali, missioni, zone…" aria-label="Cerca in tutto" autocomplete="off"></div>
+<div class="hb"><button class="hbtn" id="pal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/></svg> <span>Colori</span></button><button class="hbtn" id="theme" aria-pressed="false">☾ <span>Notte</span></button><button class="hbtn" id="inst" hidden>⤓ <span>Installa app</span></button></div></header>
+<div class="page"><h1 id="ptitle">Armi</h1><p class="sub" id="psub"></p></div>
+<main class="wrap">
+<section aria-label="Elenco"><div class="filters" id="filters"></div><div id="extra"></div><div class="rarleg" id="rarleg" hidden><span class="r-Comune">Comune</span><span class="r-Noncomune">Non comune</span><span class="r-Raro">Raro</span><span class="r-Epico">Epico</span><span class="r-Leggendario">Leggendario</span></div><div class="grid" id="grid"><p class="empty">Carico i dati…</p></div></section>
+<aside id="det" aria-live="polite"></aside>
+</main>
+<p class="src">Dati e immagini: <a href="https://github.com/RaidTheory/arcraiders-data">RaidTheory/arcraiders-data</a> (aggiornati a marzo 2026, alcune ricette possono essere cambiate con le patch successive). Classifica armi e posizioni dei progetti dalle guide precedenti di questo progetto (6 dicembre 2026). Zone delle mappe: ARClens/MetaForge. Le zone sono aree dove quel tipo di loot è più frequente, non punti esatti. Immagini e nomi © Embark Studios.</p>
+</div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PCAT='',RST=null,ZOOM=false,D=null,TAB='armi',FIL={},SEL=null,MAPSEL={},LIMIT=120,ZSEL=null;
+const NEWS=`<div class="news">
+<div class="nw hot"><b>8 dicembre · Cessate il fuoco (Ceasefire)</b><p>Torna il PvE come condizione della mappa: sempre attiva su almeno una mappa, a rotazione. Niente spinte né blocchi tra Raider, ARC più forti (più droni anche dove di solito non ci sono), loot un po' più basso: l'oggetto più raro diventa due del livello sotto (es. un'arma epica diventa due rare). Non si combina con Notturno o Tempesta elettromagnetica.</p></div>
+<div class="nw"><b>1 dicembre · Aggiornamento 2.8.0</b><p>Solo negozio: nuovi colori per il completo Rachetta.</p></div>
+<div class="nw"><b>24 novembre · 2.7.0 Fiamme tremolanti (Flickering Flames)</b><p>Nuovo progetto dei Raider in 3 fasi a Speranza (la cena di Celeste con le quattro contrade): ogni fase dà armi e modifiche. Parte 2 con ricompense estetiche. Set Nessuno nel negozio.</p></div>
+<div class="nw"><b>17 novembre · 2.6.0</b><p>Torna Ondata di gelo (Cold Snap) tra le condizioni maggiori. «Spiaggia» (Beachcombing) ora su tutte le mappe: il Rilevatore del portuale trova oggetti sepolti ovunque tranne Pendola Pass, dove serve il Rilevatore da montagna. Stiletto più leggero (7 → 6 kg). Hydra mira alle granate esca solo con alcune armi. Scavalcare non consuma più stamina. Rampino: portata reale 18 m. Avamposto aggiornabile fino al livello 4.</p></div>
+<div class="nw"><b>27 ottobre – 5 novembre · 2.3.0 – 2.4.1</b><p>Correzioni e bilanciamenti; i dati del sito sono aggiornati alla 2.4.1.</p></div>
+<div class="nw"><b>8 ottobre · Frozen Trail 2.0</b><p>Nuova mappa <b>Pendola Pass</b> con loot dinamico (il valore delle zone cambia da raid a raid). Nuovi ARC: <b>Bully, Skulker, Hydra</b>. Nuove armi: <b>Bantam</b> (cannone a mano non comune, prende il posto dell'Incudine a quel livello) e <b>Stiletto</b>. Nuovi oggetti: Rampino, Fotocamere, Lanciacavo, Granata strattone, Rilevatore da montagna, Banjo, Armonica. Incudine ora rara e senza slot Tech Mod; Giove più forte contro le corazze; Spaccascudi +50% alle piastre ARC; Scudo pesante più resistente. Deposito fino a 328 posti. Condizioni nuove: Fregata e Reindirizzamento.</p></div>
+<p class="hint">Fonti: note ufficiali su arcraiders.com e dati della community (MetaForge, wiki) aggiornati alla patch 2.4.1. Sotto trovi tutti gli oggetti e gli ARC nuovi aggiunti al sito.</p></div>`;
+
+// ---------- assistente «Chiedi» (tutto in locale, dai dati del sito)
+const ASK={log:[],last:null};
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const STOP=new Set('il lo la i gli le un uno una di a da in con su per tra fra e o che chi cosa come dove quando quanto quanti quale quali mi ti si ci vi del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle posso puoi devo serve servono trovo trovare trovarlo trovarla trovarli prendo prendere prenderlo farmare farmo cerco cercare cercarlo creo creare crearlo crearla craftare fare faccio costruire migliore migliori meglio buono buona tipo ecc e uso usare usa usano lascia lasciano droppa droppano vende vendono vendere comprare compro riciclo riciclare riciclando ottengo ottenere mappa mappe arc nemico nemici oggetto oggetti arma armi item progetto progetti blueprint bp qual quale sono e ho hai ha nel non piu pure anche questo questa quel quella dimmi sapere vorrei voglio fammi mostra mostrami please ciao grazie potenziare potenzio livello'.split(' '));
+function entities(q){const n=' '+nrm(q)+' ',toks=nrm(q).split(' ').filter(w=>w.length>2&&!STOP.has(w));const out=[];
+ const score=(names)=>{let best=0;for(const raw of names){const nm=nrm(raw);if(!nm)continue;if(n.includes(' '+nm+' '))best=Math.max(best,100+nm.length);
+  const nt=nm.split(' ').filter(w=>w.length>2&&!STOP.has(w));if(!nt.length)continue;let hit=0;nt.forEach(w=>{if(toks.some(t=>t===w||(t.length>4&&w.length>4&&(t.startsWith(w.slice(0,5))||w.startsWith(t.slice(0,5))))))hit++});
+  if(hit)best=Math.max(best,hit/nt.length*60+hit*8-(nt.length-hit)*3)}return best};
+ for(const e of Object.values(D.items)){const sc=score([e.n,e.en]);if(sc>20)out.push({k:'i',o:e,sc:sc+(e.k==='arma'?3:0)})}
+ for(const b of D.bots){const sc=score([b.n,b.id.replace(/^arc_|^new_/,'').replace(/_/g,' ')]);if(sc>20)out.push({k:'b',o:b,sc:sc+2})}
+ for(const m of D.maps){const sc=score([m.n,m.full,{diga:'diga dam',citta:'citta sepolta buried city',varco:'varco blu blue gate',spazioporto:'spazioporto spaceport',spezzamarea:'spezzamarea riven tides',pendola:'pendola pass',stella:'stella montis',stellab:'stella montis'}[m.k]]);if(sc>20)out.push({k:'m',o:m,sc})}
+ for(const q2 of D.quests){const sc=score([q2.n]);if(sc>40)out.push({k:'q',o:q2,sc:sc-10})}
+ return out.sort((a,b)=>b.sc-a.sc)}
+const has=(q,re)=>re.test(nrm(q));
+function ansItem(e,q){const g=x=>`<button class="chip" data-go="i-${toH(x)}">${pic(D.items[x]?.img)} ${esc(D.items[x]?.n||x)}</button>`;let h='',map=false;
+ const W={dove:/\b(dove|trov|farm|cerc|prend|spawn|esce|uscire|loot)/,crea:/\b(crea|craft|costru|ricett|fabbric|fare|faccio|serve per farl|materiali per)/,uso:/\b(a cosa serv|serve|servono|usa|utilizz|missio|rifugio)/,ric:/\b(ricicl|smont|scompon)/,ven:/\b(vend|compr|prezz|cost|vale|valore|soldi|monet)/,up:/\b(potenz|upgrad|livell|migliora)/,ten:/\b(tengo|tenere|tienil|butt|conviene|ricicl o|vendo o)/};
+ const want=Object.entries(W).filter(([k,re])=>has(q,re)).map(([k])=>k);const all=!want.length;
+ h+=`<p class="ah"><button class="chip big${e.r?rcl(e.r):''}" data-go="i-${toH(e.id)}">${pic(e.img)} <b>${esc(e.n)}</b></button> <span class="mut">${esc([e.t,e.r].filter(Boolean).join(' · '))}</span></p>`;
+ if(e.pn)h+=`<p class="note">${esc(e.pn)}</p>`;
+ if(want.includes('ten')||all)if(e.adv)h+=`<p><b>${esc(e.adv[1])}</b></p>`;
+ if(want.includes('dove')||all){const b=e.bp&&D.bps.find(x=>x.id===e.bp);
+  if(b)h+=`<p>📘 <b>Il progetto</b> esce da: ${esc(b.s)}. Vai su: <b>${esc(b.m)}</b>.${own[b.id]?' (Ce l\'hai già ✓)':''}</p>`;
+  if(e.wh&&!b)h+=`<p>${esc(e.wh)}</p>`;
+  if(e.c)h+=`<p>📍 Zone di loot: <b>${e.c.map(esc).join(', ')}</b>.</p>`;
+  if(e.ct)h+=`<p>📦 Cercalo in: <b>${e.ct.map(i=>esc(D.cn[i])).join(', ')}</b>.</p>`;
+  if(e.dr)h+=`<p>🤖 Lo lasciano: ${e.dr.map(id=>{const bb=D.bots.find(x=>x.id===id);return bb?`<button class="chip" data-go="b-${toH(id)}">${pic(bb.img)} ${esc(bb.n)}</button>`:''}).join(' ')}</p>`;
+  if(e.rf)h+=`<p>♻️ Lo ottieni anche riciclando: ${e.rf.slice(0,6).map(([k,q2])=>g(k)).join(' ')}</p>`;
+  if(e.qr)h+=`<p>🎁 Te lo danno anche delle missioni.</p>`;
+  if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
+  if((e.z&&Object.keys(e.z).length)||e.c||e.ct)map=true}
+ if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b> al ${esc(e.b||'banco')}${e.bl?' livello '+esc(e.bl):''} con: </p>${chipsOf(e.rc)}`;
+ else if(want.includes('crea')&&e.nw)h+=`<p>La ricetta di questo oggetto nuovo non è ancora nei dati pubblici.</p>`;
+ else if(want.includes('crea'))h+=`<p>Non si può creare: va trovato in raid${e.vd?' o comprato':''}.</p>`;
+ if(want.includes('up')&&e.up){const tot={};[e.rc||{},...e.up.map(u=>u.c)].forEach(c=>Object.entries(c).forEach(([k,q2])=>tot[k]=(tot[k]||0)+q2));h+=`<p>⬆️ Per portarla al livello ${esc(e.up.at(-1).lv)} ti serve in totale:</p>${chipsOf(tot)}`}
+ if(want.includes('uso')||all){if(e.us)h+=`<p>🔧 Serve per creare ${e.us.length} cose:</p><div class="chips">${e.us.slice(0,10).map(g).join('')}</div>`;
+  if(e.hb||e.pj)h+=`<p>🏠 Serve anche per il rifugio${e.hb?': '+e.hb.map(([b2,l,n])=>`${n}× ${esc(b2)} liv. ${l}`).join(', '):''}.</p>`;
+  if(e.qn)h+=`<p>📜 Lo chiedono ${e.qn.length} missioni: ${e.qn.slice(0,4).map(([id,n])=>qc(id,n)).join(' ')}</p>`;
+  if(want.includes('uso')&&!e.us&&!e.hb&&!e.pj&&!e.qn)h+=e.nw?`<p>È un oggetto nuovo: gli usi precisi non sono ancora nei dati pubblici. Di solito i materiali di superficie servono per creare oggetti e per i progetti del rifugio, quindi tienilo finché non ne sai di più.</p>`:`<p>Non serve per creare nulla: ${e.ri?'riciclalo':'vendilo'}.</p>`}
+ if((want.includes('ric')||all)&&e.ri)h+=`<p>♻️ <b>Riciclandolo</b> ottieni:</p>${chipsOf(e.ri)}`;
+ else if(want.includes('ric'))h+=`<p>Non si ricicla.</p>`;
+ if(want.includes('ven')||all){if(e.v)h+=`<p>💰 Vale <b>${e.v.toLocaleString('it-IT')}</b> monete.</p>`;if(e.vd)h+=`<p>🛒 Lo vende: ${e.vd.map(v=>esc(v.tr)+' ('+Object.entries(v.c||{}).map(([k,q2])=>k==='coins'?q2.toLocaleString('it-IT')+' monete':q2+'× '+(D.items[k]?.n||k)).join(', ')+')').join(', ')}.</p>`}
+ if(e.k==='arma'&&all&&e.why)h+=`<p>🎯 ${esc(e.why)}</p>`;
+ if(map)h+=mapWidget(e.z,{id:'ask',cats:e.k==='arma'?null:(e.c||(e.dr&&!e.ct?['ARC']:null)),ct:e.ct});
+ return h}
+function ansBot(b,q){let h=`<p class="ah"><button class="chip big" data-go="b-${toH(b.id)}">${pic(b.img)} <b>${esc(b.n)}</b></button> <span class="mut">Pericolo ${esc(b.th.toLowerCase())}</span></p>`;
+ h+=`<p>🎯 <b>Punto debole:</b> ${esc(b.wk||'non ancora confermato: punta a propulsori, giunture e parti senza corazza.')}</p>`;
+ if(b.maps.length)h+=`<p>🗺️ Lo trovi su: ${b.maps.map(k=>`<button class="chip" data-go="m-${k}">${esc(D.maps.find(m=>m.k===k)?.n||k)}</button>`).join(' ')}</p>`;
+ if(b.dr.length)h+=`<p>🎁 Lascia:</p><div class="chips">${b.dr.slice(0,14).map(x=>chip(x)).join('')}</div>`;return h}
+function ansMap(m,q){const top=m.z.filter(z=>z.l==='alto');let h=`<p class="ah"><button class="chip big" data-go="m-${m.k}"><b>${esc(m.n)}</b></button></p><p>Zone con loot alto: <b>${top.map(z=>esc(z.n)).join(', ')||'nessuna segnata'}</b>.</p>`;
+ const spec=(m.p||[]).filter(p=>p[4]===1);if(spec.length)h+=`<p>⭐ Posti speciali:</p><div class="box pts">${ptsList(spec)}</div>`;
+ const bps=D.bps.filter(b=>b.z[m.k]&&!own[b.id]).slice(0,10);if(bps.length)h+=`<p>📘 Progetti che ti mancano e puoi cercare qui:</p><div class="chips">${bps.map(b=>`<button class="chip" data-go="p-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`;
+ return h+drawMap(m,new Set(),true,null,(m.p||[]).filter(p=>p[4]===1))}
+function answer(q){const n=nrm(q);
+ if(!n)return '';
+ if(/\b(novita|nuov|aggiornament|patch|update|cambiat)/.test(n)&&!entities(q).some(x=>x.sc>=100))return `<p>Ecco le ultime novità del gioco:</p>${NEWS}`;
+ if(/\b(miglior|consigli|forte|top|meta)/.test(n)&&/\b(arm|fucil|pistol|mitra|cecchin|pompa)/.test(n)){const L=Object.values(D.items).filter(e=>e.tier==='S');return `<p>🏆 Le armi di <b>fascia S</b> (le più forti adesso):</p><div class="chips">${L.map(e=>`<button class="chip${rcl(e.r)}" data-go="i-${toH(e.id)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div><p class="note">Per la squadra: una a distanza (Renegade o Tempesta) + una ravvicinata (Vulcano o Dolabra) funziona bene. Tocca un'arma per i dettagli.</p>`}
+ if(/\b(progett|blueprint|bp)/.test(n)&&/\b(manca|cerc|trov|dove)/.test(n)&&/\b(diga|citta|sepolta)/.test(n)){const k=/diga/.test(n)?'diga':'citta';const L=D.bps.filter(b=>b.z[k]&&!own[b.id]);return `<p>📘 Ti mancano ${L.length} progetti che puoi cercare su ${k==='diga'?'La Diga':'Città Sepolta'}:</p><div class="chips">${L.map(b=>`<button class="chip" data-go="p-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`}
+ if(/\b(progett|blueprint)/.test(n)&&/\b(manca|quanti)/.test(n)&&!entities(q).some(x=>x.sc>=60&&x.k==='i')){const L=D.bps.filter(b=>!own[b.id]);return `<p>📘 Hai segnato <b>${D.bps.length-L.length}</b> progetti su ${D.bps.length}. Te ne mancano ${L.length}. Apri la scheda Progetti per vederli, oppure chiedimi «quali progetti mi mancano alla Diga».</p>`}
+ const E=entities(q);
+ if(!E.length){const L=searchAll(q.replace(/\?/g,'')).slice(0,12);return L.length?`<p>Non ho capito bene la domanda, ma ho trovato questi:</p><div class="chips">${L.map(x=>`<button class="chip" data-go="${esc(x.h)}">${pic(x.img)} ${esc(x.n)}</button>`).join('')}</div>`:`<p>Non ho trovato niente con queste parole. Prova a scrivere il nome dell'oggetto, anche in inglese, per esempio «dove trovo i componenti meccanici?».</p>`}
+ let top=E[0];let h='';
+ if(/\b(lascia|lasciano|dropp|debol|uccid|ammazz|sconfigg|battere|killare)/.test(n)){const bb=E.find(x=>x.k==='b'&&x.sc>=top.sc*0.5);if(bb)top=bb}
+ if(top.k==='i')h=ansItem(top.o,q);else if(top.k==='b')h=ansBot(top.o,q);else if(top.k==='m')h=ansMap(top.o,q);
+ else if(top.k==='q'){const x=top.o;h=`<p class="ah"><button class="chip big" data-go="q-${toH(x.id)}"><b>${esc(x.n)}</b></button></p><p>${esc(x.d||'')}</p>`}
+ const others=E.slice(1,6).filter(x=>x.sc>=top.sc*0.6);
+ if(others.length)h+=`<p class="mut" style="margin-top:12px">Forse cercavi anche:</p><div class="chips">${others.map(x=>{const o=x.o;const hh=x.k==='i'?'i-'+toH(o.id):x.k==='b'?'b-'+toH(o.id):x.k==='m'?'m-'+o.k:'q-'+toH(o.id);return `<button class="chip" data-ask="${esc(o.n)}">${pic(o.img)} ${esc(o.n)}</button>`}).join('')}</div>`;
+ return h}
+const ASKSUG=['Dove trovo i componenti meccanici?','Cosa mi serve per creare il Vulcano?','Qual è l\'arma migliore?','Punto debole della Regina?','Quali progetti mi mancano alla Diga?','Cosa lascia il Bastion?','Il trapano manuale a cosa serve?','Conviene riciclare la paperella di gomma?','Cosa c\'è di nuovo nel gioco?','Città Sepolta'];
+function renderAsk(){const X=$('#extra');
+ X.innerHTML=`<div class="ask"><form id="askf" autocomplete="off"><input id="askq" placeholder="Chiedimi qualcosa… es. dove trovo le batterie?" aria-label="La tua domanda"><button type="submit">Chiedi</button></form>
+ <p class="hint">Rispondo usando i dati di questo sito, senza internet e senza intelligenza artificiale esterna: funziona per tutti, anche per i tuoi amici. Scrivi in modo semplice, col nome dell'oggetto.</p>
+ ${ASK.log.length?'':`<div class="sugg">${ASKSUG.map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+ <div class="alog">${ASK.log.map((m,i)=>`<div class="aq">${esc(m.q)}</div><div class="aa">${i===ASK.log.length-1?answer(m.q):m.h}</div>`).reverse().join('')}</div>
+ ${ASK.log.length?`<div class="sugg" style="margin-top:14px"><span class="mut">Altre domande:</span> ${ASKSUG.slice(0,6).map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>`;
+ $('#askf').onsubmit=ev=>{ev.preventDefault();const v=$('#askq').value.trim();if(v)doAsk(v)};}
+function doAsk(q){if(ASK.log.length){const l=ASK.log.at(-1);l.h=answer(l.q)}ASK.log.push({q});if(ASK.log.length>8)ASK.log.shift();MAPSEL.ask=null;if(TAB!=='chiedi'){TAB='chiedi';renderTabs()}renderAsk();$('#grid').innerHTML='';const a=document.querySelector('.alog');a&&a.scrollIntoView({block:'start',behavior:'smooth'});}
+const TABS=[['chiedi','Chiedi'],['novita','Novità'],['armi','Armi'],['progetti','Progetti'],['materiali','Materiali'],['oggetti','Oggetti'],['nemici','Nemici ARC'],['mappe','Mappe'],['missioni','Missioni'],['rifugio','Rifugio'],['venditori','Venditori'],['condizioni','Condizioni']];
+const MN={diga:'La Diga',citta:'Città Sepolta',varco:'Il Varco Blu',spazioporto:'Lo Spazioporto',spezzamarea:'Spezzamarea',pendola:'Pendola Pass',stella:'Stella Montis A',stellab:'Stella Montis B'};
+const fixId=id=>D.items[id]?id:id.replace(/_(ii|iii|iv)$/,'_i');
+const lvOf=id=>(id.match(/_(ii|iii|iv)$/)||[])[1];
+let doneQ={};try{doneQ=JSON.parse(localStorage.getItem('arc-db-q-v2')||'{}')}catch(e){}
+const saveQ=()=>{try{localStorage.setItem('arc-db-q-v2',JSON.stringify(doneQ))}catch(e){}};
+const TIERS=['S','A','B','C'];
+const TIERTXT={S:'Fascia S: prendila sempre',A:'Fascia A: ottima',B:'Fascia B: buona',C:'Fascia C: di riserva'};
+const RORD={Leggendario:0,Epico:1,Raro:2,'Non comune':3,Comune:4};
+let own={};try{own=JSON.parse(localStorage.getItem('arc-db-own-v2')||'null')}catch(e){own=null}
+const saveOwn=()=>{try{localStorage.setItem('arc-db-own-v2',JSON.stringify(own))}catch(e){}};
+const toH=id=>id.replace(/_/g,'-'),fromH=h=>h.replace(/-/g,'_');
+let IMG={};
+const pic=(img,cls='')=>img&&IMG[img]?`<img src="${IMG[img]}" alt="" loading="lazy" class="${cls}">`:img&&got<5?`<span class="ph"></span>`:`<span class="ph noimg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><small>Immagine non ancora disponibile</small></span>`;
+const rcl=r=>' r-'+String(r||'').replace(/\s/g,'');
+function chip(id,q){const lv=lvOf(id);id=fixId(id);const e=D.items[id];if(!e)return `<span class="chip"><span class="ph"></span>${q?`<b>${q}×</b> `:''}${esc(id)}</span>`;
+ return `<button class="chip${e.r?rcl(e.r):''}" data-go="i-${toH(id)}">${pic(e.img)}${q?`<b>${esc(q)}×</b>`:''} ${esc(e.n)}${lv?' '+lv.toUpperCase():''}</button>`}
+const chipsOf=o=>`<div class="chips">${Object.entries(o).map(([k,q])=>chip(k,q)).join('')}</div>`;
+// ---------- lists
+function listFor(){
+ const it=Object.values(D.items),f=FIL[TAB];
+ if(TAB==='armi'){let L=it.filter(e=>e.k==='arma');if(f&&f!=='tutte')L=L.filter(e=>(e.tier||'–')===f);
+  return L.sort((a,b)=>(TIERS.indexOf(a.tier)+1||9)-(TIERS.indexOf(b.tier)+1||9)||a.n.localeCompare(b.n)).map(e=>({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,wide:1,sub:e.t,sub2:fxv(e,/munizioni/i),rl:e.r}))}
+ if(TAB==='progetti'){let L=D.bps;if(f==='miss')L=L.filter(b=>!own[b.id]);if(f==='have')L=L.filter(b=>own[b.id]);
+  if(f==='mie')L=L.filter(b=>/Città Sepolta|La Diga|Qualsiasi/.test(b.m));
+  return L.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(b=>({h:'p-'+toH(b.id),n:b.n,img:b.img,have:own[b.id],r:b.r,sub:b.m}))}
+ if(TAB==='materiali'){let L=it.filter(e=>e.k==='mat');if(f&&f!=='tutti')L=L.filter(e=>e.t===f);
+  return L.sort((a,b)=>(b.us?.length||0)-(a.us?.length||0)||a.n.localeCompare(b.n)).map(e=>({h:'i-'+toH(e.id),n:e.n,img:e.img,r:e.r,sub:e.us?`Serve per ${e.us.length}`:e.t}))}
+ if(TAB==='oggetti'){let L=it.filter(e=>e.k==='ogg');if(f&&f!=='tutti')L=L.filter(e=>e.t===f);
+  return L.sort((a,b)=>(RORD[a.r]??5)-(RORD[b.r]??5)||a.n.localeCompare(b.n)).map(e=>({h:'i-'+toH(e.id),n:e.n,img:e.img,r:e.r,sub:e.t}))}
+ if(TAB==='novita')return [...D.bots.filter(b=>b.nw).map(b=>({h:'b-'+toH(b.id),n:b.n,img:b.img,sub:'Nuovo nemico ARC'})),...it.filter(e=>e.nw).sort((a,b)=>(a.k==='arma'?0:1)-(b.k==='arma'?0:1)||(RORD[a.r]??5)-(RORD[b.r]??5)).map(e=>({h:'i-'+toH(e.id),n:e.n,img:e.img,r:e.r,rl:e.r,sub:e.t}))];
+ if(TAB==='nemici')return D.bots.map(b=>({h:'b-'+toH(b.id),n:b.n,img:b.img,sub:'Pericolo '+b.th.toLowerCase()}));
+ if(TAB==='mappe')return D.maps.map(m=>({h:'m-'+m.k,n:m.n,mapimg:m.k,wide:1,sub:m.z.length+' zone'+(m.ap?' · approssimativa':m.sch?' · schema':'')}));
+ if(TAB==='missioni'){let L=D.quests;if(f&&f!=='tutte'){if(f==='mie')L=L.filter(q=>q.maps.some(m=>m==='diga'||m==='citta'));else if(f==='todo')L=L.filter(q=>!doneQ[q.id]);else L=L.filter(q=>q.tr===f)}
+  return L.map(q=>{const t=D.traders.find(x=>x.n===q.tr);return {h:'q-'+toH(q.id),n:q.o+'. '+q.n,img:t?.img,have:doneQ[q.id]}})}
+ if(TAB==='rifugio')return [...D.benches.map(b=>({h:'h-'+toH(b.id),n:b.n,img:(D.items[b.lv.at(-1)?.un?.[0]]||{}).img})),...D.projects.map(p=>({h:'j-'+toH(p.id),n:p.n,img:null}))];
+ if(TAB==='venditori')return D.traders.map(t=>({h:'v-'+toH(t.n.replace(/ /g,'')),n:t.n,img:t.img}));
+ if(TAB==='condizioni'){let L=D.events;if(f&&f!=='tutte')L=L.filter(e=>e.c===f);return L.map(e=>({h:'c-'+e.id,n:e.n,txt:e.c}))}
+ return[]}
+function searchAll(t){t=t.toLowerCase();const out=[];
+ for(const e of Object.values(D.items))if((e.n+' '+e.en).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t});
+ for(const b of D.bps)if(('progetto '+b.n+' '+b.en).toLowerCase().includes(t))out.push({h:'p-'+toH(b.id),n:'Progetto: '+b.n,img:b.img,have:own[b.id]});
+ for(const b of D.bots)if(b.n.toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img});
+ for(const q of D.quests)if(q.n.toLowerCase().includes(t))out.push({h:'q-'+toH(q.id),n:'Missione: '+q.n});
+ for(const b of D.benches)if(b.n.toLowerCase().includes(t))out.push({h:'h-'+toH(b.id),n:b.n});
+ for(const e of D.events)if(e.n.toLowerCase().includes(t))out.push({h:'c-'+e.id,n:e.n,txt:e.c});
+ for(const v of D.traders)if(v.n.toLowerCase().includes(t))out.push({h:'v-'+toH(v.n.replace(/ /g,'')),n:v.n,img:v.img});
+ for(const m of D.maps){if(m.n.toLowerCase().includes(t))out.push({h:'m-'+m.k,n:m.n,mapimg:m.k});
+  m.z.forEach((z,i)=>{if(z.n.toLowerCase().includes(t))out.push({h:'m-'+m.k,n:z.n+' ('+m.n+')',mapimg:m.k})})}
+ return out}
+function renderFilters(){
+ const t=$('#q').value.trim(),F=$('#filters'),X=$('#extra');X.innerHTML='';
+ if(t){F.innerHTML=`<p class="hint">Risultati per «${esc(t)}» in tutte le sezioni.</p>`;return}
+ let opts=[];
+ if(TAB==='armi')opts=[['tutte','Tutte'],...TIERS.map(x=>[x,'Fascia '+x]),['–','Senza fascia']];
+ if(TAB==='progetti')opts=[['miss','Mi mancano'],['have',"Ce l'ho"],['mie','Per La Diga e Città Sepolta'],['tutti','Tutti']];
+ if(TAB==='missioni')opts=[['tutte','Tutte'],['todo','Da fare'],['mie','La Diga e Città Sepolta'],...D.traders.map(t=>[t.n,t.n])];
+ if(TAB==='condizioni')opts=[['tutte','Tutte'],['Maggiore','Maggiori'],['Minore','Minori']];
+ if(TAB==='materiali'||TAB==='oggetti'){const k=TAB==='materiali'?'mat':'ogg';const ty=[...new Set(Object.values(D.items).filter(e=>e.k===k).map(e=>e.t))].sort();opts=[['tutti','Tutti'],...ty.map(x=>[x,x])]}
+ if(FIL[TAB]==null&&opts.length)FIL[TAB]=opts[0][0];
+ F.innerHTML=opts.map(([v,l])=>`<button class="f" data-f="${esc(v)}" aria-pressed="${FIL[TAB]===v}">${esc(l)}</button>`).join('');
+ if(TAB==='progetti'){const h=D.bps.filter(b=>own[b.id]).length;X.innerHTML=`<div class="prog"><span>${h} / ${D.bps.length} segnati</span><span class="bar2"><i style="width:${h/D.bps.length*100}%"></i></span></div><p class="hint">Il gioco ne conta 91, qui ci sono gli 83 con dati pubblici. Tocca un progetto e premi «Ce l'ho» per segnarlo. Le spunte restano solo su questo dispositivo.</p>${h?`<p class="hint"><button class="f" data-reset="own">${RST==='own'?'Sicuro? Tocca di nuovo per azzerare':'Azzera i miei progetti'}</button></p>`:''}`}
+ if(TAB==='materiali')X.innerHTML='<p class="hint">In ordine di utilità: in alto quelli che servono per più cose.</p>';
+ if(TAB==='mappe')X.innerHTML='<p class="hint">Tocca una mappa per vedere tutte le zone e cosa ci trovi.</p>';
+ if(TAB==='missioni'){const n=D.quests.filter(q=>doneQ[q.id]).length;X.innerHTML=`<div class="prog"><span>${n} / ${D.quests.length} completate</span><span class="bar2"><i style="width:${n/D.quests.length*100}%"></i></span></div><p class="hint">In ordine di catena: le prime si sbloccano per prime. Segna quelle fatte, restano solo su questo dispositivo.</p>${n?`<p class="hint"><button class="f" data-reset="q">${RST==='q'?'Sicuro? Tocca di nuovo per azzerare':'Azzera le mie missioni'}</button></p>`:''}`}
+ if(TAB==='rifugio')X.innerHTML='<p class="hint">I banchi del rifugio: cosa serve per salire di livello e cosa sblocchi. Sotto, i progetti del rifugio (spedizione, bacheca dei trofei…).</p>';
+ if(TAB==='venditori')X.innerHTML='<p class="hint">Cosa vende ogni commerciante, con monete o in cambio di oggetti, e le sue missioni.</p>';
+ if(TAB==='novita')X.innerHTML=NEWS;
+ if(TAB==='chiedi'){renderAsk();return}
+ if(TAB==='condizioni')X.innerHTML='<p class="hint">Le icone che vedi sulla mappa prima di entrare. Le maggiori cambiano tutto il raid; scegli quella giusta per il progetto che cerchi.</p>';
+}
+function fxv(e,re){const f=(e.fx||[]).find(([k])=>re.test(k));return f?f[1]:''}
+function renderList(){
+ if(TAB==='chiedi'&&!$('#q').value.trim()){$('#grid').innerHTML='';const lg=document.getElementById('rarleg');if(lg)lg.hidden=true;return}
+ const t=$('#q').value.trim();const L=t?searchAll(t):listFor();
+ const G=$('#grid');const lg=document.getElementById('rarleg');const showLg=L.some(x=>x.r);if(lg)lg.hidden=!showLg;G.classList.toggle('wide',!t&&L.some(x=>x.wide));
+ G.innerHTML=L.length?L.slice(0,LIMIT).map(x=>`<button class="t${x.r?rcl(x.r):''}${x.wide&&!t?' wide':''}" data-go="${esc(x.h)}" aria-current="${SEL===x.h}">${x.mapimg?`<img src="mappe/${esc(x.mapimg)}.jpg" alt="" loading="lazy" style="object-fit:cover;padding:0">`:x.txt?`<span class="ph ev">${esc(x.txt)}</span>`:pic(x.img)}${x.tier?`<span class="badge t${esc(x.tier)}">${esc(x.tier)}</span>`:''}${x.have?'<span class="have" title="Ce l\'hai"></span>':''}<span class="nm">${esc(x.n)}${x.sub?`<small>${esc(x.sub)}${x.sub2?' · '+esc(x.sub2):''}</small>`:''}</span>${(x.rl||x.r)?`<span class="rl">${esc(x.rl||x.r)}</span>`:''}</button>`).join('')+(L.length>LIMIT?`<button class="f more" id="more">Mostra altri ${L.length-LIMIT}</button>`:''):'<p class="empty">Nessun risultato. Prova un altro nome, anche in inglese.</p>';
+}
+const ICO={armi:'<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',progetti:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',materiali:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+oggetti:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M4 12h16"/>',nemici:'<rect x="5" y="7" width="14" height="11" rx="3"/><circle cx="9.5" cy="12.5" r="1.3"/><circle cx="14.5" cy="12.5" r="1.3"/><path d="M12 3v4M8 21v-3M16 21v-3"/>',
+chiedi:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',novita:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',mappe:'<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',missioni:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',rifugio:'<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10M10 20v-5h4v5"/>',
+venditori:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',condizioni:'<path d="M7 17a4 4 0 1 1 1-7.9A5 5 0 0 1 18 10a3.5 3.5 0 0 1-1 7z"/><path d="m12 13-2 4h3l-2 4"/>'};
+const GRP={chiedi:'Assistente',novita:'Aggiornamenti',armi:'Equipaggiamento',nemici:'Mondo',missioni:'Progressi'};
+const PT={chiedi:['Chiedi','Fai una domanda: dove trovo, come creo, a cosa serve, cosa lascia un ARC…'],novita:['Novità','Cosa è cambiato nel gioco fino a dicembre 2026 e gli oggetti nuovi aggiunti al sito.'],armi:['Armi','Classifica per fasce, ricette, potenziamenti e dove trovare il progetto.'],progetti:['Progetti','Segna quelli che hai: vedi dove cercare quelli che ti mancano.'],materiali:['Materiali','Dove si trovano, chi li lascia, cosa riciclare per ottenerli e a cosa servono.'],oggetti:['Oggetti','Granate, cure, modifiche, chiavi e oggetti di valore: tieni, ricicla o vendi.'],nemici:['Nemici ARC','Punti deboli, mappe e cosa lasciano.'],mappe:['Mappe','Zone di loot su ogni mappa: tocca una zona per vedere cosa ci trovi.'],missioni:['Missioni','Obiettivi, oggetti da consegnare e ricompense, in ordine di sblocco.'],rifugio:['Rifugio','Materiali per i livelli dei banchi e cosa sblocca ognuno.'],venditori:['Venditori','Cosa vende ogni commerciante e a che prezzo.'],condizioni:['Condizioni','Gli eventi della mappa e i progetti che portano.']};
+function tabCount(k){if(!D)return '';return {chiedi:'',novita:Object.values(D.items).filter(e=>e.nw).length+D.bots.filter(b=>b.nw).length,armi:Object.values(D.items).filter(e=>e.k==='arma').length,progetti:D.bps.length,materiali:Object.values(D.items).filter(e=>e.k==='mat').length,oggetti:Object.values(D.items).filter(e=>e.k==='ogg').length,nemici:D.bots.length,mappe:D.maps.length,missioni:D.quests.length,rifugio:D.benches.length+D.projects.length,venditori:D.traders.length,condizioni:D.events.length}[k]}
+function renderTabs(){const T=$('#tabs'),srch=$('#q').value.trim();T.innerHTML=TABS.map(([k,l])=>`${GRP[k]?`<span class="lbl">${GRP[k]}</span>`:''}<button role="tab" data-tab="${k}" aria-selected="${TAB===k&&!srch}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${l}<span class="n">${tabCount(k)}</span></button>`).join('');
+ const pt=srch?['Ricerca','Risultati in tutte le sezioni.']:PT[TAB];$('#ptitle').textContent=pt[0];$('#psub').textContent=pt[1];const a=T.querySelector('[aria-selected=true]');if(a)T.scrollLeft=a.offsetLeft-T.clientWidth/2+a.offsetWidth/2}
+function renderAll(){renderTabs();renderFilters();renderList()}
+// ---------- map widget
+function ptsFor(m,cats,ct){if(!m.p||!((cats&&cats.length)||(ct&&ct.length)))return[];const ci=(cats||[]).map(c=>D.cats.indexOf(c)).filter(i=>i>=0);return m.p.filter(p=>p[4]===0&&(p[2].some(c=>ci.includes(c))||(ct&&ct.includes(p[5]))))}
+function ptsList(P){const c={};P.forEach(p=>{const n=D.pn[p[3]];c[n]=(c[n]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([n,q])=>`<span class="pq"><b>${q}×</b> ${esc(n)}</span>`).join('')}
+function mapWidget(z,opts={}){
+ z=z||{};const PC={};D.maps.forEach(m=>PC[m.k]=ptsFor(m,opts.cats,opts.ct));
+ const keys=D.maps.filter(m=>z[m.k]||PC[m.k].length).map(m=>m.k);
+ if(!keys.length)return `<div class="box">${esc(opts.none||'Non è legato a una zona precisa: lo trovi su tutte le mappe.')}</div>`;
+ const id=opts.id||'mw';let cur=MAPSEL[id];if(!keys.includes(cur))cur=keys[0];MAPSEL[id]=cur;
+ const m=D.maps.find(x=>x.k===cur),hit=new Set(z[cur]||[]),P=PC[cur];
+ const tabs=D.maps.map(mm=>{const nz=(z[mm.k]||[]).length+PC[mm.k].length;return `<button data-map="${mm.k}" data-mw="${id}" aria-pressed="${mm.k===cur}" ${nz?'':'disabled'}>${esc(mm.n)}${nz?` (${nz})`:''}</button>`}).join('');
+ return `<div class="mt">${tabs}</div>${drawMap(m,hit,opts.all,null,P)}${P.length?`<div class="box pts"><b class="k">Contenitori precisi su ${esc(m.n)} dove può uscire (quadratini azzurri)</b>${ptsList(P)}</div>`:''}
+ ${m.ap||m.sch?`<p class="note ap">${m.sch?'Questa mappa è uno schema senza terreno: le posizioni sono indicative.':'Posizioni approssimative su questa mappa: controllale in gioco.'}</p>`:''}
+ <ul class="zones">${m.z.map((zz,i)=>hit.has(i)?`<li><span class="dot l${zz.l}">${i+1}</span><span><b>${esc(zz.n)}</b> · loot ${esc(zz.l)}<br>${esc(zz.d)}</span></li>`:'').join('')}</ul>`}
+function drawMap(m,hit,all,selz,P){
+ const R=Math.round(m.w/42),boxes=[];
+ m.z.forEach((z,i)=>{if(all||hit.has(i))boxes.push([z.x-R,z.y-R,z.x+R,z.y+R])});
+ const lab=(z,R)=>{if(m.k.startsWith('stella'))return `<title>${esc(z.n)}</title>`;const w=z.n.length*19+10,hgt=40,c=[[z.x+R+8,z.y+10,'start',z.x+R+4,z.y-24],[z.x-R-8,z.y+10,'end',z.x-R-4-w,z.y-24],[z.x,z.y-R-12,'middle',z.x-w/2,z.y-R-46],[z.x,z.y+R+34,'middle',z.x-w/2,z.y+R+4]];
+  for(const [x,y,a,bx,by] of c){const b=[bx,by,bx+w,by+hgt];if(b[0]<0||b[2]>m.w||b[1]<0||b[3]>m.h)continue;if(boxes.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3])))continue;boxes.push(b);return `<text class="zl" x="${x}" y="${y}" text-anchor="${a}">${esc(z.n)}</text>`}
+  return `<title>${esc(z.n)}</title>`};
+ const col={alto:'#e63c32',medio:'#f0be28',base:'#50aaf0'};
+ const zs=m.z.map((z,i)=>{const on=all||hit.has(i),s=selz===i;
+  return on?`<g data-z="${i}" style="cursor:${all?'pointer':'default'}">${(!all||s)?`<circle class="pul" cx="${z.x}" cy="${z.y}" r="${R}" fill="none" stroke="${s?'#fff':'#ff6a2b'}" stroke-width="6"/>`:''}<circle cx="${z.x}" cy="${z.y}" r="${R}" fill="${col[z.l]}" stroke="${s?'#fff':'#0a1029'}" stroke-width="${s?7:4}"/><text x="${z.x}" y="${z.y+10}" text-anchor="middle" style="font:700 28px Inter;fill:${z.l==='alto'?'#fff':'#0a1029'}">${i+1}</text>${lab(z,R)}</g>`
+  :`<circle cx="${z.x}" cy="${z.y}" r="${R*.45}" fill="${col[z.l]}" opacity=".45"/>`}).join('');
+ const lm=all&&!m.k.startsWith('stella')?m.lm.map(p=>{const w=p.n.length*12+8,b=p.x+w+14>m.w?[p.x-12-w,p.y-16,p.x-12,p.y+10]:[p.x+12,p.y-16,p.x+12+w,p.y+10];const free=!boxes.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));if(free)boxes.push(b);
+  return `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff"><title>${esc(p.n)}</title></circle>${free?`<text class="lmk" x="${b[0]}" y="${p.y+8}">${esc(p.n)}</text>`:''}`}).join(''):'';
+ const S=Math.max(9,Math.round(m.w/120));
+ const ps=(P||[]).map(p=>p[4]===1?`<g class="spec"><circle cx="${p[0]}" cy="${p[1]}" r="${S*1.1}"/><text x="${p[0]}" y="${p[1]+S*.55}" text-anchor="middle" style="font:700 ${Math.round(S*1.5)}px Inter">★</text><title>${esc(D.pn[p[3]])}</title></g>`:`<rect class="poi" x="${p[0]-S}" y="${p[1]-S}" width="${2*S}" height="${2*S}" rx="3" transform="rotate(45 ${p[0]} ${p[1]})"><title>${esc(D.pn[p[3]])}</title></rect>`).join('');
+ return `<div class="mapbox${ZOOM?' zoom':''}"><div class="mapin"><img src="mappe/${m.k}.jpg" alt="Mappa di ${esc(m.n)} vista dall'alto" width="${m.w}" height="${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Zone segnate su ${esc(m.n)}">${ps}${zs}${lm}</svg></div><button class="zb" data-zoom>${ZOOM?'Riduci':'Ingrandisci'}</button></div>
+ <div class="legend"><span><i style="background:#e63c32"></i>Loot alto</span><span><i style="background:#f0be28"></i>Loot medio</span><span><i style="background:#50aaf0"></i>Altro / speciale</span>${P&&P.some(p=>p[4]===0)?'<span><i class="dq"></i>Contenitore preciso</span>':''}${P&&P.some(p=>p[4]===1)?'<span><i class="ds">★</i>Posto speciale (chiavi, rifugi, campi Raider)</span>':''}${all?'':'<span>Pallini piccoli: altre zone</span>'}</div>`}
+// ---------- details
+function head(img,n,en,tags,big,rar){return `<div class="dh${rar?rcl(rar):''}${big?' nohero':''}"><button class="back" data-back>✕ Chiudi</button>${big?'':`<div class="hero">${pic(img)}</div>`}<div class="htxt"><h2>${esc(n)}</h2>${en&&en!==n?`<p class="en">In inglese: ${esc(en)}</p>`:'<p class="en"></p>'}<div class="tags">${tags.filter(Boolean).map(t=>`<span class="tag${t[0]==='!'?' acc':''}${t in RORD?' rr':''}">${esc(t.replace(/^!/,''))}</span>`).join('')}</div></div></div>`}
+function bpBox(b){return `<div class="box"><b class="k">Progetto: dove si trova</b>${esc(b.s)}<br><b class="k" style="margin-top:6px">Dove andare</b>${esc(b.m)}${b.t?` · <b>${esc(b.t)}</b>`:''}<br><button class="own" data-own="${esc(b.id)}" aria-pressed="${!!own[b.id]}">${own[b.id]?"✓ Ce l'ho":'Mi manca: segna «Ce l\'ho»'}</button></div>`}
+function detItem(e){
+ const b=e.bp&&D.bps.find(x=>x.id===e.bp);
+ let h=head(e.img,e.n,e.en,[e.nw?'!Nuovo (patch 2.x)':'',e.tier?'!'+TIERTXT[e.tier]:'',e.t,e.r,e.kg!=null?e.kg+' kg':'',e.v?'Valore '+e.v.toLocaleString('it-IT'):''],null,e.r);
+ h+='<div class="db">';
+ if(e.pn)h+=`<div class="box upd" style="margin-top:14px"><b class="k">Cambiato con gli ultimi aggiornamenti</b>${esc(e.pn)}</div>`;
+ if(e.nw)h+=`<p class="note" style="margin-top:14px">Arrivato con gli aggiornamenti del 2026 (Frozen Trail 2.0 e successivi). Il nome italiano è una mia traduzione: nel gioco potrebbe essere leggermente diverso, cercalo anche col nome inglese.</p>`;
+ if(e.adv)h+=`<div class="box adv ${esc(e.adv[0])}" style="margin-top:14px"><b>${esc(e.adv[1])}</b></div>`;
+ if(e.why)h+=`<h3>Perché usarla</h3><p>${esc(e.why)}</p>`;else if(e.d)h+=`<p style="margin-top:14px">${esc(e.d)}</p>`;
+ if(e.why&&e.d)h+=`<p class="note">${esc(e.d)}</p>`;
+ if(e.k==='arma'&&e.fx){const PEN={'Molto debole':1,'Debole':2,'Media':3,'Forte':4,'Molto forte':5};const pen=fxv(e,/Penetrazione/i),dur=fxv(e,/Tenuta|Durabilit/i),mag=fxv(e,/caricatore/i),mode=fxv(e,/Modalit/i),am=fxv(e,/munizioni/i);
+  const used=/munizioni|Penetrazione|Tenuta|Durabilit|caricatore|Modalit/i;const rest=e.fx.filter(([k])=>!used.test(k));
+  h+=`<h3>Statistiche</h3><div class="stats">${am?`<div class="st"><small>Munizioni</small><b>${esc(am)}</b></div>`:''}${mode?`<div class="st"><small>Modalità di fuoco</small><b>${esc(mode)}</b></div>`:''}${mag?`<div class="st"><small>Caricatore</small><b class="big">${esc(mag)}</b></div>`:''}${dur?`<div class="st"><small>Tenuta</small><b class="big">${esc(String(dur).split('/')[0])}</b></div>`:''}${pen?`<div class="st w2"><small>Penetrazione corazze ARC · ${esc(pen)}</small><span class="meter">${[1,2,3,4,5].map(i=>`<i class="${i<=(PEN[pen]||0)?'on':''}"></i>`).join('')}</span></div>`:''}</div>${rest.length?`<table class="fx">${rest.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`:''}`}
+ else if(e.fx)h+=`<h3>Caratteristiche</h3><table class="fx">${e.fx.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+ if(b||e.rc||e.vd||e.wh){h+=`<h3>Come ottenerla</h3>`;
+  if(b)h+=bpBox(b);else if(e.wh)h+=`<div class="box">${esc(e.wh)}</div>`;
+  if(e.rc)h+=`<div class="box"><b class="k">Creala: ${esc(e.b||'')}${e.bl?' livello '+esc(e.bl):''}</b>${chipsOf(e.rc)}</div>`;
+  (e.warn||[]).forEach(w=>h+=`<p class="warn">${esc(w)}</p>`);
+  if(e.vd)h+=`<div class="box"><b class="k">La vende</b>${e.vd.map(v=>`${esc(v.tr)}: ${Object.entries(v.c||{}).map(([k,q])=>k==='coins'?q.toLocaleString('it-IT')+' monete':q+'× '+(D.items[k]?.n||k)).join(', ')}${v.lv?' (dal livello '+esc(v.lv)+')':''}`).join('<br>')}</div>`}
+ if(e.up){const tot={};[e.rc||{},...e.up.map(u=>u.c)].forEach(c=>Object.entries(c).forEach(([k,q])=>tot[k]=(tot[k]||0)+q));
+  h+=`<h3>Potenziamenti</h3><div class="steps">${e.rc?`<div class="step"><span class="sn">I</span><div><small>Creazione</small>${chipsOf(e.rc)}</div></div>`:''}${e.up.map(u=>`<div class="step"><span class="sn">${esc(u.lv)}</span><div><small>Potenziamento a ${esc(u.lv)}</small>${chipsOf(u.c)}</div></div>`).join('')}</div>
+  <div class="box tot"><b class="k">Totale per averla al livello ${esc(e.up.at(-1).lv)}</b>${chipsOf(tot)}</div>`}
+ if(e.k==='mat'||e.c||e.dr){h+=`<h3>Dove trovarlo</h3>`;
+  if(e.mt)h+=`<p>${esc(e.mt)}</p>`;
+  if(e.c)h+=`<p>Zone di loot: <b>${e.c.map(esc).join(', ')}</b>.${e.c.includes('ARC')?' Si prende soprattutto distruggendo gli ARC.':''}${e.c.includes('Natura')?' Sono piante: le raccogli all\'aperto su tutte le mappe.':''}</p>`}
+ if(e.k==='arma'&&e.z){h+=`<h3>Dove cercare il progetto</h3>`}
+ if(e.kz)h+=`<h3>Cosa apre</h3><p>La zona accesa sulla mappa qui sotto.</p>`;
+ const cats=e.c||(e.dr&&!e.ct?['ARC']:null),ct=e.ct;
+ if(!(e.k==='mat'||e.c||e.dr)&&(cats||ct))h+=`<h3>${e.k==='arma'?'Dove trovarla già pronta':'Dove trovarlo'}</h3>`;
+ if(ct&&ct.length)h+=`<p>Cercalo in: <b>${ct.map(i=>esc(D.cn[i])).join(', ')}</b>.</p>`;
+ if((e.z&&Object.keys(e.z).length)||cats||ct)h+=mapWidget(e.z,{id:'it',cats:e.k==='arma'?null:cats,ct});
+ else if(e.k!=='arma'){h+=`<h3>Dove trovarlo</h3><div class="box">${e.rc||e.vd?'Non esce in una zona precisa: il modo sicuro è crearlo'+(e.vd?' o comprarlo':'')+' (vedi sopra).':'Non è legato a una zona: può uscire da contenitori di ogni tipo su tutte le mappe.'}${e.qr?' Te lo danno anche alcune missioni (vedi sotto).':''}</div>`}
+ if(e.dr)h+=`<h3>Lo lasciano questi ARC</h3><div class="chips">${e.dr.map(id=>{const bb=D.bots.find(x=>x.id===id);return bb?`<button class="chip" data-go="b-${toH(id)}">${pic(bb.img)} ${esc(bb.n)}</button>`:''}).join('')}</div>`;
+ if(e.rf)h+=`<h3>Lo ottieni anche riciclando</h3><div class="chips">${e.rf.map(([k,q])=>chip(k,q)).join('')}</div>`;
+ if(e.us)h+=`<h3>Serve per</h3><div class="chips">${e.us.map(k=>chip(k)).join('')}</div>`;
+ if(e.ri)h+=`<h3>Riciclandolo ottieni</h3>${chipsOf(e.ri)}`;
+ if(e.qr)h+=`<h3>Te lo danno queste missioni</h3><div class="chips">${e.qr.map(qc).join('')}</div>`;
+ if(e.qn)h+=`<h3>Lo chiedono queste missioni</h3><div class="chips">${e.qn.map(([id,n])=>qc(id,n)).join('')}</div>`;
+ if(e.hb)h+=`<h3>Serve per il rifugio</h3><div class="box">${e.hb.map(([b,l,n])=>`<b>${esc(n)}×</b> per ${esc(b)} livello ${esc(l)}`).join('<br>')}${e.pj?e.pj.map(([p,f,n])=>`<br><b>${esc(n)}×</b> per ${esc(p)}, fase ${esc(f)}`).join(''):''}</div>`;
+ else if(e.pj)h+=`<h3>Serve per il rifugio</h3><div class="box">${e.pj.map(([p,f,n])=>`<b>${esc(n)}×</b> per ${esc(p)}, fase ${esc(f)}`).join('<br>')}</div>`;
+ if(e.tb)h+=`<h3>Si può scambiare</h3><div class="box">${e.tb.map(([t,q,ci,cq])=>`${esc(t)}: ${esc(q)}× in cambio di ${esc(cq)}× ${esc(D.items[ci]?.n||ci)}`).join('<br>')}</div>`;
+ return h+'</div>'}
+function qc(id,n){const q=D.quests.find(x=>x.id===id);return q?`<button class="chip" data-go="q-${toH(id)}">${n?`<b>${esc(n)}×</b> `:''}${esc(q.n)}${doneQ[id]?' ✓':''}</button>`:''}
+function cost(c){return Object.entries(c||{}).map(([k,q])=>k==='coins'?Number(q).toLocaleString('it-IT')+' monete':q+'× '+(D.items[fixId(k)]?.n||k)).join(', ')}
+function detQuest(q){
+ const t=D.traders.find(x=>x.n===q.tr);
+ let h=head(t?.img,q.n,'',['Missione '+q.o,q.tr?'Da '+q.tr:'',...q.maps.map(m=>MN[m]||m),doneQ[q.id]?'!Completata':'']);
+ h+=`<div class="db"><p style="margin-top:14px">${esc(q.d)}</p><button class="own" data-q="${esc(q.id)}" aria-pressed="${!!doneQ[q.id]}">${doneQ[q.id]?'✓ Completata':'Segna come completata'}</button>`;
+ h+=`<h3>Cosa devi fare</h3><ol class="ob">${q.ob.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>${q.one?'<p class="note">Gli obiettivi vanno fatti tutti nella stessa partita.</p>':''}${q.oth.length?`<p class="note">Altri requisiti: ${q.oth.map(esc).join(', ')}</p>`:''}`;
+ if(Object.keys(q.rq).length)h+=`<h3>Oggetti da consegnare</h3>${chipsOf(q.rq)}<p class="note">Tienili da parte: non venderli e non riciclarli.</p>`;
+ if(Object.keys(q.gr).length)h+=`<h3>Ti danno all'inizio</h3>${chipsOf(q.gr)}`;
+ if(Object.keys(q.rw).length)h+=`<h3>Ricompensa</h3>${chipsOf(q.rw)}`;
+ if(q.maps.length){const m=D.maps.find(x=>x.k===q.maps[0]);if(m)h+=`<h3>Mappa</h3><div class="chips">${q.maps.map(k=>D.maps.find(x=>x.k===k)?`<button class="chip" data-go="m-${k}">${esc(MN[k])}</button>`:`<span class="chip">${esc(MN[k]||k)}</span>`).join('')}</div>`}
+ if(q.prev.length)h+=`<h3>Prima devi fare</h3><div class="chips">${q.prev.map(id=>qc(id)).join('')}</div>`;
+ if(q.next.length)h+=`<h3>Poi sblocchi</h3><div class="chips">${q.next.map(id=>qc(id)).join('')}</div>`;
+ return h+'</div>'}
+function detBench(b){
+ let h=head(null,b.n,'',[b.lv.length+' livelli'],' ')+'<div class="db">';
+ b.lv.forEach(l=>{h+=`<h3>Livello ${esc(l.lv)}</h3>${Object.keys(l.rq).length?`<div class="box"><b class="k">Per costruirlo serve</b>${chipsOf(l.rq)}</div>`:'<p class="note">Già disponibile.</p>'}${l.un.length?`<b class="k" style="display:block;margin:8px 0 6px;color:var(--mut);font-size:13px">Sblocca ${l.un.length} oggetti</b><div class="chips">${l.un.map(k=>chip(k)).join('')}</div>`:''}`});
+ return h+'</div>'}
+function detProj(p){
+ let h=head(null,p.n,'',[p.ph.length+' fasi'],' ')+`<div class="db"><p style="margin-top:14px">${esc(p.d)}</p>`;
+ p.ph.forEach((x,i)=>{h+=`<h3>Fase ${i+1}: ${esc(x.n)}</h3>${x.d?`<p class="note">${esc(x.d)}</p>`:''}${x.rq.map(r=>`<div class="up"><span class="lv">${esc(r.q)}×</span><div class="chips">${chip(r.id)}${Object.keys(r.rw).length?` <span class="note" style="align-self:center">→ ricompensa</span> ${Object.entries(r.rw).map(([k,q])=>chip(k,q)).join('')}`:''}</div></div>`).join('')}${x.oth?`<p class="note">Altro: ${esc([].concat(x.oth).join(', '))}</p>`:''}`});
+ return h+'</div>'}
+function detTrader(t){
+ let h=head(t.img,t.n,'',['Commerciante',t.q.length+' missioni'])+'<div class="db">';
+ if(t.coin.length)h+=`<h3>Cosa vende</h3><div class="box">${t.coin.map(v=>`<div class="up" style="align-items:center"><div class="chips">${chip(v.id)}</div><span>${esc(cost(v.c))}${v.lv?' · dal livello '+esc(v.lv):''}${v.lim?' · max '+esc(v.lim)+' al giorno':''}</span></div>`).join('')}</div>`;
+ if(t.bar.length)h+=`<h3>Scambi</h3><div class="box">${t.bar.map(v=>`<div class="up" style="align-items:center"><div class="chips">${chip(v.id,v.q)}</div><span>per ${esc(v.cq)}× ${esc(D.items[v.ci]?.n||v.ci)}</span></div>`).join('')}</div>`;
+ if(t.q.length)h+=`<h3>Le sue missioni</h3><div class="chips">${t.q.map(id=>qc(id)).join('')}</div>`;
+ return h+'</div>'}
+function detEvent(e){
+ let h=head(null,e.n,'',['Condizione '+e.c.toLowerCase()],' ')+`<div class="db"><p style="margin-top:14px">${esc(e.d)}</p>`;
+ if(e.bp.length)h+=`<h3>Progetti legati a questa condizione</h3><div class="chips">${e.bp.map(id=>{const b=D.bps.find(x=>x.id===id);return b?`<button class="chip" data-go="p-${toH(id)}">${pic(b.img)} ${esc(b.n)}${own[id]?' ✓':''}</button>`:''}).join('')}</div><p class="note">Con la spunta ✓ quelli che hai già.</p>`;
+ return h+'<p class="note">Descrizioni dalle guide dei giocatori: gli effetti esatti possono cambiare con le patch.</p></div>'}
+function detBp(b){
+ const e=b.to&&D.items[b.to];
+ let h=head(b.img,'Progetto: '+b.n,b.en,[b.t?'!'+b.t:'',own[b.id]?"Ce l'hai":'Ti manca',e?.t]);
+ h+=`<div class="db"><h3>Dove trovarlo</h3>${bpBox(b)}`;
+ h+=mapWidget(b.z,{id:'bp',none:/Missione/.test(b.m)?'Si ottiene completando la missione: non serve cercarlo sulla mappa.':'Esce in qualsiasi contenitore, su tutte le mappe.'});
+ if(/Condizion|Tempesta|Uragano|notte|Notturno|Freddo/.test(b.s+b.m))h+=`<p class="note">Esce solo o soprattutto con una Condizione della mappa: controlla le icone prima di entrare. Le zone segnate sono quelle con il loot migliore.</p>`;
+ if(e){h+=`<h3>Cosa sblocca</h3><div class="chips">${chip(b.to)}</div>`;if(e.rc)h+=`<div class="box"><b class="k">Poi lo crei: ${esc(e.b||'')}${e.bl?' livello '+esc(e.bl):''}</b>${chipsOf(e.rc)}</div>`}
+ return h+'<p class="note">Appena trovi un progetto raro, mettilo nella tasca sicura ed estrai: se muori lo perdi.</p></div>'}
+function detBot(b){
+ let h=head(b.img,b.n,'',[b.nw?'!Nuovo':'','!Pericolo: '+b.th,b.t]);
+ h+=`<div class="db"><h3>Punto debole</h3><p>${esc(b.wk||'Dati sul punto debole non ancora confermati: punta a propulsori, giunture e parti senza corazza.')}</p><h3>Su quali mappe</h3>${b.maps.length?`<div class="chips">${b.maps.map(k=>`<button class="chip" data-go="m-${k}">${esc(D.maps.find(m=>m.k===k)?.n||k)}</button>`).join('')}</div>`:'<p>Ancora nessun dato preciso sulle mappe: è arrivato con gli ultimi aggiornamenti.</p>'}`;
+ if(b.dr.length)h+=`<h3>Cosa lascia</h3><div class="chips">${b.dr.map(k=>chip(k)).join('')}</div>`;
+ const m=D.maps.find(x=>x.k==='diga'),z=m.z.map((zz,i)=>zz.c.includes('ARC')?i:-1).filter(i=>i>=0);
+ if(b.maps.includes('diga')&&z.length)h+=`<h3>Dove farmare ARC alla Diga</h3>${mapWidget({diga:z},{id:'bot'})}`;
+ return h+'</div>'}
+function detMap(m){
+ let h=head(null,m.n,'',[m.z.length+' zone',m.ap?'!Posizioni approssimative':'',m.sch?'!Schema senza terreno':''],' ');
+ h+=`<div class="db">${m.full!==m.n?`<p style="margin-top:14px"><b>${esc(m.full)}</b></p>`:''}<p style="margin-top:14px">Tocca una zona (sulla mappa o nell'elenco) per vedere cosa ci trovi. Sotto puoi accendere i contenitori precisi per tipo di loot.</p>${m.p?`<div class="mt pc">${['',...D.cats].filter(c=>!c||ptsFor(m,[c]).length).map(c=>`<button data-pcat="${esc(c)}" aria-pressed="${(PCAT||'')===c}">${c?esc(c):'Nessuno'}${c?` (${ptsFor(m,[c]).length})`:''}</button>`).join('')}</div>`:''}${drawMap(m,new Set(),true,ZSEL,[...(PCAT?ptsFor(m,[PCAT]):[]),...(m.p||[]).filter(p=>p[4]===1)])}${PCAT&&m.p?`<div class="box pts"><b class="k">${esc(PCAT)}: contenitori su questa mappa</b>${ptsList(ptsFor(m,[PCAT]))}</div>`:''}`;
+ const spec=(m.p||[]).filter(p=>p[4]===1);if(spec.length)h+=`<h3>Posti speciali</h3><div class="box pts">${ptsList(spec)}</div>`;
+ if(m.ap||m.sch)h+=`<p class="note ap">${m.sch?'Schema senza terreno: le posizioni sono indicative.':'Posizioni approssimative: controllale in gioco.'}</p>`;
+ if(m.k.startsWith('stella'))h+=`<p class="note">Stella Montis è su più piani: la mappa A e la B sono due parti diverse della mappa del gioco.</p>`;
+ if(ZSEL!=null&&m.z[ZSEL]){const z=m.z[ZSEL];const all=Object.values(D.items).filter(e=>e.c&&z.c.some(c=>e.c.includes(c)));const mats=all.filter(e=>e.k==='mat'&&e.ty!=='Recyclable').sort((a,b)=>(b.us?.length||0)-(a.us?.length||0)).slice(0,30);
+  const val=all.filter(e=>!(e.k==='mat'&&e.ty!=='Recyclable')).sort((a,b)=>(b.v||0)-(a.v||0)).slice(0,24);
+  const keys=Object.values(D.items).filter(e=>e.kz&&e.z[m.k]&&e.z[m.k].includes(ZSEL));
+  const bps=D.bps.filter(b=>b.z[m.k]&&b.z[m.k].includes(ZSEL)&&!own[b.id]);
+  h+=`<div class="box" id="zsel"><b class="k">Zona ${ZSEL+1} · loot ${esc(z.l)}</b><h3 style="margin:2px 0 6px">${esc(z.n)}</h3><p>${esc(z.d)}</p>${mats.length?`<b class="k" style="margin:8px 0 6px">Materiali che ci trovi più spesso (${esc(z.c.join(', '))})</b><div class="chips">${mats.map(e=>chip(e.id)).join('')}</div>`:''}${val.length?`<b class="k" style="margin:10px 0 6px">Oggetti che valgono di più qui</b><div class="chips">${val.map(e=>chip(e.id)).join('')}</div>`:''}${keys.length?`<b class="k" style="margin:10px 0 6px">Chiave per entrare</b><div class="chips">${keys.map(e=>chip(e.id)).join('')}</div>`:''}${bps.length?`<b class="k" style="margin:10px 0 6px">Progetti che ti mancano e che puoi trovare qui (${bps.length})</b><div class="chips">${bps.map(b=>`<button class="chip" data-go="p-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`:''}</div>`}
+ h+=`<ul class="zones">${m.z.map((z,i)=>`<li data-z="${i}" aria-current="${ZSEL===i}"><span class="dot l${z.l}">${i+1}</span><span><b>${esc(z.n)}</b> · loot ${esc(z.l)}<br>${esc(z.d)}</span></li>`).join('')}</ul>`;
+ const qs=D.quests.filter(q=>q.maps.includes(m.k));
+ if(qs.length)h+=`<h3>Missioni su questa mappa (${qs.length})</h3><div class="chips">${qs.map(q=>qc(q.id)).join('')}</div>`;
+ const bots=D.bots.filter(b=>b.maps.includes(m.k));
+ if(bots.length)h+=`<h3>ARC su questa mappa</h3><div class="chips">${bots.map(b=>`<button class="chip" data-go="b-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`;
+ return h+'</div>'}
+function intro(){return `<div class="dh nohero"><button class="back" data-back>✕ Chiudi</button><div class="htxt"><h2>Scegli qualcosa</h2><p class="en">Tocca un elemento dell'elenco o cercalo in alto</p></div></div><div class="db"><h3>Come si usa</h3><p>Tocca un'arma, un progetto, un materiale o un nemico ARC. Qui compaiono la scheda, i materiali per crearlo e la mappa con le zone dove cercarlo evidenziate.</p><p>Tocca i materiali nelle schede per saltare alla loro scheda: così risali da un'arma fino a dove trovare ogni pezzo.</p><h3>Le tue mappe</h3><div class="chips"><button class="chip" data-go="m-diga">La Diga</button><button class="chip" data-go="m-citta">Città Sepolta</button></div><h3>Novità</h3><p>Missioni con obiettivi e ricompense, banchi del rifugio, venditori, condizioni della mappa. Ogni oggetto ti dice se tenerlo, riciclarlo o venderlo, e ogni zona della mappa cosa ci trovi.</p></div>`}
+function showDetail(h){
+ SEL=h;let html=intro(),ok=false;
+ const [k,...r]=h.split('-'),id=fromH(r.join('-'));
+ if(k==='i'&&D.items[id]){html=detItem(D.items[id]);ok=true}
+ if(k==='p'){const b=D.bps.find(x=>x.id===id);if(b){html=detBp(b);ok=true}}
+ if(k==='b'){const b=D.bots.find(x=>x.id===id);if(b){html=detBot(b);ok=true}}
+ if(k==='m'){const m=D.maps.find(x=>x.k===id);if(m){html=detMap(m);ok=true}}
+ if(k==='q'){const q=D.quests.find(x=>x.id===id);if(q){html=detQuest(q);ok=true}}
+ if(k==='h'){const b=D.benches.find(x=>x.id===id);if(b){html=detBench(b);ok=true}}
+ if(k==='j'){const p=D.projects.find(x=>x.id===id);if(p){html=detProj(p);ok=true}}
+ if(k==='v'){const t=D.traders.find(x=>x.n.replace(/ /g,'')===r.join('-'));if(t){html=detTrader(t);ok=true}}
+ if(k==='c'){const e=D.events.find(x=>x.id===r.join('-'));if(e){html=detEvent(e);ok=true}}
+ const d=$('#det');d.innerHTML=html;d.scrollTop=0;
+ d.classList.toggle('open',ok);document.body.classList.toggle('lock',ok&&innerWidth<=900);document.body.classList.toggle('dopen',ok);
+ document.querySelectorAll('.t').forEach(t=>t.setAttribute('aria-current',t.dataset.go===h));
+}
+let FIRST=true;
+function route(){
+ if(!D)return;const h=location.hash.slice(1);const prev=LASTH;LASTH=h;if(FIRST){FIRST=false;renderAll()}
+ const tab=TABS.find(t=>t[0]===h);
+ if(tab){if(h===TAB&&!$('#q').value.trim()&&$('#grid').children.length){showDetail('');$('#det').classList.remove('open');return}
+  if(prev&&TABS.find(t=>t[0]===prev))SCR[prev]=scrollY;TAB=h;LIMIT=120;$('#q').value='';renderAll();showDetail('');const y=SCR[h]||0;requestAnimationFrame(()=>scrollTo(0,y));return}
+ if(/^[ipbmqhjvc]-/.test(h)){const t={i:null,p:'progetti',b:'nemici',m:'mappe',q:'missioni',h:'rifugio',j:'rifugio',v:'venditori',c:'condizioni'}[h[0]];
+  if(h[0]==='i'){const e=D.items[fromH(h.slice(2))];if(e&&!$('#q').value.trim()){const nt={arma:'armi',mat:'materiali',ogg:'oggetti'}[e.k];if(nt!==TAB){TAB=nt;renderAll()}}}
+  else if(t&&t!==TAB&&!$('#q').value.trim()){TAB=t;renderAll()}
+  if(h[0]!=='m')ZSEL=null;
+  showDetail(h);return}
+ showDetail('');$('#det').classList.remove('open')}
+// ---------- events
+document.addEventListener('click',ev=>{
+ const g=ev.target.closest('[data-go]');if(g){ev.preventDefault();const h=g.dataset.go;if(h.startsWith('m-')&&('#'+h)!==location.hash)ZSEL=null;go(h);return}
+ const tb=ev.target.closest('[data-tab]');if(tb){$('#q').value='';go(tb.dataset.tab,1);return}
+ const rs=ev.target.closest('[data-reset]');if(rs){const k=rs.dataset.reset;if(RST===k){if(k==='own'){own={};saveOwn()}else{doneQ={};saveQ()}RST=null;renderTabs();renderFilters();renderList();if(SEL)showDetail(SEL)}else{RST=k;renderFilters();setTimeout(()=>{if(RST===k){RST=null;renderFilters()}},4000)}return}
+ const f=ev.target.closest('[data-f]');if(f){FIL[TAB]=f.dataset.f;LIMIT=120;renderFilters();renderList();return}
+ if(ev.target.closest('#more')){LIMIT+=200;renderList();return}
+ const zb=ev.target.closest('[data-zoom]');if(zb){const mb=zb.closest('.mapbox'),on=!mb.classList.contains('zoom');mb.classList.toggle('zoom',on);zb.textContent=on?'Riduci':'Ingrandisci';
+  if(on){const sv=mb.querySelector('svg'),vb=sv.viewBox.baseVal;let t=[...sv.querySelectorAll('.pul')];if(!t.length)t=[...sv.querySelectorAll('.poi,.spec circle')];let cx=vb.width/2,cy=vb.height/2;
+   if(t.length){const pts=t.map(e=>{const b=e.getBBox();return[b.x+b.width/2,b.y+b.height/2]});cx=pts.reduce((a,q)=>a+q[0],0)/pts.length;cy=pts.reduce((a,q)=>a+q[1],0)/pts.length}
+   const W=mb.querySelector('.mapin').offsetWidth,H=mb.querySelector('.mapin').offsetHeight;mb.scrollLeft=Math.max(0,cx/vb.width*W-mb.clientWidth/2);mb.scrollTop=Math.max(0,cy/vb.height*H-mb.clientHeight/2);mb.dataset.dbg=[cx,cy,W,H,t.length].join(',')}
+  return}
+ const ak=ev.target.closest('[data-ask]');if(ak){doAsk(ak.dataset.ask);return}
+ const amb=ev.target.closest('[data-map][data-mw="ask"]');if(amb){MAPSEL.ask=amb.dataset.map;const l=ASK.log.at(-1);const blocks=document.querySelectorAll('.alog .aa');if(blocks[0])blocks[0].innerHTML=answer(l.q);return}
+ const pcb=ev.target.closest('[data-pcat]');if(pcb){PCAT=pcb.dataset.pcat;const st=$('#det').scrollTop;showDetail(SEL);$('#det').scrollTop=st;return}
+ const mb=ev.target.closest('[data-map]');if(mb){MAPSEL[mb.dataset.mw]=mb.dataset.map;showDetail(SEL);return}
+ const qd=ev.target.closest('[data-q]');if(qd){const id=qd.dataset.q;if(doneQ[id])delete doneQ[id];else doneQ[id]=1;saveQ();showDetail(SEL);if(TAB==='missioni'){renderFilters();renderList()}return}
+ const o=ev.target.closest('[data-own]');if(o){const id=o.dataset.own;if(own[id])delete own[id];else own[id]=1;saveOwn();showDetail(SEL);if(TAB==='progetti'){renderFilters();renderList()}return}
+ const z=ev.target.closest('[data-z]');if(z&&SEL&&SEL.startsWith('m-')){ZSEL=+z.dataset.z;showDetail(SEL);document.getElementById('zsel')?.scrollIntoView({block:'nearest'});return}
+ if(ev.target.closest('[data-back]')){closeDet();return}
+});
+let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{LIMIT=120;renderTabs();renderFilters();renderList()},120)});
+const SCR={};let LASTH=null;
+function go(h,isTab){SCR[LASTH||TAB]=scrollY;if(location.hash==='#'+h){if(isTab&&h===TAB&&!SEL){scrollTo(0,0)}route(1);return}
+ const st=history.state&&history.state.app||0;history.pushState({app:st+1},'','#'+h);route(1)}
+function closeDet(){if(SEL&&history.state&&history.state.app){history.back();return}
+ history.replaceState(history.state,'','#'+TAB);$('#det').classList.remove('open');document.body.classList.remove('lock','dopen');SEL=null;LASTH=TAB;document.querySelectorAll('.t').forEach(t=>t.setAttribute('aria-current','false'))}
+const routeEv=()=>{if(location.hash.slice(1)!==LASTH)route()};
+addEventListener('hashchange',routeEv);addEventListener('popstate',routeEv);
+
+const PALS=[['blu','Progetto blu','come la guida ai progetti, chiaro',['#ebe8e1','#1a2fa3','#ffd24a']],['', 'Carbone e arancio','stile precedente',['#11100f','#3a342e','#ff6a2b']],
+['ciano','Ossidiana e ciano','icone su vetro scuro con riflesso',['#0a0d11','#1a232d','#22c8e5']],
+['g-ambra','Griglia ambra','stile 3 scuro, ambra',['#0f1012','#22242a','#f0a830']],
+['g-azzurro','Griglia azzurra','stile 3, blu da progetto tecnico',['#0f1012','#22242a','#4fa8ff']],
+['g-corallo','Griglia corallo','stile 3, rosso morbido',['#0f1012','#22242a','#ff5d5d']],
+['g-argento','Griglia argento','stile 3, bianco e grigio, sobrio',['#0f1012','#22242a','#d9dde3']],
+['lime','Grafite e lime','stile 3 originale',['#0e100d','#20251c','#a3e635']],
+['ambra','Notte e ambra','blu della prima versione, più spento',['#0c1016','#34414f','#f5b942']],
+['viola','Ametista','icone su sfumatura prugna',['#0f0d14','#2d2540','#a78bfa']],
+['rosso','Ghiaccio e rosso ARC','icone su carta chiara',['#0d0d0f','#e4e2dd','#ef4444']],
+['sabbia','Militare e sabbia','icone su cerchio oliva',['#11130e','#3c4430','#d6b47a']]];
+function setPal(k){if(k)document.documentElement.dataset.pal=k;else delete document.documentElement.dataset.pal}
+let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal3')||'blu'}catch(e){pal='blu'}}
+setPal(pal);
+$('#pal').addEventListener('click',ev=>{ev.stopPropagation();let p=document.querySelector('.palpop');if(p){p.remove();return}
+ p=document.createElement('div');p.className='palpop';
+ const draw=()=>{const cur=document.documentElement.dataset.pal||'';p.innerHTML='<h4>Prova i colori: si cambia subito, scegli quello che ti piace</h4>'+PALS.map(([k,n,d,c])=>`<button data-pk="${k}" aria-pressed="${k===cur}"><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${n}<small>${d}</small></span></button>`).join('')};
+ draw();p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pk]');if(!b)return;setPal(b.dataset.pk);try{localStorage.setItem('arc-db-pal3',b.dataset.pk)}catch(_){}draw()});
+ document.body.appendChild(p)});
+document.addEventListener('click',()=>document.querySelector('.palpop')?.remove());
+const TH=$('#theme');
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;const dark=t!=='light';TH.setAttribute('aria-pressed',dark);TH.innerHTML=dark?'☀ <span>Giorno</span>':'☾ <span>Notte</span>'}
+let th=null;try{th=localStorage.getItem('arc-db-theme2')}catch(e){}
+setTheme(new URLSearchParams(location.search).get('theme')||th||'light');
+TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='true';const t=dark?'light':'dark';setTheme(t);try{localStorage.setItem('arc-db-theme2',t)}catch(e){}});
+(async()=>{try{const dk=await window.claude?.use?.('desktop');if(!dk||dk.fs)return;const st=await dk.install?.state?.();const b=$('#inst');
+ if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
+ else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
+let got=0;const loadPack=(i,t=0)=>fetch('immagini-'+i+'.json',{cache:t?'reload':'default'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(o=>{Object.assign(IMG,o);got++;if(D){renderList();if(SEL){const st=$('#det').scrollTop;showDetail(SEL);$('#det').scrollTop=st}}}).catch(()=>{if(t<4)setTimeout(()=>loadPack(i,t+1),800*(t+1));else{got++;if(D)renderList()}});const packs=[1,2,3,4,5].map(i=>loadPack(i));
+fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
+ if(!own)own={};
+ route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+}
+</script>
+<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script src="aggiorna.js"></script>
+</body></html>

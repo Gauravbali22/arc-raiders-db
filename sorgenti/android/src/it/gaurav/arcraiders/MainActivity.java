@@ -1,0 +1,191 @@
+package it.gaurav.arcraiders;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.Window;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static final int APP_VERSION = 1; // aumentare quando cambia l'app (non i dati)
+    WebView web;
+
+    File dataDir() { return new File(getFilesDir(), "contenuti"); }
+
+    static String readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192]; int n;
+        while ((n = in.read(b)) > 0) o.write(b, 0, n);
+        in.close();
+        return o.toString("UTF-8");
+    }
+
+    int bundledVer() {
+        try { return new JSONObject(readAll(getAssets().open("www/versione.json"))).optInt("contenuti", 0); } catch (Exception e) { return 0; }
+    }
+    int storedVer() {
+        try { return new JSONObject(readAll(new FileInputStream(new File(dataDir(), "versione.json")))).optInt("contenuti", 0); } catch (Exception e) { return 0; }
+    }
+    boolean useStored() {
+        return storedVer() > bundledVer() && new File(dataDir(), "index.html").exists();
+    }
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Window w = getWindow();
+        w.setStatusBarColor(Color.parseColor("#101c66"));
+        w.setNavigationBarColor(Color.parseColor("#101c66"));
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#ebe8e1"));
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setTextZoom(100);
+        web.addJavascriptInterface(new Bridge(), "ArcApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!HOST.equals(u.getHost())) return null;
+                String p = u.getPath();
+                if (p == null || p.equals("/") || p.isEmpty()) p = "/index.html";
+                Map<String, String> h = new HashMap<String, String>();
+                h.put("Access-Control-Allow-Origin", "*");
+                h.put("Cache-Control", "no-cache");
+                try {
+                    InputStream in;
+                    if (p.contains("..")) throw new Exception("bad");
+                    File f = new File(dataDir(), p.substring(1));
+                    if (useStored() && f.exists()) in = new FileInputStream(f);
+                    else in = getAssets().open("www" + p);
+                    String m = mime(p);
+                    return new WebResourceResponse(m, (m.startsWith("text") || p.endsWith(".json") || p.endsWith(".js")) ? "utf-8" : null, 200, "OK", h, in);
+                } catch (Exception e) {
+                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
+                }
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                Uri u = Uri.parse(url);
+                if (HOST.equals(u.getHost())) return false;
+                openExternal(url);
+                return true;
+            }
+        });
+        setContentView(web);
+        if (b != null) web.restoreState(b);
+        else web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    void openExternal(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) {}
+    }
+
+    void send(final String json) {
+        runOnUiThread(new Runnable() { public void run() {
+            web.evaluateJavascript("window.__arcUpd&&window.__arcUpd(" + JSONObject.quote(json) + ")", null);
+        }});
+    }
+
+    static void deleteTree(File f) {
+        if (f.isDirectory()) { File[] l = f.listFiles(); if (l != null) for (File c : l) deleteTree(c); }
+        f.delete();
+    }
+
+    class Bridge {
+        @JavascriptInterface
+        public String info() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("app", APP_VERSION);
+                o.put("contenuti", useStored() ? storedVer() : bundledVer());
+                o.put("os", "android");
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface
+        public void apri(String url) { if (url != null && url.startsWith("https://")) openExternal(url); }
+        @JavascriptInterface
+        public void update(final String base, final String filesJson, final String ver) {
+            new Thread(new Runnable() { public void run() {
+                File tmp = new File(getFilesDir(), "contenuti-nuovo");
+                try {
+                    if (!base.startsWith("https://raw.githubusercontent.com/")) throw new Exception("indirizzo non valido");
+                    deleteTree(tmp);
+                    JSONArray files = new JSONArray(filesJson);
+                    for (int i = 0; i < files.length(); i++) {
+                        String f = files.getString(i);
+                        if (f.contains("..") || f.startsWith("/")) throw new Exception("file non valido");
+                        StringBuilder enc = new StringBuilder();
+                        for (String part : f.split("/")) { if (enc.length() > 0) enc.append('/'); enc.append(URLEncoder.encode(part, "UTF-8").replace("+", "%20")); }
+                        HttpURLConnection c = (HttpURLConnection) new URL(base + enc + "?v=" + ver).openConnection();
+                        c.setConnectTimeout(20000); c.setReadTimeout(60000); c.setUseCaches(false);
+                        if (c.getResponseCode() != 200) throw new Exception(f + " " + c.getResponseCode());
+                        File out = new File(tmp, f);
+                        out.getParentFile().mkdirs();
+                        InputStream in = c.getInputStream();
+                        OutputStream os = new FileOutputStream(out);
+                        byte[] buf = new byte[16384]; int n;
+                        while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                        os.close(); in.close(); c.disconnect();
+                        send("{\"stato\":\"progress\",\"fatto\":" + (i + 1) + ",\"totale\":" + files.length() + "}");
+                    }
+                    FileOutputStream vf = new FileOutputStream(new File(tmp, "versione.json"));
+                    vf.write(("{\"contenuti\":" + Integer.parseInt(ver) + "}").getBytes("UTF-8")); vf.close();
+                    if (!new File(tmp, "index.html").exists()) throw new Exception("manca index.html");
+                    deleteTree(dataDir());
+                    if (!tmp.renameTo(dataDir())) throw new Exception("salvataggio non riuscito");
+                    send("{\"stato\":\"ok\"}");
+                } catch (Exception e) {
+                    deleteTree(tmp);
+                    try { send(new JSONObject().put("stato", "errore").put("msg", String.valueOf(e.getMessage())).toString()); } catch (Exception x) {}
+                }
+            }}).start();
+        }
+    }
+
+    static String mime(String p) {
+        if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".json")) return "application/json";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".js")) return "application/javascript";
+        if (p.endsWith(".jpg") || p.endsWith(".jpeg")) return "image/jpeg";
+        if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".svg")) return "image/svg+xml";
+        return "application/octet-stream";
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+}
