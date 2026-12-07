@@ -5,7 +5,7 @@ Banca dati di Arc Raiders in italiano (armi, progetti, materiali, mappe, mission
 ## Scarica
 
 - **Android:** [ArcRaidersDB.apk](https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk)
-- **Windows:** `ArcRaidersDB-Setup.exe` (110 MB, troppo grande per GitHub: chiedilo a Gaurav)
+- **Windows:** [ArcRaidersDB-Setup.exe](https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe) (7 MB, Windows 10/11)
 
 ### Installare su Android
 1. Apri il link qui sopra dal telefono e scarica il file.
@@ -25,6 +25,6 @@ All'apertura l'app controlla `version.json` in questo repository. Se `contenuti`
 
 Per pubblicare un aggiornamento dei dati: copia i nuovi file in `www/`, aumenta `contenuti` di 1 in `version.json` (e aggiorna `file` e `note`), poi fai il commit.
 
-Sorgenti delle app in `sorgenti/` (Android: WebView, compilato con aapt/dx; Windows: Electron + NSIS).
+Sorgenti delle app in `sorgenti/` (Android: WebView, compilato con aapt/dx; Windows: C# .NET Framework 4.8 + WebView2 di Edge, installer NSIS; compilabile su Linux con dotnet-sdk-8.0).
 
 Dati: [RaidTheory/arcraiders-data](https://github.com/RaidTheory/arcraiders-data) e altre fonti della community. Progetto non ufficiale, non affiliato a Embark Studios.

@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace ArcRaidersDB
+{
+    static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            bool nuovo;
+            using (var mutex = new Mutex(true, "ArcRaidersDB-unico", out nuovo))
+            {
+                if (!nuovo) return;
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                Application.Run(new MainForm());
+            }
+        }
+    }
+
+    public class MainForm : Form
+    {
+        const int APP_VERSION = 1; // aumentare quando cambia l'app (non i dati)
+        const string HOST = "arcraiders.example";
+        static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
+        static readonly string Bundled = Path.Combine(AppDir, "www");
+        static readonly string DataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArcRaidersDB");
+        readonly WebView2 web = new WebView2();
+        readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+        string root;
+        bool busy;
+
+        const string BridgeJs = @"(function(){if(!window.chrome||!window.chrome.webview)return;var n=0,p={};
+window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(d&&d.__arc&&p[d.id]){p[d.id](d.r);delete p[d.id];}});
+function c(m,a){return new Promise(function(res){var id=++n;p[id]=res;window.chrome.webview.postMessage({__arc:1,id:id,m:m,a:a||[]});});}
+window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);}};})();";
+
+        public MainForm()
+        {
+            Text = "Arc Raiders DB";
+            try { Icon = new Icon(typeof(MainForm).Assembly.GetManifestResourceStream("ArcRaidersDB.icon.ico")); } catch { }
+            BackColor = ColorTranslator.FromHtml("#ebe8e1");
+            MinimumSize = new Size(380, 500);
+            Size = new Size(1400, 900);
+            StartPosition = FormStartPosition.CenterScreen;
+            WindowState = FormWindowState.Maximized;
+            web.Dock = DockStyle.Fill;
+            web.DefaultBackgroundColor = BackColor;
+            Controls.Add(web);
+            Load += async (s, e) => await Avvia();
+        }
+
+        static int ReadVer(string dir)
+        {
+            try
+            {
+                var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(dir, "versione.json")));
+                return Convert.ToInt32(d["contenuti"]);
+            }
+            catch { return 0; }
+        }
+
+        static string ScegliRoot()
+        {
+            int bv = ReadVer(Bundled);
+            string best = Bundled; int bestV = bv;
+            try
+            {
+                if (Directory.Exists(DataRoot))
+                    foreach (var d in Directory.GetDirectories(DataRoot, "contenuti-*"))
+                    {
+                        int v = ReadVer(d);
+                        if (v > bestV && File.Exists(Path.Combine(d, "index.html"))) { best = d; bestV = v; }
+                    }
+                // pulizia delle versioni vecchie
+                if (Directory.Exists(DataRoot))
+                    foreach (var d in Directory.GetDirectories(DataRoot, "contenuti-*"))
+                        if (!string.Equals(d, best, StringComparison.OrdinalIgnoreCase))
+                            try { Directory.Delete(d, true); } catch { }
+            }
+            catch { }
+            return best;
+        }
+
+        async Task Avvia()
+        {
+            try
+            {
+                Directory.CreateDirectory(DataRoot);
+                var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(DataRoot, "WebView2"));
+                await web.EnsureCoreWebView2Async(env);
+            }
+            catch (Exception ex)
+            {
+                if (MessageBox.Show("Per aprire Arc Raiders DB serve «Microsoft Edge WebView2», un componente gratuito di Windows.\n\nPremi OK per scaricarlo, installalo e poi riapri l'app.\n\n(" + ex.Message + ")",
+                    "Arc Raiders DB", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK)
+                    Apri("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
+                Close();
+                return;
+            }
+            var cw = web.CoreWebView2;
+            cw.Settings.AreDevToolsEnabled = false;
+            cw.Settings.IsStatusBarEnabled = false;
+            cw.Settings.IsWebMessageEnabled = true;
+            root = ScegliRoot();
+            cw.SetVirtualHostNameToFolderMapping(HOST, root, CoreWebView2HostResourceAccessKind.Allow);
+            await cw.AddScriptToExecuteOnDocumentCreatedAsync(BridgeJs);
+            cw.WebMessageReceived += OnMessage;
+            cw.NewWindowRequested += (s, e) => { e.Handled = true; Apri(e.Uri); };
+            cw.NavigationStarting += (s, e) =>
+            {
+                Uri u;
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out u) && u.Host != HOST && (u.Scheme == "http" || u.Scheme == "https"))
+                { e.Cancel = true; Apri(e.Uri); }
+            };
+            cw.DocumentTitleChanged += (s, e) => { Text = "Arc Raiders DB"; };
+            cw.Navigate("https://" + HOST + "/index.html");
+        }
+
+        static void Apri(string url)
+        {
+            if (url == null || !(url.StartsWith("https://") || url.StartsWith("http://"))) return;
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+        }
+
+        void Rispondi(object id, object r)
+        {
+            web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new Dictionary<string, object> { { "__arc", 1 }, { "id", id }, { "r", r } }));
+        }
+
+        void Invia(Dictionary<string, object> m)
+        {
+            if (IsDisposed) return;
+            BeginInvoke((Action)(() =>
+            {
+                try { web.CoreWebView2.ExecuteScriptAsync("window.__arcUpd&&window.__arcUpd(" + json.Serialize(m) + ")"); } catch { }
+            }));
+        }
+
+        void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            Dictionary<string, object> d;
+            try { d = json.Deserialize<Dictionary<string, object>>(e.WebMessageAsJson); } catch { return; }
+            if (d == null || !d.ContainsKey("m")) return;
+            var id = d.ContainsKey("id") ? d["id"] : null;
+            var a = d.ContainsKey("a") ? (d["a"] as System.Collections.ArrayList) : null;
+            string m = d["m"] as string;
+            if (m == "info")
+                Rispondi(id, json.Serialize(new Dictionary<string, object> { { "app", APP_VERSION }, { "contenuti", ReadVer(root) }, { "os", "windows" } }));
+            else if (m == "apri" && a != null && a.Count > 0)
+            { Apri(a[0] as string); Rispondi(id, null); }
+            else if (m == "update" && a != null && a.Count >= 3)
+            {
+                Rispondi(id, null);
+                if (!busy) { busy = true; string b = a[0] as string, f = a[1] as string, v = Convert.ToString(a[2]); Task.Run(() => Aggiorna(b, f, v)); }
+            }
+        }
+
+        void Aggiorna(string baseUrl, string filesJson, string ver)
+        {
+            int n;
+            string dest = Path.Combine(DataRoot, "contenuti-" + (int.TryParse(ver, out n) ? n : 0));
+            string tmp = dest + "-tmp";
+            try
+            {
+                if (!baseUrl.StartsWith("https://raw.githubusercontent.com/")) throw new Exception("indirizzo non valido");
+                if (n <= 0) throw new Exception("versione non valida");
+                var files = json.Deserialize<List<string>>(filesJson);
+                if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+                using (var wc = new WebClient())
+                {
+                    wc.Headers[HttpRequestHeader.UserAgent] = "ArcRaidersDB";
+                    for (int i = 0; i < files.Count; i++)
+                    {
+                        string f = files[i];
+                        if (f.Contains("..") || f.StartsWith("/") || f.Contains("\\") || f.Contains(":")) throw new Exception("file non valido");
+                        string url = baseUrl + string.Join("/", f.Split('/').Select(Uri.EscapeDataString)) + "?v=" + n;
+                        string outp = Path.Combine(tmp, f.Replace('/', Path.DirectorySeparatorChar));
+                        Directory.CreateDirectory(Path.GetDirectoryName(outp));
+                        wc.Headers[HttpRequestHeader.UserAgent] = "ArcRaidersDB";
+                        wc.DownloadFile(url, outp);
+                        Invia(new Dictionary<string, object> { { "stato", "progress" }, { "fatto", i + 1 }, { "totale", files.Count } });
+                    }
+                }
+                File.WriteAllText(Path.Combine(tmp, "versione.json"), "{\"contenuti\":" + n + "}");
+                if (!File.Exists(Path.Combine(tmp, "index.html"))) throw new Exception("manca index.html");
+                if (Directory.Exists(dest)) Directory.Delete(dest, true);
+                Directory.Move(tmp, dest);
+                BeginInvoke((Action)(() =>
+                {
+                    root = dest;
+                    web.CoreWebView2.ClearVirtualHostNameToFolderMapping(HOST);
+                    web.CoreWebView2.SetVirtualHostNameToFolderMapping(HOST, root, CoreWebView2HostResourceAccessKind.Allow);
+                    busy = false;
+                    Invia(new Dictionary<string, object> { { "stato", "ok" } });
+                }));
+            }
+            catch (Exception ex)
+            {
+                try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { }
+                busy = false;
+                Invia(new Dictionary<string, object> { { "stato", "errore" }, { "msg", ex.Message } });
+            }
+        }
+    }
+}

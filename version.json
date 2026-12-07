@@ -5,7 +5,7 @@
  "note": "Nuove schede in «Strumenti»: Lista della spesa, Piano del raid, Valore dello zaino, Eventi e avvisi, Il mio profilo. Dati aggiornati.",
  "note_app": "",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
- "exe": "",
+ "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
  "file": [
   "aggiorna.js",
   "dati.json",
