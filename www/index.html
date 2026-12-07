@@ -495,7 +495,13 @@ body.dopen #scrim{opacity:1;pointer-events:auto}
 .mapbox.zoom .mapin{width:260%;min-width:260%}
 .mapbox .mapin img{max-width:none!important;width:100%!important;height:auto!important;padding:0!important;aspect-ratio:auto!important;border:0!important;background:none!important}
 .mapbox .zb{position:sticky;left:8px;bottom:8px}
-</style></head><body><div id="scrim" data-back></div>
+
+/* v22 schermi grandi: lo zoom della pagina scala anche le unita' vh, le riporto all'altezza vera */
+@media(min-width:701px){.app .side{height:calc(100vh / var(--z,1))}}
+.app{min-height:calc(100vh / var(--z,1))}
+#det{max-height:calc(100vh / var(--z,1))}
+.mapbox.zoom{max-height:calc(70vh / var(--z,1))}
+</style><script id="scale">(function(){function f(){const w=window.innerWidth*(parseFloat(document.documentElement.style.zoom)||1);const z=Math.max(1,Math.min(2.4,w/1900));document.documentElement.style.zoom=z>1.04?z.toFixed(3):'';document.documentElement.style.setProperty('--z',z>1.04?z.toFixed(3):1)}f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,120)})})()</script></head><body><div id="scrim" data-back></div>
 <div class="app">
 <aside class="side">
 <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
@@ -923,6 +929,7 @@ fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
 
 
 
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1198,7 +1205,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-shot-sel
 // ---------- stile
 const st=document.createElement('style');st.textContent=`
 #rarleg[hidden]{display:none!important}
-.tool{display:grid;gap:14px;max-width:960px}.tcard{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:16px}.tcard h3{margin:0 0 10px;font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tool{display:grid;gap:14px;max-width:1240px}.tcard{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:16px}.tcard h3{margin:0 0 10px;font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tfind{position:relative}.tfind input,.atf input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line2,#ccc);padding:0 14px;font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}.tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tsug .chip small{opacity:.6;margin-left:4px}
 .f.sm{min-height:30px;padding:0 10px;font-size:12.5px}.f[aria-pressed=true]{background:var(--acc,#2340d8);color:#fff;border-color:transparent}
 .tlist{display:grid;gap:8px}.trow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px}.trow.off{opacity:.5}.trow img,.trow .ph,.mrow img,.mrow .ph{width:46px!important;height:46px!important;flex:none;border-radius:8px;padding:3px!important}.trow .tl{flex:1;min-width:0}.trow small,.mrow small{display:block;color:var(--mut,#666);font-size:12.5px;line-height:1.35;margin-top:2px}
