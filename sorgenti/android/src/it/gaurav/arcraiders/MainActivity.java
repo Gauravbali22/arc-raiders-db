@@ -28,7 +28,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
-    static final int APP_VERSION = 1; // aumentare quando cambia l'app (non i dati)
+    static final int APP_VERSION = 2; // aumentare quando cambia l'app (non i dati)
     WebView web;
 
     File dataDir() { return new File(getFilesDir(), "contenuti"); }
@@ -126,6 +126,27 @@ public class MainActivity extends Activity {
                 o.put("os", "android");
                 return o.toString();
             } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface
+        public String httpGet(String url, String headersJson) {
+            try {
+                if (url == null || !url.startsWith("https://")) throw new Exception("solo https");
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(20000); c.setUseCaches(false);
+                c.setRequestProperty("User-Agent", "ArcRaidersDB");
+                if (headersJson != null && headersJson.length() > 0) {
+                    JSONObject h = new JSONObject(headersJson);
+                    java.util.Iterator<String> it = h.keys();
+                    while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, h.optString(k)); }
+                }
+                int code = c.getResponseCode();
+                InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                String body = in == null ? "" : readAll(in);
+                c.disconnect();
+                return new JSONObject().put("status", code).put("body", body).toString();
+            } catch (Exception e) {
+                try { return new JSONObject().put("status", 0).put("body", "").put("error", String.valueOf(e.getMessage())).toString(); } catch (Exception x) { return "{\"status\":0}"; }
+            }
         }
         @JavascriptInterface
         public void apri(String url) { if (url != null && url.startsWith("https://")) openExternal(url); }

@@ -507,9 +507,14 @@ body.dopen #scrim{opacity:1;pointer-events:auto}
 .app{min-height:calc(100vh / var(--z,1))}
 #det{max-height:calc(100vh / var(--z,1))}
 .mapbox.zoom{max-height:calc(70vh / var(--z,1))}
+/* v28 nitidezza: niente sfocature di sfondo che tolgono il ClearType al testo */
+.bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#scrim{backdrop-filter:none!important;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+body.dopen #scrim{visibility:visible;transition:opacity .25s}
+img{image-rendering:auto}
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
-const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);const v=z>1.04?z.toFixed(3):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}}
+const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}}
 f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});addEventListener('orientationchange',()=>setTimeout(f,150))})()</script></head><body><div id="scrim" data-back></div>
 <div class="app">
 <aside class="side">
@@ -943,6 +948,7 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
 
 
 

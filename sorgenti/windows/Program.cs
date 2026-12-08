@@ -33,7 +33,7 @@ namespace ArcRaidersDB
 
     public class MainForm : Form
     {
-        const int APP_VERSION = 1; // aumentare quando cambia l'app (non i dati)
+        const int APP_VERSION = 2; // aumentare quando cambia l'app (non i dati)
         const string HOST = "arcraiders.example";
         static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string Bundled = Path.Combine(AppDir, "www");
@@ -46,7 +46,7 @@ namespace ArcRaidersDB
         const string BridgeJs = @"(function(){if(!window.chrome||!window.chrome.webview)return;var n=0,p={};
 window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(d&&d.__arc&&p[d.id]){p[d.id](d.r);delete p[d.id];}});
 function c(m,a){return new Promise(function(res){var id=++n;p[id]=res;window.chrome.webview.postMessage({__arc:1,id:id,m:m,a:a||[]});});}
-window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);}};})();";
+window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);}};})();";
 
         public MainForm()
         {
@@ -162,10 +162,55 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                 Rispondi(id, json.Serialize(new Dictionary<string, object> { { "app", APP_VERSION }, { "contenuti", ReadVer(root) }, { "os", "windows" } }));
             else if (m == "apri" && a != null && a.Count > 0)
             { Apri(a[0] as string); Rispondi(id, null); }
+            else if (m == "httpGet" && a != null && a.Count >= 1)
+            {
+                string u = a[0] as string, h = a.Count > 1 ? a[1] as string : null;
+                Task.Run(() =>
+                {
+                    string r = HttpGet(u, h);
+                    BeginInvoke((Action)(() => Rispondi(id, r)));
+                });
+            }
             else if (m == "update" && a != null && a.Count >= 3)
             {
                 Rispondi(id, null);
                 if (!busy) { busy = true; string b = a[0] as string, f = a[1] as string, v = Convert.ToString(a[2]); Task.Run(() => Aggiorna(b, f, v)); }
+            }
+        }
+
+        string HttpGet(string url, string headersJson)
+        {
+            try
+            {
+                if (url == null || !url.StartsWith("https://")) throw new Exception("solo https");
+                var req = (HttpWebRequest)WebRequest.Create(url);
+                req.Method = "GET";
+                req.Timeout = 20000;
+                req.UserAgent = "ArcRaidersDB";
+                req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                if (!string.IsNullOrEmpty(headersJson))
+                {
+                    var hs = json.Deserialize<Dictionary<string, object>>(headersJson);
+                    if (hs != null)
+                        foreach (var kv in hs)
+                        {
+                            string k = kv.Key, v = Convert.ToString(kv.Value);
+                            if (k.Equals("Accept", StringComparison.OrdinalIgnoreCase)) req.Accept = v;
+                            else if (k.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)) req.UserAgent = v;
+                            else if (k.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) req.ContentType = v;
+                            else req.Headers[k] = v;
+                        }
+                }
+                HttpWebResponse resp;
+                try { resp = (HttpWebResponse)req.GetResponse(); }
+                catch (WebException we) when (we.Response is HttpWebResponse) { resp = (HttpWebResponse)we.Response; }
+                using (resp)
+                using (var sr = new StreamReader(resp.GetResponseStream(), System.Text.Encoding.UTF8))
+                    return json.Serialize(new Dictionary<string, object> { { "status", (int)resp.StatusCode }, { "body", sr.ReadToEnd() } });
+            }
+            catch (Exception ex)
+            {
+                return json.Serialize(new Dictionary<string, object> { { "status", 0 }, { "body", "" }, { "error", ex.Message } });
             }
         }
 

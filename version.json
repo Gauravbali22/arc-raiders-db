@@ -1,9 +1,9 @@
 {
- "contenuti": 10,
- "app": 1,
+ "contenuti": 11,
+ "app": 2,
  "data": "2026-12-08",
- "note": "«Ingrandisci» apre la mappa a schermo intero, con zoom e trascinamento.",
- "note_app": "",
+ "note": "Testo più nitido sugli schermi grandi.",
+ "note_app": "Nuova versione dell'app: testo nitido sugli schermi 2K/4K su Windows e collegamento al profilo ArcTracker.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
  "file": [
