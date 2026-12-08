@@ -506,7 +506,7 @@ body.dopen #scrim{opacity:1;pointer-events:auto}
 <aside class="side">
 <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
 <nav class="tabs" role="tablist" aria-label="Sezioni" id="tabs"></nav>
-<p class="foot">Dati di marzo 2026 + guide del 6 dicembre 2026</p>
+<p class="foot">Dati di novembre 2026 · aggiornato l’8 dicembre 2026</p>
 </aside>
 <div class="mainc">
 <header class="bar"><div class="sw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cerca armi, materiali, missioni, zone…" aria-label="Cerca in tutto" autocomplete="off"></div>
@@ -516,7 +516,7 @@ body.dopen #scrim{opacity:1;pointer-events:auto}
 <section aria-label="Elenco"><div class="filters" id="filters"></div><div id="extra"></div><div class="rarleg" id="rarleg" hidden><span class="r-Comune">Comune</span><span class="r-Noncomune">Non comune</span><span class="r-Raro">Raro</span><span class="r-Epico">Epico</span><span class="r-Leggendario">Leggendario</span></div><div class="grid" id="grid"><p class="empty">Carico i dati…</p></div></section>
 <aside id="det" aria-live="polite"></aside>
 </main>
-<p class="src">Dati e immagini: <a href="https://github.com/RaidTheory/arcraiders-data">RaidTheory/arcraiders-data</a> (aggiornati a marzo 2026, alcune ricette possono essere cambiate con le patch successive). Classifica armi e posizioni dei progetti dalle guide precedenti di questo progetto (6 dicembre 2026). Zone delle mappe: ARClens/MetaForge. Le zone sono aree dove quel tipo di loot è più frequente, non punti esatti. Immagini e nomi © Embark Studios.</p>
+<p class="src">Dati e immagini: <a href="https://github.com/RaidTheory/arcraiders-data">RaidTheory/arcraiders-data</a> (nomi italiani e ricette), <a href="https://github.com/djuvinall/arc-raiders-data">djuvinall/arc-raiders-data</a> (patch 2.4.1, novembre 2026) e <a href="https://github.com/HedgehogsGX/ArcRaidersWiki">HedgehogsGX/ArcRaidersWiki</a> (dati arctracker.io di novembre 2026: missioni, rifugio, progetti, armi amplificate). Classifica armi e posizioni dei progetti: guide di questo progetto. Aggiornato l'8 dicembre 2026. Zone delle mappe: ARClens/MetaForge. Le zone sono aree dove quel tipo di loot è più frequente, non punti esatti. Immagini e nomi © Embark Studios.</p>
 </div></div>
 <script>
 {
@@ -938,13 +938,17 @@ fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
 
 
 
+
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const TL={spesa:LS('arc-db-spesa',[]),inv:LS('arc-db-inv',{}),zaino:LS('arc-db-zaino',{}),evfav:LS('arc-db-evfav',[]),lead:LS('arc-db-evlead',10),at:LS('arc-db-at',{}),raid:LS('arc-db-raid',{m:'diga',t:[]}),deep:LS('arc-db-deep',false),bench:LS('arc-db-bench',{})};
-window.TL=TL;
+window.TL=TL;window.PLAN=(m,T)=>plan(m,T);
 const save=k=>SS({spesa:'arc-db-spesa',inv:'arc-db-inv',zaino:'arc-db-zaino',evfav:'arc-db-evfav',lead:'arc-db-evlead',at:'arc-db-at',raid:'arc-db-raid',deep:'arc-db-deep',bench:'arc-db-bench'}[k],TL[k]);
 const fmt=n=>Number(n||0).toLocaleString('it-IT');
 const IT=id=>D&&D.items[id];
@@ -1052,17 +1056,44 @@ document.addEventListener('change',ev=>{if(ev.target.id==='shot-in'&&ev.target.f
 FILT['rd-f']=e=>e.k!=='arma'||true;
 const EXW={Elevator:'Ascensore',Hatch:'Botola',Lift:'Montacarichi',Airshaft:'Condotto',Train:'Treno',Exfil:'Uscita',Extraction:'Uscita',Shaft:'Condotto',Door:'Porta',Gate:'Cancello'};
 const EXIT_IT=n=>{const w=n.trim().split(' ');const last=w[w.length-1];return EXW[last]?EXW[last]+' '+w.slice(0,-1).join(' '):n};
+function planMatchP(m,items,cats){const ci=cats.concat(items.flatMap(id=>(IT(id)||{}).c||[])).map(x=>D.cats.indexOf(x)).filter(x=>x>=0);
+ return (m.p||[]).filter(p=>p[2].some(c=>ci.includes(c))||items.some(id=>((IT(id)||{}).ct||[]).includes(p[5])))}
+function planScore(m,T){const items=T.filter(x=>!x.startsWith('cat:')),cats=T.filter(x=>x.startsWith('cat:')).map(x=>x.slice(4));let s=0;
+ items.forEach(id=>{const e=IT(id)||{};if(e.z&&e.z[m.k])s+=3*e.z[m.k].length;if((e.dr||[]).some(b=>(D.bots.find(x=>x.id===b)||{}).maps?.includes(m.k)))s+=4});
+ s+=planMatchP(m,items,cats).length/4;m.z.forEach(z=>cats.forEach(c=>{if(z.c&&z.c.includes(c))s+=2}));return s}
+function how(T){const L=T.filter(x=>!x.startsWith('cat:')).map(IT).filter(e=>e&&!(e.z&&Object.keys(e.z).length)&&!(e.dr||[]).length&&!(e.ct||[]).length);if(!L.length)return'';
+ return `<h3 style="margin-top:12px">Come ottenerlo</h3><ul class="how">${L.map(e=>{let r;
+  if(e.amp)r=`non si trova in raid: si ottiene amplificando ${esc(IT(e.base)?.n||'l\'arma base')} con il ${esc(IT(e.mod)?.n||'Modulo di amplificazione')}.`;
+  else if(e.rc)r=`non serve cercarlo in raid: si crea${e.b?' (<b>'+esc(e.b)+'</b>'+(e.bl?', livello '+e.bl:'')+')':''}.`;
+  else if(e.vd)r=`si compra da ${e.vd.map(v=>esc(v.tr)).join(', ')}.`;
+  else if(e.qr)r='te lo danno le missioni.';
+  else if(e.id==='n_amplified_fragments')r='si ottengono riciclando le armi amplificate e i Moduli di amplificazione.';
+  else r='non ho ancora dati su dove esce di preciso: può uscire dai contenitori normali su tutte le mappe.';
+  return `<li><b>${esc(e.n)}</b>: ${r}</li>`}).join('')}</ul>`}
 function plan(m,T){const items=T.filter(x=>!x.startsWith('cat:')),cats=T.filter(x=>x.startsWith('cat:')).map(x=>x.slice(4));
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const MP=planMatchP(m,items,cats);const near=m.w/9;
  const sc=m.z.map((z,i)=>{let s=0,why=[];items.forEach(id=>{const e=IT(id);if(e&&e.z&&e.z[m.k]&&e.z[m.k].includes(i)){s+=3;why.push(e.n)}else if(e&&e.c&&z.c&&e.c.some(c=>z.c.includes(c))){s+=1;why.push(e.n)}});cats.forEach(c=>{if(z.c&&z.c.includes(c)){s+=2;why.push(c)}});
+  const np=MP.filter(p=>d({x:p[0],y:p[1]},z)<near).length;if(np){s+=Math.min(3,np*.5);why.push(np+' contenitori utili vicino')}
   if(s)s+=({alto:2,medio:1}[z.l]||0);return{i,s,why:[...new Set(why)],z}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
- let pick=sc.slice(0,4);if(!pick.length)return null;
- // ordina: parti dalla zona più "esterna" e fai il giro più corto, poi l'uscita più vicina all'ultima
- const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const cx=m.w/2,cy=m.h/2;
+ let pick=sc.slice(0,4);
+ // niente zone: raggruppo i contenitori utili della mappa e faccio il giro su quelli
+ if(!pick.length&&MP.length){const left=[...MP],cl=[];while(left.length){const c=left.shift();const g=[c];for(let k=left.length-1;k>=0;k--)if(d({x:left[k][0],y:left[k][1]},{x:c[0],y:c[1]})<near){g.push(left[k]);left.splice(k,1)}cl.push(g)}
+  cl.sort((a,b)=>b.length-a.length);const lm=m.lm||[];
+  pick=cl.slice(0,4).map((g,i)=>{const x=g.reduce((a,p)=>a+p[0],0)/g.length,y=g.reduce((a,p)=>a+p[1],0)/g.length;const L=lm.slice().sort((a,b)=>d(a,{x,y})-d(b,{x,y}))[0];
+   return{i:-1-i,s:g.length,why:[g.length+' contenitori utili: '+[...new Set(g.map(p=>D.pn[p[3]]))].slice(0,3).join(', ')],z:{n:L&&d(L,{x,y})<near*1.5?'Vicino a '+L.n:'Gruppo di contenitori '+(i+1),l:'contenitori',x:Math.round(x),y:Math.round(y),c:[]}}})}
+ // ARC che lasciano gli oggetti cercati
+ const arc=[];items.forEach(id=>{const e=IT(id)||{};(e.dr||[]).forEach(b=>{const bb=D.bots.find(x=>x.id===b);if(bb)arc.push({b:bb,e,here:(bb.maps||[]).includes(m.k)})})});
+ const arcHere=[...new Map(arc.filter(a=>a.here).map(a=>[a.b.id,a])).values()];
+ // mappe migliori per quello che cerchi
+ const alt=D.maps.filter(x=>x.k!==m.k).map(x=>({m:x,s:planScore(x,T)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.m);
+ const ex=(m.x||[]).map(e=>({x:e[0],y:e[1],n:EXIT_IT(e[2])}));
+ if(!pick.length)return{route:[],ex:[],P:[],others:[],arc,arcHere,alt,empty:1};
+ const cx=m.w/2,cy=m.h/2;
  let rest=[...pick],route=[rest.sort((a,b)=>d(b.z,{x:cx,y:cy})-d(a.z,{x:cx,y:cy})).shift()];
  while(rest.length){const last=route[route.length-1].z;rest.sort((a,b)=>d(a.z,last)-d(b.z,last));route.push(rest.shift())}
- const ex=(m.x||[]).map(e=>({x:e[0],y:e[1],n:EXIT_IT(e[2])}));const last=route[route.length-1].z;ex.sort((a,b)=>d(a,last)-d(b,last));
- const P=(m.p||[]).filter(p=>p[4]===0&&route.some(r=>d({x:p[0],y:p[1]},r.z)<m.w/9)&&(p[2].some(c=>cats.concat(items.flatMap(id=>(IT(id)||{}).c||[])).map(x=>D.cats.indexOf(x)).includes(c))||items.some(id=>((IT(id)||{}).ct||[]).includes(p[5]))));
- return{route,ex:ex.slice(0,3),P,others:sc.slice(4,7)}}
+ const last=route[route.length-1].z;ex.sort((a,b)=>d(a,last)-d(b,last));
+ const P=MP.filter(p=>route.some(r=>d({x:p[0],y:p[1]},r.z)<near));
+ return{route,ex:ex.slice(0,3),P,others:sc.slice(4,7),arc,arcHere,alt}}
 function routeMap(m,pl){const R=Math.round(m.w/42),S=Math.max(9,Math.round(m.w/120));const pts=pl.route.map(r=>r.z);const ex=pl.ex[0];
  const line=[...pts,ex].filter(Boolean).map(p=>p.x+','+p.y).join(' ');
  return `<div class="mapbox"><div class="mapin"><img src="mappe/${m.k}.jpg" alt="Mappa di ${esc(m.n)}" width="${m.w}" height="${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}">
@@ -1078,11 +1109,13 @@ RENDER.raid=function(){const m=D.maps.find(x=>x.k===TL.raid.m)||D.maps[0];const 
  ${nMiss?`<p><button class="f" data-rd-spesa>+ I ${nMiss} materiali che mi mancano dalla lista della spesa</button></p>`:''}
  ${T.filter(x=>!x.startsWith('cat:')).length?`<div class="chips">${T.filter(x=>!x.startsWith('cat:')).map(id=>`<span class="chip${IT(id)&&IT(id).r?rcl(IT(id).r):''}">${pic((IT(id)||{}).img)} ${esc(nm(id))} <button class="x" data-rd-del="${esc(id)}" aria-label="Togli">✕</button></span>`).join('')}</div>`:''}</div>`;
  const pl=T.length?plan(m,T):null;
+ const arcBox=pl&&pl.arc.length?`<div class="tcard"><h3>🤖 Lo lasciano gli ARC</h3>${pl.arcHere.length?`<p>Su ${esc(m.n)} li trovi distruggendo: ${pl.arcHere.map(a=>`<button class="chip" data-go="b-${toH(a.b.id)}">${pic(a.b.img)} ${esc(a.b.n)}</button>`).join(' ')}. Girano soprattutto nelle zone aperte e lungo le strade: ascolta il rumore e tienili d'occhio mentre fai il giro.</p>`:`<p>Gli ARC che lo lasciano (${[...new Set(pl.arc.map(a=>a.b.n))].map(esc).join(', ')}) non ci sono su ${esc(m.n)}.</p>`}</div>`:'';
+ const altTxt=pl&&pl.alt.length?`Mappe migliori per quello che cerchi: ${pl.alt.map(x=>`<button class="f sm" data-rd-map="${x.k}">${esc(x.n)}</button>`).join(' ')}`:'';
  if(!T.length)h+=`<div class="tcard"><p class="mut">Scegli almeno una cosa da cercare o un tipo di zona.</p></div>`;
- else if(!pl)h+=`<div class="tcard"><p>Su ${esc(m.n)} non trovo zone per quello che cerchi. Prova un'altra mappa.</p></div>`;
- else{const ex=pl.ex[0];h+=`<div class="tcard"><h3>3. Il tuo giro su ${esc(m.n)}</h3><ol class="route">${pl.route.map(r=>`<li><b>${esc(r.z.n)}</b> <span class="tag">loot ${esc(r.z.l)}</span><br><small>${r.why.slice(0,6).map(esc).join(', ')}${r.z.d?' · '+esc(r.z.d):''}</small></li>`).join('')}${ex?`<li class="exit"><b>Esci da: ${esc(ex.n)}</b><br><small>L'uscita più vicina all'ultima zona.${pl.ex[1]?` Se è chiusa o c'è gente: ${esc(pl.ex[1].n)}${pl.ex[2]?' oppure '+esc(pl.ex[2].n):''}.`:''}</small></li>`:'<li class="exit">Per questa mappa non ho le uscite: usa quelle che vedi in gioco.</li>'}</ol>
+ else if(pl.empty)h+=arcBox+`<div class="tcard"><p>Su ${esc(m.n)} non ci sono zone né contenitori segnati per quello che cerchi${pl.arcHere.length?', quindi la strada migliore sono gli ARC qui sopra':''}.</p>${altTxt?`<p>${altTxt}</p>`:''}${how(T)}</div>`;
+ else{h+=arcBox;const ex=pl.ex[0];h+=`<div class="tcard"><h3>3. Il tuo giro su ${esc(m.n)}</h3><ol class="route">${pl.route.map(r=>`<li><b>${esc(r.z.n)}</b> <span class="tag">${r.z.l==='contenitori'?'contenitori':'loot '+esc(r.z.l)}</span><br><small>${r.why.slice(0,6).map(esc).join(', ')}${r.z.d?' · '+esc(r.z.d):''}</small></li>`).join('')}${ex?`<li class="exit"><b>Esci da: ${esc(ex.n)}</b><br><small>L'uscita più vicina all'ultima zona.${pl.ex[1]?` Se è chiusa o c'è gente: ${esc(pl.ex[1].n)}${pl.ex[2]?' oppure '+esc(pl.ex[2].n):''}.`:''}</small></li>`:'<li class="exit">Per questa mappa non ho le uscite: usa quelle che vedi in gioco.</li>'}</ol>
  ${pl.P.length?`<p class="hint">${pl.P.length} contenitori utili lungo il giro (rombi sulla mappa).</p>`:''}${routeMap(m,pl)}
- ${pl.others.length?`<p class="hint">Se hai tempo: ${pl.others.map(o=>esc(o.z.n)).join(', ')}.</p>`:''}<p class="hint">Consiglio: in squadra dividetevi le zone 1 e 2 e ritrovatevi alla 3. Le uscite sono quelle note a dicembre 2026; con alcune condizioni (es. Raid notturno) alcune sono chiuse.</p></div>`}
+ ${pl.others.length?`<p class="hint">Se hai tempo: ${pl.others.map(o=>esc(o.z.n)).join(', ')}.</p>`:''}${altTxt?`<p class="hint">${altTxt}</p>`:''}<p class="hint">Consiglio: in squadra dividetevi le zone 1 e 2 e ritrovatevi alla 3. Le uscite sono quelle note a dicembre 2026; con alcune condizioni (es. Raid notturno) alcune sono chiuse.</p></div>`}
  X().innerHTML=h+'</div>'};
 
 // ---------- 3) VALORE DELLO ZAINO
