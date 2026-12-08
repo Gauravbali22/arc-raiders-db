@@ -1307,7 +1307,7 @@ function analyzeShot(im){const W=Math.min(1600,im.width),H=Math.round(im.height*
   const cc=document.createElement('canvas');cc.width=cc.height=72;const pad=ex;cc.getContext('2d').drawImage(c,b.x0-pad*.6,b.y0-pad*.6,w+pad*1.2,h+pad*1.2,0,0,72,72);
   out.push({img:cc.toDataURL('image/jpeg',.8),opt:sc.slice(0,4).map(x=>x.k),sel:sc[0].k,s:sc[0].s,y:b.y0,x:b.x0})}
  out.sort((a,b)=>Math.round(a.y/(W*0.04))-Math.round(b.y/(W*0.04))||a.x-b.x);return out}
-window.analyzeShot=analyzeShot;window.SHOT=SHOT;window.renderShot=()=>renderShot();
+window.analyzeShot=analyzeShot;window.SHOT=SHOT;window.arcSegnaProgetti=function(ids){own=own||{};let n=0;(ids||[]).forEach(id=>{if(D.bps.find(b=>b.id===id)&&!own[id]){own[id]=1;n++}});if(n){saveOwn();try{renderTabs();renderFilters();renderList()}catch(e){}}return n};window.arcHoProgetto=id=>!!(own&&own[id]);window.arcNomeProgetto=k=>bpName(k);window.arcImgProgetto=k=>bpImg(k);window.arcNumProgetti=()=>D.bps.length;window.renderShot=()=>renderShot();
 function renderShot(){const el=document.getElementById('shot-out');if(!el)return;
  if(SHOT.busy){el.innerHTML='<p>Analizzo la foto…</p>';return}
  if(!SHOT.res.length){el.innerHTML=SHOT.msg?`<p>${esc(SHOT.msg)}</p>`:'';return}
@@ -1963,5 +1963,5 @@ const fms=document.createElement('style');fms.textContent=`
 /*TOOLS-END*/
 }
 </script>
-<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script src="aggiorna.js"></script>
+<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script src="aggiorna.js"></script><script src="schermo.js"></script>
 </body></html>

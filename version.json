@@ -1,9 +1,9 @@
 {
- "contenuti": 20,
+ "contenuti": 21,
  "app": 2,
  "data": "2026-12-08",
- "note": "Tasto «Aggiorna da ArcTracker» nel riepilogo del tracker.",
- "note_app": "Nuova versione dell'app: testo nitido sugli schermi 2K/4K su Windows e collegamento al profilo ArcTracker.",
+ "note": "Arriva «Leggi dal gioco» per l'app Windows: aggiorna anche l'app quando te lo chiede.",
+ "note_app": "Nuova app Windows 1.2: «Leggi dal gioco». Apri Collezioni → Progetti nel gioco, premi Ctrl+Alt+P e i progetti che hai si segnano da soli. Fa solo una foto dello schermo, non tocca il gioco.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
  "file": [
@@ -30,6 +30,8 @@
   "mappe/spezzamarea.jpg",
   "mappe/stella.jpg",
   "mappe/stellab.jpg",
-  "mappe/varco.jpg"
- ]
+  "mappe/varco.jpg",
+  "schermo.js"
+ ],
+ "app_windows": 3
 }
