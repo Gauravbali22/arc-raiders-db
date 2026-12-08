@@ -1126,6 +1126,8 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -2181,6 +2183,69 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sqcol{border-top:6px solid var(--c);background:var(--panel2);padding:10px 12px}.sqcol h4{margin:0 0 6px;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
 .sqcol ul{list-style:none;padding:0;margin:0}.sqcol li{padding:4px 0;border-bottom:1px solid var(--line)}
 @media(max-width:700px){.sqi{grid-template-columns:1fr}.sqwho{justify-content:flex-start}.sqh,.sqtr{grid-template-columns:minmax(140px,1fr) repeat(var(--n,4),48px)}}
+</style>`);
+
+// ================= v40: CALCOLATORE DEL RIFUGIO (cosa farmare prima e dove)
+TABS.splice(TABS.findIndex(t=>t[0]==='squadra')+1,0,['calcrif','Calcolatore rifugio']);
+PT.calcrif=['Calcolatore del rifugio','Segna a che livello sono i tuoi banchi e cosa hai in scorta: ti dico cosa farmare prima per il prossimo livello, quanto ne manca e dove trovarlo.'];
+ICO.calcrif='<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/><path d="M15 7.5V5h2.5v4.5"/>';
+TOOLS.push('calcrif');if(window.NUTABS&&!NUTABS.includes('calcrif'))NUTABS.push('calcrif');
+const CR=Object.assign({sel:{},inv:true},LS('arc-db-calcrif',{}));const crsave=()=>SS('arc-db-calcrif',{sel:CR.sel,inv:CR.inv});
+const crB=()=>D.benches.filter(b=>b.lv.length);
+const crBase=b=>{let n=0;for(const l of b.lv){if(l.rq&&Object.keys(l.rq).length)break;n=l.lv}return n};const crCur=b=>Math.max(TL.bench[b.id]||0,crBase(b));
+const crNext=b=>b.lv.find(l=>l.lv===crCur(b)+1);
+const crOn=b=>CR.sel[b.id]!==false;
+const crHave=id=>CR.inv?(TL.inv[id]||0):0;
+const RW={'Comune':1,'Non comune':2,'Raro':3,'Epico':4,'Leggendario':5};
+function crNeeds(){const m={};crB().filter(crOn).forEach(b=>{const l=crNext(b);if(!l||!l.rq)return;Object.entries(l.rq).forEach(([k,q])=>{(m[k]=m[k]||{id:k,q:0,by:[]});m[k].q+=+q;m[k].by.push([b,l.lv,+q])})});
+ return Object.values(m).map(x=>Object.assign(x,{it:IT(x.id),have:crHave(x.id)})).map(x=>Object.assign(x,{miss:Math.max(0,x.q-x.have)}))}
+function crScore(x){const r=RW[(x.it||{}).r]||2;return x.by.length*10+r*4+Math.min(x.miss,60)/6}
+function crWhere(it){if(!it)return '';const p=[];
+ if(it.z){const ms=Object.entries(it.z).filter(([k,v])=>v&&v.length).sort((a,b)=>b[1].length-a[1].length).slice(0,2);if(ms.length)p.push('📍 '+ms.map(([k,v])=>{const m=D.maps.find(x=>x.k===k);return m?`<b>${esc(m.n.replace(/ [AB]$/,''))}</b>: ${v.slice(0,2).map(i=>esc((m.z[i]||{}).n||'')).filter(Boolean).join(', ')}`:''}).filter(Boolean).join(' · '))}
+ if(it.ct&&it.ct.length)p.push('📦 '+it.ct.slice(0,3).map(i=>esc(D.cn[i]||'')).join(', '));
+ const bots=D.bots.filter(b=>(b.dr||[]).includes(it.id)).slice(0,3);if(bots.length)p.push('🤖 '+bots.map(b=>esc(b.n)).join(', '));
+ if(it.rf&&it.rf.length)p.push('♻️ ricicla '+it.rf.slice(0,2).map(([k,q])=>`${esc((IT(k)||{}).n||nm(k))} (${q})`).join(', '));
+ if(it.vd&&it.vd.length)p.push('🛒 da '+[...new Set(it.vd.map(v=>v.tr))].slice(0,2).map(esc).join(', '));
+ if(it.rc&&!p.length)p.push('🔨 si crea: '+Object.entries(it.rc).map(([k,q])=>`${q}× ${esc((IT(k)||{}).n||nm(k))}`).join(', '));
+ return p.join('<br>')}
+function crBench(b){const l=crNext(b),cur=crCur(b),max=b.lv[b.lv.length-1].lv;let tot=0,ok=0;
+ if(l&&l.rq)Object.entries(l.rq).forEach(([k,q])=>{tot+=+q;ok+=Math.min(+q,crHave(k))});const pc=tot?Math.round(ok/tot*100):100;
+ return `<div class="crb${crOn(b)?'':' off'}"><div class="crbh"><label><input type="checkbox" data-crsel="${b.id}" ${crOn(b)?'checked':''}> <b>${esc(b.n)}</b></label>
+ <span class="crlv"><button class="f sm" data-crlv="${b.id}" data-d="-1" ${cur>crBase(b)?'':'disabled'}>−</button> liv. <b>${cur}</b>/${max} <button class="f sm" data-crlv="${b.id}" data-d="1" ${cur<max?'':'disabled'}>+</button></span></div>
+ ${l?`<div class="crbar"><i style="width:${pc}%"></i></div><small>Per il livello ${l.lv}: ${Object.entries(l.rq||{}).map(([k,q])=>{const h=crHave(k);return `<span class="${h>=q?'crok':''}">${Math.min(h,q)}/${q} ${esc((IT(k)||{}).n||nm(k))}</span>`}).join(' · ')||'niente'}${l.un&&l.un.length?` · sblocca ${l.un.length} ricette`:''}</small>`:'<small class="crok">✓ Al massimo</small>'}</div>`}
+RENDER.calcrif=function(){const N=crNeeds().filter(x=>x.miss>0).sort((a,b)=>crScore(b)-crScore(a));const done=crNeeds().filter(x=>x.miss===0);
+ const ready=crB().filter(b=>{const l=crNext(b);return l&&l.rq&&Object.entries(l.rq).every(([k,q])=>crHave(k)>=q)});
+ const close=crB().filter(crOn).map(b=>{const l=crNext(b);if(!l||!l.rq)return null;let m=0;Object.entries(l.rq).forEach(([k,q])=>m+=Math.max(0,q-crHave(k)));return [b,m,l]}).filter(x=>x&&x[1]>0).sort((a,b)=>a[1]-b[1]);
+ let h=`<div class="tool"><div class="tcard"><h3>🏠 I tuoi banchi <span class="nub inl">NUOVO</span></h3><p class="hint">Tocca − e + per segnare il livello di ogni banco (è lo stesso del tracker). Togli la spunta ai banchi che non ti interessano adesso.</p>
+ <div class="filters"><button class="f sm" data-crinv="1" aria-pressed="${CR.inv}">Conta la mia scorta</button><button class="f sm" data-crinv="0" aria-pressed="${!CR.inv}">Non contarla</button><button class="f sm" data-go="tracker">Segna la scorta nel tracker</button></div>
+ <div class="crgrid">${crB().map(crBench).join('')}</div></div>`;
+ if(ready.length)h+=`<div class="tcard crready"><h3>✅ Puoi già migliorare</h3><p>${ready.map(b=>`<b>${esc(b.n)}</b> al livello ${crNext(b).lv}`).join(' · ')}: vai al rifugio e fallo!</p></div>`;
+ if(close.length)h+=`<div class="tcard"><h3>🎯 Il più vicino</h3><p><b>${esc(close[0][0].n)}</b> al livello ${close[0][2].lv}: ti mancano ${close[0][1]} pezzi in tutto.${close[1]?` Poi <b>${esc(close[1][0].n)}</b> (${close[1][1]} pezzi).`:''}</p></div>`;
+ h+=`<div class="tcard"><h3>⛏️ Cosa farmare prima (${N.length})</h3><p class="hint">In cima le cose che servono a più banchi e le più rare. Tocca un materiale per la scheda completa con mappa.</p>
+ ${N.length?`<div class="crlist">${N.slice(0,40).map((x,i)=>`<div class="crrow"><span class="crn">${i+1}</span><button class="sqn" data-go="i-${toH(x.id)}">${pic(x.it&&x.it.img)}<span><b>${esc((x.it||{}).n||nm(x.id))}</b><small>mancano <b>${x.miss}</b>${x.have?` (ne hai ${x.have})`:''} · per ${x.by.map(([b,lv,q])=>`${esc(b.n)} ${lv} (${q})`).join(', ')}</small></span></button><div class="crw">${crWhere(x.it)}</div></div>`).join('')}</div>`:'<p class="mut">Niente da farmare per i banchi scelti. 🎉</p>'}
+ ${done.length?`<p class="hint">Già a posto: ${done.map(x=>esc((x.it||{}).n||nm(x.id))).join(', ')}.</p>`:''}
+ ${N.length?`<p><button class="f" data-crraid>🗺️ Preparami il raid per questi materiali</button></p>`:''}</div>`;
+ X().innerHTML=h+'</div>'};
+document.addEventListener('click',ev=>{if(TAB!=='calcrif')return;const t=ev.target.closest('[data-crlv],[data-crinv],[data-crraid]');if(!t)return;const d=t.dataset;
+ if(d.crlv){const b=D.benches.find(x=>x.id===d.crlv),max=b.lv[b.lv.length-1].lv;TL.bench[b.id]=Math.max(0,Math.min(max,crCur(b)+ +d.d));save('bench')}
+ else if(d.crinv){CR.inv=d.crinv==='1';crsave()}
+ else if('crraid' in d){const N=crNeeds().filter(x=>x.miss>0).sort((a,b)=>crScore(b)-crScore(a)).slice(0,6);TL.raid.t=N.map(x=>x.id);save('raid');go('raid',1);return}
+ const y=scrollY;RENDER.calcrif();scrollTo(0,y)});
+document.addEventListener('change',e=>{const t=e.target;if(TAB!=='calcrif'||!t.dataset||!t.dataset.crsel)return;CR.sel[t.dataset.crsel]=t.checked;crsave();const y=scrollY;RENDER.calcrif();scrollTo(0,y)});
+window.CRT={crNeeds,crWhere,CR};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.crgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:10px}
+.crb{border:1px solid var(--line2);background:var(--panel2);padding:10px 12px;border-radius:3px}.crb.off{opacity:.55}
+.crbh{display:flex;justify-content:space-between;align-items:center;gap:8px}.crbh label{cursor:pointer}.crbh b{font:700 18px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
+.crlv{white-space:nowrap}.crlv .f{min-width:30px;padding:0 6px}
+.crbar{height:6px;background:var(--line);margin:8px 0 6px}.crbar i{display:block;height:100%;background:linear-gradient(90deg,#f28a1f,#f6c329)}
+.crb small{color:var(--mut);line-height:1.5}.crok{color:#2f8a3a!important;font-weight:700}:root:not([data-theme=light]) .crok{color:#7fd18a!important}
+.crready{border-left:6px solid #4fb455!important}
+.crlist{display:grid;gap:0}
+.crrow{display:grid;grid-template-columns:30px minmax(0,1.1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.crn{font:700 22px "Barlow Condensed",Inter,sans-serif;color:var(--mut);text-align:center}
+.crw{font-size:13px;color:var(--mut);line-height:1.5}.crw b{color:var(--ink)}
+@media(max-width:700px){.crrow{grid-template-columns:26px 1fr}.crw{grid-column:2}}
 </style>`);
 
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
