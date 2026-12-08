@@ -939,7 +939,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='4f43cda609';
+let got=0;const IMGV='5894d4cb0f';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
@@ -948,6 +948,8 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
 
 
 
@@ -1181,7 +1183,7 @@ const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-
 const EVIT={'arc-frigate':'Fregata ARC','close-scrutiny':'Controllo ravvicinato','lush-blooms':'Fioritura rigogliosa','prospecting-probes':'Sonde di prospezione','redirection':'Reindirizzamento','ceasefire':'Cessate il fuoco'};
 function evName(n){const e=D.events.find(x=>x.id===slug(n));return e?e.n:(EVIT[slug(n)]||n)}
 function mapName(n){const k=MAPEN[n];const m=k&&D.maps.find(x=>x.k===k);return m?m.n.replace(' A',''):n}
-async function netJSON(url,headers){if(window.ArcApp&&typeof window.ArcApp.httpGet==='function'){let r=await window.ArcApp.httpGet(url,JSON.stringify(headers||{}));if(typeof r==='string'){try{r=JSON.parse(r)}catch(e){r=null}}if(!r||r.status<200||r.status>=300)throw new Error('HTTP '+(r&&r.status));return typeof r.body==='string'?JSON.parse(r.body):r.body}
+async function netJSON(url,headers){if(window.ArcApp&&typeof window.ArcApp.httpGet==='function'){const r=await window.ArcApp.httpGet(url,JSON.stringify(headers||{}));if(!r||r.status<200||r.status>=300)throw new Error('HTTP '+(r&&r.status));return typeof r.body==='string'?JSON.parse(r.body):r.body}
  const r=await fetch(url,{headers:headers||{},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function loadEvents(force){if(!force&&Date.now()-EV.t<10*60e3&&EV.list.length)return;EV.t=Date.now();
  try{let j=null;if(window.arcApp&&window.arcApp.officialSchedule){j=await window.arcApp.officialSchedule()}else j=await netJSON(EVURL+'?t='+Math.floor(Date.now()/6e5));
@@ -1449,11 +1451,11 @@ answer=function(q){const n=nrm(q);if(!n)return '';const E=entities(q),top=E[0];
 
 // ================= v26: STANZE A CHIAVE, DA FORZARE, A ENERGIA E NASCOSTE
 TABS.splice(TABS.findIndex(t=>t[0]==='mappe')+1,0,['stanze','Stanze a chiave']);
-PT.stanze=['Stanze a chiave','Stanze chiuse, nascoste e da forzare su ogni mappa: dove sono, quale chiave serve, dove trovarla e cosa c\'è dentro.'];
+PT.stanze=['Stanze a chiave','Stanze chiuse, da forzare e posti segreti senza chiave su ogni mappa: dove sono, quale chiave serve, dove trovarla e cosa c\'è dentro.'];
 ICO.stanze='<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>';
 TOOLS.push('stanze');
 const RS=Object.assign({m:'diga',t:'',sel:null},LS('arc-db-rooms',{}));const rsave=()=>SS('arc-db-rooms',{m:RS.m,t:RS.t});
-const RTY={chiave:['🔑','Con chiave','#ffd24a'],forzare:['🔨','Da forzare','#ff8a3d'],energia:['⚡','A energia','#3fd0ff'],evento:['🌩️','Evento','#c08cff'],nascosta:['🕵️','Nascosta / missione','#c08cff'],auto:['🚓','Auto di pattuglia','#46d07a']};
+const RTY={chiave:['🔑','Con chiave','#ffd24a'],forzare:['🔨','Da forzare','#ff8a3d'],energia:['⚡','A energia','#3fd0ff'],evento:['🌩️','Evento','#c08cff'],nascosta:['🕵️','Nascosta / missione','#c08cff'],auto:['🚓','Auto di pattuglia','#46d07a'],segreto:['🕵️','Segreto senza chiave','#ff6fae']};
 const RISK=['','Rischio basso','Rischio medio','Rischio alto'];
 const ROOMS=()=>(D&&D.rooms)||[];
 const roomById=id=>ROOMS().find(r=>r.id===id);
@@ -1477,7 +1479,7 @@ function roomCard(r,full,skip){const T=RTY[r.ty],m=D.maps.find(x=>x.k===r.m);
  ${full?`<p><button class="f sm" data-room-open="${esc(r.id)}">📍 Vedi sulla mappa</button></p>`:''}</div>`}
 RENDER.stanze=function(){const m=D.maps.find(x=>x.k===RS.m)||D.maps[0];RS.m=m.k;
  const all=ROOMS().filter(r=>r.m===m.k),L=all.filter(r=>!RS.t||r.ty===RS.t||(RS.t==='evento'&&r.ty==='nascosta'));
- const types=[['','Tutte'],['chiave','🔑 Con chiave'],['forzare','🔨 Da forzare'],['energia','⚡ A energia'],['evento','🌩️ Eventi e nascoste'],['auto','🚓 Auto']].filter(([t])=>!t||all.some(r=>r.ty===t||(t==='evento'&&r.ty==='nascosta')));
+ const types=[['','Tutte'],['chiave','🔑 Con chiave'],['forzare','🔨 Da forzare'],['energia','⚡ A energia'],['evento','🌩️ Eventi e nascoste'],['auto','🚓 Auto'],['segreto','🕵️ Segreti senza chiave']].filter(([t])=>!t||all.some(r=>r.ty===t||(t==='evento'&&r.ty==='nascosta')));
  X().innerHTML=`<div class="tool stanze">
  <div class="mt">${D.maps.map(mm=>{const n=ROOMS().filter(r=>r.m===mm.k).length;return `<button data-rmap="${mm.k}" aria-pressed="${mm.k===m.k}" ${n?'':'disabled'}>${esc(mm.n)} (${n})</button>`}).join('')}</div>
  <div class="mt rt">${types.map(([t,l])=>`<button data-rty="${t}" aria-pressed="${RS.t===t}">${l}</button>`).join('')}</div>
@@ -1509,7 +1511,7 @@ const _di=detItem;detItem=function(e){let h=_di(e);const R=(e.ro||[]).map(roomBy
 // scheda della mappa: elenco delle stanze
 const _dm=detMap;detMap=function(m){let h=_dm(m);const L=ROOMS().filter(r=>r.m===m.k);if(!L.length)return h;
  const c=k=>L.filter(r=>r.ty===k).length;
- const add=`<h3>Stanze a chiave e nascoste (${L.length})</h3><p>${c('chiave')} con chiave, ${c('forzare')} da forzare${c('energia')?', '+c('energia')+' a energia':''}${c('evento')+c('nascosta')?', '+(c('evento')+c('nascosta'))+' per eventi o missioni':''}.</p><div class="chips">${L.filter(r=>r.ty!=='forzare').map(r=>`<button class="chip" data-room-open="${esc(r.id)}">${RTY[r.ty][0]} ${esc(r.n)}</button>`).join('')}</div><p><button class="f" data-rgo="${m.k}">🔑 Apri la mappa delle stanze</button></p>`;
+ const add=`<h3>Stanze a chiave e nascoste (${L.length})</h3><p>${c('chiave')} con chiave, ${c('forzare')} da forzare${c('energia')?', '+c('energia')+' a energia':''}${c('evento')+c('nascosta')?', '+(c('evento')+c('nascosta'))+' per eventi o missioni':''}${c('segreto')?', '+c('segreto')+' posti segreti senza chiave':''}.</p><div class="chips">${L.filter(r=>r.ty!=='forzare'&&r.ty!=='segreto').map(r=>`<button class="chip" data-room-open="${esc(r.id)}">${RTY[r.ty][0]} ${esc(r.n)}</button>`).join('')}</div><p><button class="f" data-rgo="${m.k}">🔑 Apri la mappa delle stanze</button></p>`;
  const j=h.indexOf('<ul class="zones">');if(j>0)return h.slice(0,j)+add+h.slice(j);
  const i=h.lastIndexOf('</div>');return h.slice(0,i)+add+h.slice(i)};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rgo]');if(b){RS.m=b.dataset.rgo;RS.sel=null;rsave();$('#det').classList.remove('open');go('stanze',1)}});
@@ -1535,7 +1537,7 @@ const _ans2=answer;answer=function(q){const n=nrm(q);
    if(rm&&rm.multi)return `<p>🔑 <b>Ho trovato ${rm.multi.length} stanze:</b></p>${rm.multi.map(r=>`<p><button class="chip" data-item-room="${esc(r.id)}">${RTY[r.ty][0]} ${esc(r.n)}</button> ${r.k.map(k=>esc(nm(k))).join(', ')}</p>`).join('')}`;
    if(rm)return roomAns(rm);
    if(top&&top.k==='i'&&(top.o.ro||top.o.ob)&&top.sc>=40)return keyAns(top.o)}
-  if(kw){const L=ROOMS().filter(r=>(!mk.length||mk.some(m=>m.k===r.m))&&(/forzar|breach/.test(n)?r.ty==='forzare':/nascost|segret|bunker/.test(n)?['nascosta','evento'].includes(r.ty):/cantin/.test(n)?/antin/.test(r.n):r.ty!=='forzare'));
+  if(kw){const L=ROOMS().filter(r=>(!mk.length||mk.some(m=>m.k===r.m))&&(/forzar|breach/.test(n)?r.ty==='forzare':/nascost|segret|bunker/.test(n)?['nascosta','evento','segreto'].includes(r.ty):/cantin/.test(n)?/antin/.test(r.n):r.ty!=='forzare'&&r.ty!=='segreto'));
    if(L.length){return `<p>🔑 <b>${/nascost|segret/.test(n)?'Posti nascosti':/forzar|breach/.test(n)?'Stanze da forzare':'Stanze a chiave'}${mk.length?' su '+mk.map(m=>esc(m.n)).join(' e '):''}</b> (${L.length})</p><ul>${L.slice(0,14).map(r=>`<li><b>${esc(r.n)}</b>${mk.length===1?'':' · '+esc(D.maps.find(x=>x.k===r.m).n)}${r.k.length?' · chiave: '+r.k.map(k=>esc(nm(k))).join(', '):''}</li>`).join('')}</ul>${L.length>14?'<p class="mut">…e altre nella sezione.</p>':''}<p><button class="chip" data-item-room="${esc(L[0].id)}">Apri Stanze a chiave</button></p>`}}}
  else{const E=entities(q),top=E[0];if(top&&top.k==='i'&&top.o.ro&&top.sc>=70&&/\b(dove|usa|serve|apre|a cosa)\b/.test(n))return keyAns(top.o)}
  return _ans2(q)};
@@ -1545,7 +1547,7 @@ const rst=document.createElement('style');rst.textContent=`
 .stanze .rleft{position:sticky;top:calc(70px / var(--z,1))}
 .stanze .rmap .mapin{max-height:calc(78vh / var(--z,1));overflow:auto}
 @media(max-width:1100px){.stanze .rgrid{grid-template-columns:1fr}.stanze .rleft{position:static}.stanze .rmap .mapin{max-height:none}}
-.rcard{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:12px 14px;margin:0 0 12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.rcard{background:var(--panel);color:var(--ink);border:1px solid var(--line2,var(--line));border-radius:14px;padding:12px 14px;margin:0 0 12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
 .rcard.sel{border-color:var(--acc,#2340d8);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#2340d8) 30%,transparent)}
 .rcard p{margin:6px 0;line-height:1.45}.rcard .rob{font-size:.95em;opacity:.9}
 .rh{display:flex;gap:10px;align-items:center}.rh small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}.rh b{font:700 19px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.2px}
