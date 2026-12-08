@@ -1008,6 +1008,9 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1698,6 +1701,146 @@ const _rp=RENDER.profilo;RENDER.profilo=function(){_rp();const g=X().querySelect
 @media(max-width:700px){.skdet{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));position:sticky}.sknode .skr{width:46px;height:46px}.sknode .skn{font-size:11px}.skbox{height:640px}}
 `;document.head.appendChild(st2)}
 window.SKT={SKP,SKD,SKS,skPreset,skTot,skBr,skOk,skSet,skCan,skEnc,skDec,get R(){return SKR},set R(v){SKR=v}};
+
+// ================= v33: «IL MIO TRACKER» INTEGRATO (niente ArcTracker obbligatorio)
+TABS.splice(TABS.findIndex(t=>t[0]==='spesa'),0,['tracker','Il mio tracker']);
+GRP.tracker='Strumenti';delete GRP.spesa;
+PT.tracker=['Il mio tracker','Tutti i tuoi progressi in un posto, senza app esterne: progetti, missioni, rifugio, scorta e diario dei raid. Si segna con un tocco e resta salvato su questo dispositivo.'];
+ICO.tracker='<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/><circle cx="19" cy="8" r="1.3"/>';
+TOOLS.push('tracker');
+const TK=Object.assign({s:'riepilogo',pf:'manca',pq:'',qt:'',iq:'',rq:''},LS('arc-db-tk',{}));const tksave=()=>SS('arc-db-tk',{s:TK.s,pf:TK.pf,qt:TK.qt});
+let RAIDS=LS('arc-db-raids',[]);const rsv=()=>SS('arc-db-raids',RAIDS);
+let RD=LS('arc-db-raid-draft',null)||{m:'diga',c:'',e:1,loot:{},bp:[],n:'',inv:true};const rdsv=()=>SS('arc-db-raid-draft',RD);
+const tkMaps=()=>D.maps.filter(m=>m.k!=='stellab');
+const mapN=k=>{const m=D.maps.find(x=>x.k===k);return m?m.n.replace(/ A$/,''):k};
+const qAvail=q=>!doneQ[q.id]&&(q.prev||[]).every(p=>doneQ[p]||!D.quests.find(x=>x.id===p));
+const invVal=()=>Object.entries(TL.inv).reduce((a,[k,q])=>a+((IT(k)||{}).v||0)*q,0);
+const nOwn=()=>D.bps.filter(b=>own&&own[b.id]).length,nQ=()=>D.quests.filter(q=>doneQ[q.id]).length;
+const benchMax=b=>Math.max(0,...b.lv.map(l=>l.lv));
+function raidStats(){const R=RAIDS,n=R.length,ex=R.filter(r=>r.e).length;const pm={};R.forEach(r=>{const o=pm[r.m]=pm[r.m]||{n:0,ex:0,v:0,it:0};o.n++;if(r.e)o.ex++;const v=Object.entries(r.loot||{}).reduce((a,[k,q])=>a+((IT(k)||{}).v||0)*q,0);if(r.e){o.v+=v;o.it+=Object.values(r.loot||{}).reduce((a,q)=>a+q,0)}});
+ const tot={};R.filter(r=>r.e).forEach(r=>Object.entries(r.loot||{}).forEach(([k,q])=>tot[k]=(tot[k]||0)+q));
+ let streak=0;for(let i=R.length-1;i>=0&&R[i].e;i--)streak++;
+ return {n,ex,pm,tot,streak,bp:R.reduce((a,r)=>a+(r.e?(r.bp||[]).length:0),0)}}
+const tkBar=(a,b)=>`<span class="tkbar"><i style="width:${b?Math.round(a/b*100):0}%"></i></span>`;
+function tkSearch(q,f){q=nrm(q);if(!q)return[];return Object.values(D.items).filter(e=>(!f||f(e))&&(nrm(e.n).includes(q)||nrm(e.en||'').includes(q))).sort((a,b)=>nrm(a.n).indexOf(q)-nrm(b.n).indexOf(q)).slice(0,10)}
+const SEC=[['riepilogo','📊 Riepilogo'],['progetti','📘 Progetti'],['missioni','🏁 Missioni'],['rifugio','🏠 Rifugio'],['scorta','📦 Scorta'],['raid','🎒 Diario raid'],['backup','🔁 Backup e squadra']];
+RENDER.tracker=function(){const s=TK.s;let h=`<div class="tool tk"><div class="tksec">${SEC.map(([k,l])=>`<button class="f${k===s?' on':''}" data-tks="${k}" aria-pressed="${k===s}">${l}</button>`).join('')}</div>`;
+ h+=(TKR[s]||TKR.riepilogo)();X().innerHTML=h+'</div>'};
+const TKR={};
+TKR.riepilogo=function(){const st=raidStats(),nb=D.benches.filter(b=>b.lv.length),bl=nb.reduce((a,b)=>a+(TL.bench[b.id]||0),0),bm=nb.reduce((a,b)=>a+benchMax(b),0);
+ const avail=D.quests.filter(qAvail).slice(0,5);const best=Object.entries(st.pm).filter(([,o])=>o.ex).sort((a,b)=>b[1].v/b[1].n-a[1].v/a[1].n)[0];
+ return `<div class="tkgrid">
+ <button class="tcard tkst" data-tks="progetti"><small>Progetti imparati</small><b>${nOwn()}<span>/${D.bps.length}</span></b>${tkBar(nOwn(),D.bps.length)}</button>
+ <button class="tcard tkst" data-tks="missioni"><small>Missioni fatte</small><b>${nQ()}<span>/${D.quests.length}</span></b>${tkBar(nQ(),D.quests.length)}</button>
+ <button class="tcard tkst" data-tks="rifugio"><small>Livelli del rifugio</small><b>${bl}<span>/${bm}</span></b>${tkBar(bl,bm)}</button>
+ <button class="tcard tkst" data-tks="scorta"><small>Valore della scorta</small><b>${fmt(invVal())}</b><small>${Object.keys(TL.inv).length} oggetti segnati</small></button>
+ <button class="tcard tkst" data-tks="raid"><small>Raid nel diario</small><b>${st.n}</b><small>${st.n?`estratto ${Math.round(st.ex/st.n*100)}% · serie ${st.streak}`:'nessuno ancora'}</small></button></div>
+ <div class="tgrid2"><div class="tcard"><h3>Prossime missioni disponibili</h3>${avail.length?avail.map(q=>`<div class="trow"><span class="tl"><b>${esc(q.n)}</b><small>${esc(q.tr)}${q.ob&&q.ob[0]?' · '+esc(q.ob[0]):''}</small></span><button class="f sm" data-tkq="${esc(q.id)}">✓ Fatta</button></div>`).join(''):'<p class="mut">Hai finito tutte le missioni disponibili.</p>'}</div>
+ <div class="tcard"><h3>I tuoi raid</h3>${st.n?`<p>${best?`Mappa che rende di più: <b>${esc(mapN(best[0]))}</b> (${fmt(Math.round(best[1].v/best[1].n))} di valore medio a raid).`:''}</p><p>Progetti trovati nei raid: <b>${st.bp}</b>.</p>`:'<p class="mut">Segna i tuoi raid nel Diario: dopo qualche partita ti dico dove rendi di più.</p>'}<p><button class="f" data-tks="raid">+ Segna un raid</button></p></div></div>
+ <p class="hint">Tutto resta salvato su questo dispositivo. Per passarlo sul telefono o al PC usa «Backup e squadra». Il collegamento con ArcTracker in «Il mio profilo» è facoltativo.</p>`};
+TKR.progetti=function(){const q=nrm(TK.pq),f=TK.pf;const L=D.bps.filter(b=>(f==='tutti'||(f==='manca'?!own[b.id]:own[b.id]))&&(!q||nrm(b.n).includes(q)||nrm(b.en||'').includes(q)));
+ return `<div class="tcard"><div class="tkhd"><b>${nOwn()} / ${D.bps.length} progetti</b>${tkBar(nOwn(),D.bps.length)}</div>
+ <div class="tkfl">${[['manca','Mi mancano'],['ho',"Ce l'ho"],['tutti','Tutti']].map(([k,l])=>`<button class="f sm${f===k?' on':''}" data-tkpf="${k}">${l}</button>`).join('')}<input data-tkpq placeholder="Cerca progetto…" value="${esc(TK.pq)}"><button class="f sm" data-go="profilo">📷 Segna da foto</button></div>
+ <p class="hint">Tocca un progetto per segnarlo come imparato (tocca di nuovo per toglierlo).</p>
+ <div class="tkbp">${L.map(b=>`<button class="tkb${own[b.id]?' on':''}${b.r?rcl(b.r):''}" data-tko="${esc(b.id)}" title="${esc(b.s)}">${pic(b.img)}<span>${esc(b.n)}</span>${own[b.id]?'<i>✓</i>':''}</button>`).join('')||'<p class="mut">Niente qui.</p>'}</div></div>`};
+TKR.missioni=function(){const T=[...new Set(D.quests.map(q=>q.tr))];const t=TK.qt&&T.includes(TK.qt)?TK.qt:'';
+ const L=D.quests.filter(q=>!t||q.tr===t).sort((a,b)=>(doneQ[a.id]?1:0)-(doneQ[b.id]?1:0)||(qAvail(b)?1:0)-(qAvail(a)?1:0)||(a.o||0)-(b.o||0));
+ return `<div class="tcard"><div class="tkhd"><b>${nQ()} / ${D.quests.length} missioni</b>${tkBar(nQ(),D.quests.length)}</div>
+ <div class="tkfl"><button class="f sm${!t?' on':''}" data-tkqt="">Tutti</button>${T.map(x=>{const a=D.quests.filter(q=>q.tr===x),d=a.filter(q=>doneQ[q.id]).length;return `<button class="f sm${t===x?' on':''}" data-tkqt="${esc(x)}">${esc(x)} ${d}/${a.length}</button>`}).join('')}</div>
+ <div class="tlist">${L.map(q=>{const d=!!doneQ[q.id],av=qAvail(q);return `<div class="trow tkqr${d?' off':''}"><button class="tkchk${d?' on':''}" data-tkq="${esc(q.id)}" aria-label="Segna">${d?'✓':''}</button><span class="tl"><b>${esc(q.n)}</b>${av?' <span class="tag acc">Disponibile ora</span>':''}<small>${esc(q.tr)}${q.ob&&q.ob.length?' · '+q.ob.map(esc).join(' · '):''}</small></span><button class="f sm" data-go="q-${toH(q.id)}">Apri</button></div>`}).join('')}</div></div>`};
+TKR.rifugio=function(){const m2=TK.msg2;TK.msg2='';return `<div class="tcard">${m2?`<p class="warn" style="color:#2fae5a">${m2}</p>`:''}<p class="hint">Tocca il livello a cui sei. Le schede degli oggetti useranno questi livelli per dirti se un materiale ti serve ancora.</p>
+ ${D.benches.filter(b=>b.lv.length).map(b=>{const cur=TL.bench[b.id]||0,nx=b.lv.find(l=>l.lv===cur+1);return `<div class="tkbench"><div><b>${esc(b.n)}</b>${nx&&nx.rq?`<small>Per il livello ${nx.lv}: ${Object.entries(nx.rq).map(([k,q])=>`${q}× ${esc(nm(k))}${(TL.inv[k]||0)>=q?' ✓':''}`).join(', ')}</small>`:'<small>Al massimo ✓</small>'}</div><div class="tkseg">${[0,...b.lv.map(l=>l.lv)].map(v=>`<button class="${v===cur?'on':''}" data-tkb="${esc(b.id)}" data-v="${v}">${v||'—'}</button>`).join('')}</div>${nx?`<button class="f sm" data-tkspb="${esc(b.id)}" data-lv="${nx.lv}" title="Aggiungi alla lista della spesa">🛒 Lista</button>`:''}</div>`}).join('')}</div>`};
+TKR.scorta=function(){const R=tkSearch(TK.iq);const L=Object.entries(TL.inv).map(([k,q])=>[IT(k),q]).filter(x=>x[0]).sort((a,b)=>a[0].n.localeCompare(b[0].n));
+ return `<div class="tcard"><div class="tkhd"><b>Scorta: ${L.length} oggetti · valore ${fmt(invVal())}</b></div><p class="hint">Segna quanti ne hai nella scorta. Lista della spesa, «Ti serve ancora?» e banchi del rifugio usano questi numeri.</p>
+ <div class="tkfl"><input data-tkiq placeholder="Aggiungi un oggetto: scrivi il nome…" value="${esc(TK.iq)}"></div>${R.length?`<div class="chips">${R.map(e=>`<button class="chip${e.r?rcl(e.r):''}" data-tkadd="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div>`:''}
+ <div class="tlist">${L.map(([e,q])=>`<div class="trow">${pic(e.img)}<span class="tl"><b>${esc(e.n)}</b><small>${fmt((e.v||0)*q)} di valore</small></span><span class="tkqty"><button class="f sm" data-tki="${esc(e.id)}" data-d="-1">−</button><input type="number" min="0" data-tkinv="${esc(e.id)}" value="${q}"><button class="f sm" data-tki="${esc(e.id)}" data-d="1">+</button></span></div>`).join('')||'<p class="mut">Ancora vuota.</p>'}</div></div>`};
+TKR.raid=function(){const st=raidStats(),R=tkSearch(TK.rq);const lootV=Object.entries(RD.loot).reduce((a,[k,q])=>a+((IT(k)||{}).v||0)*q,0);
+ const conds=[['','Nessuna'],...D.events.filter(e=>e.c==='Maggiore').map(e=>[e.id,e.n])];
+ let h=`<div class="tgrid2"><div class="tcard"><h3>Segna un raid</h3>
+ <div class="tkfl">${tkMaps().map(m=>`<button class="f sm${RD.m===m.k?' on':''}" data-rdm="${m.k}">${esc(mapN(m.k))}</button>`).join('')}</div>
+ <label class="tklab">Condizione <select data-rdc>${conds.map(([k,n])=>`<option value="${esc(k)}"${RD.c===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+ <div class="tkfl"><button class="f${RD.e?' on':''}" data-rde="1">✅ Estratto</button><button class="f${!RD.e?' on':''}" data-rde="0">💀 Morto</button></div>
+ <p class="hint">Cosa hai portato a casa (tocca per aggiungere, poi cambia i numeri):</p><div class="tkfl"><input data-tkrq placeholder="Cerca oggetto o progetto…" value="${esc(TK.rq)}"></div>
+ ${R.length?`<div class="chips">${R.map(e=>`<button class="chip${e.r?rcl(e.r):''}" data-rdadd="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div>`:''}
+ ${TK.rq&&D.bps.filter(b=>nrm(b.n).includes(nrm(TK.rq))).length?`<div class="chips">${D.bps.filter(b=>nrm(b.n).includes(nrm(TK.rq))).slice(0,6).map(b=>`<button class="chip" data-rdbp="${esc(b.id)}">📘 Progetto: ${esc(b.n)}</button>`).join('')}</div>`:''}
+ <div class="tlist">${Object.entries(RD.loot).map(([k,q])=>{const e=IT(k);return e?`<div class="trow">${pic(e.img)}<span class="tl"><b>${esc(e.n)}</b></span><span class="tkqty"><button class="f sm" data-rdi="${esc(k)}" data-d="-1">−</button><b>${q}</b><button class="f sm" data-rdi="${esc(k)}" data-d="1">+</button></span></div>`:''}).join('')}${RD.bp.map(id=>{const b=D.bps.find(x=>x.id===id);return b?`<div class="trow"><span class="tl"><b>📘 ${esc(b.n)}</b><small>progetto trovato</small></span><button class="f sm" data-rdbpdel="${esc(id)}">✕</button></div>`:''}).join('')}</div>
+ ${lootV?`<p>Valore del bottino: <b>${fmt(lootV)}</b></p>`:''}
+ <label class="tklab"><input type="checkbox" data-rdinv ${RD.inv?'checked':''}> Aggiungi il bottino alla mia scorta e segna i progetti come imparati</label>
+ <input class="tknote" data-rdn placeholder="Nota (es. Fregata alla Diga, morto al Dome…)" value="${esc(RD.n)}" maxlength="120">
+ <p><button class="f" data-rdsave>Salva il raid</button></p></div>
+ <div class="tcard"><h3>Statistiche</h3>${st.n?`<p><b>${st.n}</b> raid · estratto <b>${Math.round(st.ex/st.n*100)}%</b> · serie attuale <b>${st.streak}</b> · progetti trovati <b>${st.bp}</b></p>
+ <table class="fx tkt"><tr><td><b>Mappa</b></td><td><b>Raid</b></td><td><b>Estratto</b></td><td><b>Valore medio</b></td></tr>${Object.entries(st.pm).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<tr><td>${esc(mapN(k))}</td><td>${o.n}</td><td>${Math.round(o.ex/o.n*100)}%</td><td>${fmt(Math.round(o.v/o.n))}</td></tr>`).join('')}</table>
+ ${Object.keys(st.tot).length?`<p class="hint">Cosa hai trovato di più:</p><div class="chips">${Object.entries(st.tot).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,q])=>`<button class="chip" data-go="i-${toH(k)}"><b>${q}×</b> ${esc(nm(k))}</button>`).join('')}</div>`:''}`:'<p class="mut">Ancora nessun raid segnato.</p>'}</div></div>
+ <div class="tcard"><h3>Diario</h3>${RAIDS.length?`<div class="tlist">${RAIDS.slice().reverse().slice(0,60).map(r=>{const i=RAIDS.indexOf(r),d=new Date(r.t);const it=Object.values(r.loot||{}).reduce((a,q)=>a+q,0);return `<div class="trow"><span class="tl"><b>${r.e?'✅':'💀'} ${esc(mapN(r.m))}${r.c?' · '+esc((D.events.find(e=>e.id===r.c)||{}).n||r.c):''}</b><small>${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · ${it} oggetti${(r.bp||[]).length?' · '+r.bp.length+' progetti':''}${r.n?' · '+esc(r.n):''}</small></span><button class="f sm" data-rddel="${i}" aria-label="Elimina">✕</button></div>`}).join('')}</div>`:'<p class="mut">Vuoto.</p>'}</div>`;
+ return h};
+TKR.backup=function(){return `<div class="tgrid2"><div class="tcard"><h3>Passa i progressi a un altro dispositivo</h3><p class="hint">Copia il codice sul PC e incollalo sul telefono (o il contrario): ci sono progetti, missioni, rifugio, scorta, diario dei raid, lista della spesa, albero abilità e preferenze.</p>
+ <p><button class="f" data-tkexp>📋 Crea e copia il codice</button></p>${TK.code?`<textarea class="tkcode" readonly onclick="this.select()">${esc(TK.code)}</textarea>`:''}
+ <h3 style="margin-top:14px">Carica i progressi</h3><textarea class="tkcode" data-tkin placeholder="Incolla qui il codice ARC…"></textarea><p><button class="f" data-tkimp>${window._tki?'Sicuro? Sostituisce i progressi qui. Tocca di nuovo':'Carica codice'}</button></p>${TK.msg?`<p class="warn">${esc(TK.msg)}</p>`:''}</div>
+ <div class="tcard"><h3>Confronta con la squadra</h3><p class="hint">Fatti mandare il codice da un compagno e incollalo qui: vedi quali progetti ha lui e tu no (e il contrario). Non cambia i tuoi progressi.</p><textarea class="tkcode" data-tkcmp placeholder="Codice ARC di un compagno…"></textarea><p><button class="f" data-tkcmpb>Confronta</button></p><div id="tkcmpout">${TK.cmp||''}</div></div></div>`};
+const B64=s=>btoa(String.fromCharCode(...new Uint8Array(s))),UB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function tkPack(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('arc-db-')&&!/^arc-db-(at|img)/.test(k))o[k]=localStorage.getItem(k)}
+ const txt=new TextEncoder().encode(JSON.stringify({v:1,t:Date.now(),d:o}));
+ if(window.CompressionStream){try{const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return 'ARC1-'+btoa(s)}catch(e){}}
+ let s='';for(let i=0;i<txt.length;i+=8192)s+=String.fromCharCode(...txt.subarray(i,i+8192));return 'ARC0-'+btoa(s)}
+async function tkUnpack(c){c=String(c||'').trim().replace(/\s+/g,'');const m=c.match(/^ARC([01])-(.+)$/);if(!m)throw new Error('codice');let u=UB64(m[2]);
+ if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('gzip');u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+ const o=JSON.parse(new TextDecoder().decode(u));if(!o||!o.d)throw new Error('vuoto');return o}
+async function tkImport(c){try{const o=await tkUnpack(c);Object.entries(o.d).forEach(([k,v])=>{if(k.startsWith('arc-db-'))localStorage.setItem(k,v)});TK.msg='Fatto: progressi caricati. Ricarico la pagina…';RENDER.tracker();setTimeout(()=>location.reload(),900)}catch(e){TK.msg='Codice non valido o incompleto: copialo di nuovo per intero.';RENDER.tracker()}}
+async function tkCompare(c){try{const o=await tkUnpack(c);const fo=JSON.parse(o.d['arc-db-own-v2']||'{}')||{},fq=JSON.parse(o.d['arc-db-q-v2']||'{}')||{};
+ const his=D.bps.filter(b=>fo[b.id]&&!own[b.id]),mine=D.bps.filter(b=>own[b.id]&&!fo[b.id]),both=D.bps.filter(b=>own[b.id]&&fo[b.id]).length;
+ const ch=L=>L.length?`<div class="chips">${L.map(b=>`<button class="chip" data-go="p-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`:'<p class="mut">Nessuno.</p>';
+ TK.cmp=`<p>Lui ha <b>${D.bps.filter(b=>fo[b.id]).length}</b> progetti, tu <b>${nOwn()}</b>, in comune <b>${both}</b>. Missioni fatte da lui: <b>${D.quests.filter(q=>fq[q.id]).length}</b>.</p><h3>Lui ce l'ha, tu no (${his.length})</h3>${ch(his)}<h3>Tu ce l'hai, lui no (${mine.length})</h3>${ch(mine)}`}catch(e){TK.cmp='<p class="warn">Codice non valido.</p>'}RENDER.tracker()}
+const tkRe=()=>{const y=scrollY;RENDER.tracker();renderTabs();scrollTo(0,y)};
+document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=ev.target.closest('[data-tks],[data-tko],[data-tkpf],[data-tkq],[data-tkqt],[data-tkb],[data-tkadd],[data-tki],[data-rdm],[data-rde],[data-rdadd],[data-rdi],[data-rdbp],[data-rdbpdel],[data-rdsave],[data-rddel],[data-tkspb],[data-tkexp],[data-tkfile],[data-tkimp],[data-tkcmpb]');if(!t)return;const d=t.dataset;
+ if(d.tks){TK.s=d.tks;tksave();RENDER.tracker();scrollTo(0,0);return}
+ if(d.tko){if(own[d.tko])delete own[d.tko];else own[d.tko]=1;saveOwn();return tkRe()}
+ if(d.tkpf){TK.pf=d.tkpf;tksave();return tkRe()}
+ if(d.tkq){if(doneQ[d.tkq])delete doneQ[d.tkq];else doneQ[d.tkq]=1;saveQ();return tkRe()}
+ if('tkqt' in d){TK.qt=d.tkqt;tksave();return tkRe()}
+ if(d.tkb){const v=+d.v;if(v)TL.bench[d.tkb]=v;else delete TL.bench[d.tkb];save('bench');return tkRe()}
+ if(d.tkspb){TL.spesa.push({k:'bench',id:d.tkspb,lv:+d.lv});save('spesa');TK.msg2='Aggiunto alla lista della spesa.';return tkRe()}
+ if(d.tkadd){TL.inv[d.tkadd]=(TL.inv[d.tkadd]||0)+1;save('inv');TK.iq='';return tkRe()}
+ if(d.tki){const v=Math.max(0,(TL.inv[d.tki]||0)+ +d.d);if(v)TL.inv[d.tki]=v;else delete TL.inv[d.tki];save('inv');return tkRe()}
+ if(d.rdm){RD.m=d.rdm;rdsv();return tkRe()}
+ if(d.rde){RD.e=+d.rde;rdsv();return tkRe()}
+ if(d.rdadd){RD.loot[d.rdadd]=(RD.loot[d.rdadd]||0)+1;TK.rq='';rdsv();return tkRe()}
+ if(d.rdi){const v=(RD.loot[d.rdi]||0)+ +d.d;if(v>0)RD.loot[d.rdi]=v;else delete RD.loot[d.rdi];rdsv();return tkRe()}
+ if(d.rdbp){if(!RD.bp.includes(d.rdbp))RD.bp.push(d.rdbp);TK.rq='';rdsv();return tkRe()}
+ if(d.rdbpdel){RD.bp=RD.bp.filter(x=>x!==d.rdbpdel);rdsv();return tkRe()}
+ if('rdsave' in d){const r={t:Date.now(),m:RD.m,c:RD.c,e:RD.e,loot:RD.loot,bp:RD.bp,n:RD.n};RAIDS.push(r);rsv();
+  if(RD.inv&&RD.e){Object.entries(RD.loot).forEach(([k,q])=>TL.inv[k]=(TL.inv[k]||0)+q);save('inv');RD.bp.forEach(id=>own[id]=1);saveOwn()}
+  RD={m:RD.m,c:RD.c,e:1,loot:{},bp:[],n:'',inv:RD.inv};rdsv();return tkRe()}
+ if(d.rddel){RAIDS.splice(+d.rddel,1);rsv();return tkRe()}
+ if('tkexp' in d){TK.code=await tkPack();try{await navigator.clipboard.writeText(TK.code);TK.msg='Codice copiato: incollalo sull\'altro dispositivo.'}catch(e){TK.msg='Seleziona il codice qui sotto e copialo.'}return tkRe()}
+ if('tkimp' in d){const v=(document.querySelector('[data-tkin]')||{}).value;if(!v){TK.msg='Incolla prima il codice.';return tkRe()}if(!window._tki){window._tki=v;setTimeout(()=>{window._tki=null},5000);RENDER.tracker();const i=document.querySelector('[data-tkin]');if(i)i.value=v;return}const c=window._tki;window._tki=null;return tkImport(c)}
+ if('tkcmpb' in d){return tkCompare((document.querySelector('[data-tkcmp]')||{}).value)}
+});
+document.addEventListener('input',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};const keep=k=>{clearTimeout(window._tkT);window._tkT=setTimeout(()=>{RENDER.tracker();const el=document.querySelector(`[${k}]`);if(el){el.focus();el.setSelectionRange(99,99)}},350)};
+ if('tkpq' in d){TK.pq=t.value;keep('data-tkpq')}if('tkiq' in d){TK.iq=t.value;keep('data-tkiq')}if('tkrq' in d){TK.rq=t.value;keep('data-tkrq')}if('rdn' in d){RD.n=t.value;rdsv()}});
+document.addEventListener('change',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};if('rdc' in d){RD.c=t.value;rdsv()}if('rdinv' in d){RD.inv=t.checked;rdsv()}
+ if('tkinv' in d){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[d.tkinv]=v;else delete TL.inv[d.tkinv];save('inv');tkRe()}
+ if('tkfin' in d&&t.files&&t.files[0]){t.files[0].text().then(c=>{window._tki=null;tkImport(c)})}});
+const _tc4=tabCount;tabCount=k=>k==='tracker'?'':_tc4(k);
+if(location.hash==='#tracker')TAB='tracker';
+{const st4=document.createElement('style');st4.textContent=`
+.tksec{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tksec .f.on,.tkfl .f.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:14px}.tkst{text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:4px}.tkst b{font:700 34px 'Barlow Condensed',sans-serif}.tkst b span{font-size:18px;opacity:.6}.tkst small{opacity:.75}
+.tkbar{display:block;height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.tkbar i{display:block;height:100%;background:var(--acc)}
+.tkhd{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.tkhd .tkbar{max-width:420px}
+.tkfl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.tkfl input,.tknote{flex:1;min-width:180px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.tknote{width:100%;box-sizing:border-box;margin:8px 0}
+.tkbp{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}.tkb{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:600 12px/1.2 Inter,sans-serif;cursor:pointer;text-align:center;opacity:.72}
+.tkb img,.tkb .ph{width:64px;height:64px;object-fit:contain}.tkb.on{opacity:1;border-color:#2fae5a;background:rgba(47,174,90,.10)}.tkb i{position:absolute;top:6px;right:8px;font-style:normal;background:#2fae5a;color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.tkchk{flex:none;width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:#fff;font-weight:800;cursor:pointer}.tkchk.on{background:#2fae5a;border-color:#2fae5a}.tkqr.off .tl{opacity:.55}
+.tkbench{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.tkbench small{display:block;opacity:.75;margin-top:3px}
+.tkseg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.tkseg button{min-width:38px;padding:8px;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}.tkseg button:last-child{border-right:0}.tkseg button.on{background:var(--acc);color:#fff}
+.tkqty{display:flex;align-items:center;gap:6px}.tkqty input{width:60px;font:inherit;padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.tklab{display:flex;gap:8px;align-items:center;margin:8px 0}.tklab select{font:inherit;padding:6px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.tkcode{width:100%;box-sizing:border-box;min-height:80px;font:12px ui-monospace,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);word-break:break-all}
+.tkt td{padding:6px 8px}.tk .warn{color:#e2552b;font-weight:600}
+@media(max-width:700px){.tkbench{grid-template-columns:1fr}.tkbp{grid-template-columns:repeat(3,1fr)}}
+`;document.head.appendChild(st4)}
+
+window.TKT={TK,TKR,tkPack,tkUnpack,raidStats,get RAIDS(){return RAIDS},set RAIDS(v){RAIDS=v}};
 
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
 const NUV='2.9.0',NUD='8 dicembre 2026';
