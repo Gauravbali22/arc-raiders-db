@@ -661,6 +661,12 @@ img{image-rendering:auto}
 :root[data-pal=arc] #det .back{border-radius:999px!important}
 :root[data-pal=arc] .bar .hbtn,:root[data-pal=arc] #backbtn{border-radius:999px!important}
 @media(max-width:700px){:root[data-pal=arc] .hhero{padding-top:34px!important;background:var(--rbd) right 8px top 4px/40px 28px no-repeat,#0e1117!important}}
+/*v42.1 layout*/
+.app{grid-template-rows:auto 1fr;align-content:start}
+@media(min-width:1101px){.app{grid-template-rows:none}.app .side{height:auto!important;align-self:stretch;max-height:none}}
+:root[data-pal=arc] .app .side{align-content:flex-start;min-height:0!important;align-self:start}
+@media(min-width:701px){:root[data-pal=arc] .app{grid-template-rows:auto 1fr!important}}
+#gsub button{position:relative}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */

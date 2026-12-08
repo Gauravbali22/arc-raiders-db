@@ -163,7 +163,7 @@ namespace ArcRaidersDB
 
     public class MainForm : Form
     {
-        const int APP_VERSION = 3; // aumentare quando cambia l'app (non i dati)
+        const int APP_VERSION = 4; // aumentare quando cambia l'app (non i dati)
         const string HOST = "arcraiders.example";
         static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string Bundled = Path.Combine(AppDir, "www");
@@ -247,6 +247,8 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
             cw.Settings.AreDevToolsEnabled = false;
             cw.Settings.IsStatusBarEnabled = false;
             cw.Settings.IsWebMessageEnabled = true;
+            // svuota la cache HTTP (non i progressi): così dopo un aggiornamento si vedono sempre i file nuovi
+            try { await cw.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache); } catch { }
             root = ScegliRoot();
             cw.SetVirtualHostNameToFolderMapping(HOST, root, CoreWebView2HostResourceAccessKind.Allow);
             await cw.AddScriptToExecuteOnDocumentCreatedAsync(BridgeJs);
@@ -388,8 +390,9 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                 if (!File.Exists(Path.Combine(tmp, "index.html"))) throw new Exception("manca index.html");
                 if (Directory.Exists(dest)) Directory.Delete(dest, true);
                 Directory.Move(tmp, dest);
-                BeginInvoke((Action)(() =>
+                BeginInvoke((Action)(async () =>
                 {
+                    try { await web.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache); } catch { }
                     root = dest;
                     web.CoreWebView2.ClearVirtualHostNameToFolderMapping(HOST);
                     web.CoreWebView2.SetVirtualHostNameToFolderMapping(HOST, root, CoreWebView2HostResourceAccessKind.Allow);

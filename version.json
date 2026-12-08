@@ -1,9 +1,9 @@
 {
- "contenuti": 28,
+ "contenuti": 29,
  "app": 3,
  "data": "2026-12-08",
- "note": "Nuova interfaccia in stile gioco: menu in alto, logo a 4 strisce, Notte di base.",
- "note_app": "App 1.2: avvisi degli eventi anche ad app chiusa (notifiche del telefono e di Windows), nuovi colori e icona Arc Raiders.",
+ "note": "Menu sistemato sulle finestre strette e alte; avvisi di aggiornamento più chiari.",
+ "note_app": "App 1.3 per Windows: mostra sempre l'ultima versione scaricata, niente più pagine vecchie.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
  "file": [
@@ -32,5 +32,7 @@
   "mappe/stella.jpg",
   "mappe/stellab.jpg",
   "mappe/varco.jpg"
- ]
+ ],
+ "app_windows": 4,
+ "app_android": 3
 }

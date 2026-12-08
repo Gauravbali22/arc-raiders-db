@@ -35,18 +35,24 @@
     if(busy||(saltata&&!forza))return;
     var info;try{info=JSON.parse(await window.ArcApp.info())}catch(e){return}
     var v;try{var r=await fetch(RAW+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;v=await r.json()}catch(e){if(manuale)show('Nessuna connessione','Non riesco a controllare gli aggiornamenti. Riprova quando sei online.',[['OK',hide,true]]);return}
-    if(manuale&&!(v.app>info.app&&(info.os==='android'?v.apk:v.exe))&&!(v.contenuti>info.contenuti)){show('Sei aggiornato','Hai già l\u2019ultima versione (dati '+info.contenuti+').',[['OK',hide,true]]);return}
+    if(manuale&&!(((info.os==='android'?(v.app_android||v.app):(v.app_windows||v.app))>info.app)&&(info.os==='android'?v.apk:v.exe))&&!(v.contenuti>info.contenuti)){show('Sei aggiornato','Hai già l\u2019ultima versione (dati '+info.contenuti+').',[['OK',hide,true]]);return}
     var link=info.os==='android'?v.apk:v.exe;
-    if(v.app>info.app&&link){
-      show('Nuova versione dell’app',(v.note_app||v.note||'')+'\nScarica e installa il nuovo file: i tuoi progressi restano.',[['Scarica',function(){window.ArcApp.apri(link)},true],['Più tardi',function(){saltata=true;hide()}]]);
-      return;
+    var appNuova=(info.os==='android'?(v.app_android||v.app):(v.app_windows||v.app));
+    var serveApp=appNuova>info.app&&link;
+    var serveDati=v.contenuti>info.contenuti&&Array.isArray(v.file);
+    function aggiornaDati(){
+      busy=true;show('Aggiornamento in corso…','Non chiudere l\u2019app.',[]);
+      box.insertAdjacentHTML('beforeend','<div class="bar"><i></i></div>');
+      window.ArcApp.update(RAW+'www/',JSON.stringify(v.file),String(v.contenuti));
     }
-    if(v.contenuti>info.contenuti&&Array.isArray(v.file)){
-      show('Aggiornamento disponibile',v.note||'Dati e correzioni nuove.',[['Aggiorna',function(){
-        busy=true;show('Aggiornamento in corso…','Non chiudere l’app.',[]);
-        box.insertAdjacentHTML('beforeend','<div class="bar"><i></i></div>');
-        window.ArcApp.update(RAW+'www/',JSON.stringify(v.file),String(v.contenuti));
-      },true],['Più tardi',function(){saltata=true;hide()}]]);
+    function scarica(){window.ArcApp.apri(link)}
+    function dopo(){saltata=true;hide()}
+    if(serveDati&&serveApp){
+      show('Aggiornamento disponibile',(v.note||'Dati e correzioni nuove.')+'\n\nC\u2019è anche una nuova versione dell\u2019app: '+(v.note_app||'')+' Scaricala e installala sopra la vecchia, i progressi restano.',[['Aggiorna dati',aggiornaDati,true],['Scarica app nuova',scarica],['Più tardi',dopo]]);
+    }else if(serveDati){
+      show('Aggiornamento disponibile',v.note||'Dati e correzioni nuove.',[['Aggiorna',aggiornaDati,true],['Più tardi',dopo]]);
+    }else if(serveApp){
+      show('Nuova versione dell\u2019app',(v.note_app||v.note||'')+'\nScarica e installa il nuovo file: i tuoi progressi restano.',[['Scarica',scarica,true],['Più tardi',dopo]]);
     }
   }
   etichetta();
