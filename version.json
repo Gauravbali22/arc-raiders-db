@@ -1,8 +1,8 @@
 {
- "contenuti": 24,
+ "contenuti": 25,
  "app": 3,
  "data": "2026-12-08",
- "note": "Nuova sezione Squadra con codici da condividere; correzioni dello stile.",
+ "note": "Nuovo Consigliere di build.",
  "note_app": "App 1.2: avvisi degli eventi anche ad app chiusa (notifiche del telefono e di Windows), nuovi colori e icona Arc Raiders.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",

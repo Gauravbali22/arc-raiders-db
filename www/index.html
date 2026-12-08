@@ -1122,6 +1122,10 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1812,6 +1816,75 @@ const _rp=RENDER.profilo;RENDER.profilo=function(){_rp();const g=X().querySelect
 @media(max-width:700px){.skdet{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));position:sticky}.sknode .skr{width:46px;height:46px}.sknode .skn{font-size:11px}.skbox{height:640px}}
 `;document.head.appendChild(st2)}
 window.SKT={SKP,SKD,SKS,skPreset,skTot,skBr,skOk,skSet,skCan,skEnc,skDec,get R(){return SKR},set R(v){SKR=v}};
+
+// ================= v39: CONSIGLIERE DI BUILD (armi, potenziamenti, modifiche, abilità, equipaggiamento)
+TABS.splice(TABS.findIndex(t=>t[0]==='abilita')+1,0,['consiglio','Consigliere di build']);
+PT.consiglio=['Consigliere di build','Dimmi come giochi: ti consiglio armi, potenziamenti, modifiche, abilità ed equipaggiamento, usando la classifica delle armi e l’albero abilità.'];
+ICO.consiglio='<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>';
+TOOLS.push('consiglio');if(window.NUTABS&&!NUTABS.includes('consiglio'))NUTABS.push('consiglio');
+const BA=Object.assign({st:'',rg:'media',own:false},LS('arc-db-advisor',{}));const basave=()=>SS('arc-db-advisor',{st:BA.st,rg:BA.rg,own:BA.own});
+const BST={pvp:['⚔️ Aggressivo (PvP)','Cerchi gli scontri con gli altri raider.'],furtivo:['🥷 Furtivo: loot e via','Eviti i combattimenti, fai loot e torni a casa.'],arc:['🤖 Caccia agli ARC','Combatti soprattutto contro gli ARC (Regina, Matriarca, Bastione…).'],supporto:['🛡️ Supporto squadra','Copri i compagni, rianimi, porti roba per tutti.']};
+const BRG={vicino:['Da vicino',["Fucile a pompa","Mitraglietta","Cannone a mano","Pistola"]],media:['Media distanza',["Fucile d'assalto","Fucile da battaglia","Mitragliatrice leggera","Mitraglietta"]],lontano:['Da lontano',["Fucile di precisione","Fucile da battaglia","Speciale"]]};
+const BTS={S:4,A:3,B:2,C:1};const BPEN={'Molto forte':3,'Forte':2,'Media':1,'Debole':0,'Molto debole':-1};
+const baFx=(w,k)=>((w.fx||[]).find(f=>f[0].startsWith(k))||[])[1]||'';
+const baHas=w=>!w.bp||!!own[w.bp];
+function baScore(w,st,rg,slot){if(w.amp||!w.t||w.t==='Arma')return -99;let s=(BTS[w.tier]||1.5)*2;const cls=BRG[rg][1],i=cls.indexOf(w.t);
+ if(slot===0)s+=i===0?4:i>0?3-i*.5:-3;
+ const pen=BPEN[baFx(w,'Penetrazione')]??0,kg=+w.kg||8;
+ if(st==='arc')s+=pen*2.2+(w.t==='Speciale'?2:0);
+ if(st==='pvp')s+=(['Fucile a pompa',"Fucile d'assalto",'Fucile da battaglia','Mitraglietta'].includes(w.t)?1.5:0)-(w.t==='Speciale'?2:0);
+ if(st==='furtivo')s+=(kg<=7?4:kg<=9?1:-3)+(['Pistola','Mitraglietta'].includes(w.t)?1:0);
+ if(st==='supporto')s+=(w.t==='Mitragliatrice leggera'?6.5:0)+(["Fucile d'assalto",'Fucile da battaglia'].includes(w.t)?1:0);
+ if(BA.own&&!baHas(w))s-=50;return s}
+function baPick(st,rg){const W=Object.values(D.items).filter(x=>x.k==='arma');const p1=W.map(w=>[w,baScore(w,st,rg,0)]).sort((a,b)=>b[1]-a[1]);const main=p1[0][0];
+ const rg2=rg==='vicino'?'media':rg==='lontano'?'vicino':(st==='arc'?'lontano':'vicino');
+ const p2=W.filter(w=>w.id!==main.id&&w.t!==main.t).map(w=>[w,baScore(w,st,rg2,0)+(st==='arc'&&w.t==='Speciale'?4:0)]).sort((a,b)=>b[1]-a[1]);
+ return {main,alt:p1.slice(1,4).filter(x=>x[1]>-20).map(x=>x[0]),sec:p2[0]&&p2[0][0],rg2}}
+function baMods(w){const nm=w.n.toLowerCase();return Object.values(D.items).filter(x=>x.t==='Modifica arma'&&/Compatibile con:/i.test(x.d||'')&&(x.d.split(/Compatibile con:/i)[1]||'').toLowerCase().split(/[,.]/).some(s=>s.trim()&&nm.startsWith(s.trim()))).sort((a,b)=>(b.n.match(/III|II|I$/)||[''])[0].length-(a.n.match(/III|II|I$/)||[''])[0].length)}
+function baBest(mods){const g={};mods.forEach(m=>{const k=m.n.replace(/\s+(I{1,3})$/,'');const lv=(m.n.match(/\s(I{1,3})$/)||['',''])[1].length;if(!g[k]||lv>g[k].lv)g[k]={m,lv}});return Object.values(g).map(x=>x.m)}
+const BSK={pvp:1,furtivo:0,arc:1,supporto:2};
+const BGEAR={pvp:['heavy_shield','combat_mk3_aggressive','Scudo pesante e potenziamento da combattimento: reggi gli scontri lunghi.'],furtivo:['light_shield','looting_mk3_survivor','Scudo leggero per restare veloce e un potenziamento da saccheggio per portare più roba.'],arc:['medium_shield','tactical_mk3_defensive','Scudo medio: equilibrio tra protezione e peso contro gli attacchi degli ARC.'],supporto:['medium_shield','tactical_mk3_revival','Scudo medio e potenziamento tattico per rianimare e curare i compagni.']};
+const BTIPS={pvp:['Entra in partita con munizioni per due ricariche complete in più.','Le granate e il fumo vincono più scontri della mira: portane sempre.','Su La Diga gli scontri sono nella zona centrale; in Città Sepolta tra i palazzi alti.'],furtivo:['Accovacciati vicino ai contenitori: il loot fa meno rumore.','Scegli uscite lontane dagli eventi in corso.','Porta uno zaino quasi vuoto e torna appena è pieno.'],arc:['Mira ai punti deboli (li trovi nella scheda di ogni ARC).','Contro Regina e Matriarca serve tutta la squadra: uno attira, gli altri sparano.','Porta trappole e granate a impulso per fermare gli ARC grossi.'],supporto:['Tieni sempre 2 kit di rianimazione e cure per tutti.','Stai dietro al compagno che apre la strada e copri i fianchi.','Usa la sezione Squadra per sapere cosa raccogliere per gli altri.']};
+const baCard=(w,lbl)=>w?`<button class="bacard" data-go="i-${toH(w.id)}">${pic(w.img)}<span><small>${lbl}</small><b>${esc(w.n)}</b><em>${esc(w.t)}${w.tier?' · fascia '+w.tier:''}${baFx(w,'Tipo di munizioni')?' · '+esc(baFx(w,'Tipo di munizioni')):''}</em>${w.bp&&!own[w.bp]?'<i class="bano">progetto da trovare</i>':''}</span></button>`:'';
+const baCost=c=>Object.entries(c||{}).map(([k,v])=>`${v}× ${esc((IT(k)||{}).n||nm(k))}`).join(', ');
+RENDER.consiglio=function(){let h='<div class="tool">';
+ h+=`<div class="tcard"><h3>1. Come giochi? <span class="nub inl">NUOVO</span></h3><div class="bagrid">${Object.entries(BST).map(([k,[n,d]])=>`<button class="baopt" data-bast="${k}" aria-pressed="${BA.st===k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ <h3 style="margin-top:14px">2. A che distanza ti piace combattere?</h3><div class="filters">${Object.entries(BRG).map(([k,[n]])=>`<button class="f" data-barg="${k}" aria-pressed="${BA.rg===k}">${n}</button>`).join('')}</div>
+ <h3 style="margin-top:14px">3. Quali armi?</h3><div class="filters"><button class="f" data-baown="0" aria-pressed="${!BA.own}">Tutte, anche da sbloccare</button><button class="f" data-baown="1" aria-pressed="${BA.own}">Solo quelle che posso già creare</button></div><p class="hint">«Posso già creare» usa i progetti che hai segnato in Progetti o nel tracker. Le armi senza progetto si creano sempre.</p></div>`;
+ if(!BA.st){X().innerHTML=h+`<div class="tcard"><p class="mut">Scegli come giochi e ti preparo la build.</p></div></div>`;return}
+ const P=baPick(BA.st,BA.rg),w=P.main,mods=baBest(baMods(w)).slice(0,5),sk=window.SKT&&SKT.SKP[BSK[BA.st]],g=BGEAR[BA.st];
+ h+=`<div class="tcard bares"><h3>La tua build: ${esc(BST[BA.st][0].replace(/^\S+\s/,''))} · ${esc(BRG[BA.rg][0].toLowerCase())}</h3>
+ <div class="bawpn">${baCard(w,'Arma principale')}${baCard(P.sec,'Arma secondaria')}</div>
+ ${w.why?`<p>💬 ${esc(w.why)}</p>`:''}${w.wh?`<p class="mut">📘 ${esc(w.wh)}</p>`:''}
+ <div class="tgrid2"><div><h4>🔧 Potenziamenti dell’arma</h4>${(w.up||[]).length?`<ol class="baup">${w.up.map(u=>`<li><b>Livello ${esc(u.lv)}</b>: ${baCost(u.c)}</li>`).join('')}</ol><p class="hint">Si fanno all’Armaiolo. Arriva almeno al livello III prima di usarla in raid importanti.</p>`:'<p class="mut">Questa arma non ha potenziamenti.</p>'}
+ ${(()=>{const a=Object.values(D.items).find(x=>x.amp&&x.n.startsWith(w.n));return a?`<p>⚡ Esiste la versione <button class="lnk" data-go="i-${toH(a.id)}">${esc(a.n)}</button>: ${a.amp.map(x=>esc(x.n)).join(', ')}.</p>`:''})()}</div>
+ <div><h4>🧩 Modifiche consigliate</h4>${mods.length?`<div class="chips">${mods.map(m=>`<button class="chip" data-go="i-${toH(m.id)}">${pic(m.img)} ${esc(m.n)}</button>`).join('')}</div>`:'<p class="mut">Nessuna modifica compatibile nei dati.</p>'}</div></div>
+ <div class="tgrid2"><div><h4>🎒 Equipaggiamento</h4><div class="chips">${[g[0],g[1]].map(id=>IT(id)).filter(Boolean).map(x=>`<button class="chip" data-go="i-${toH(x.id)}">${pic(x.img)} ${esc(x.n)}</button>`).join('')}</div><p class="hint">${esc(g[2])}</p></div>
+ <div><h4>🌳 Abilità</h4>${sk?`<p><b>${esc(sk[0])}</b>: ${esc(sk[1])}</p><button class="f" data-baskill="${BSK[BA.st]}">Apri questa build nell’Albero abilità</button>`:''}</div></div>
+ <h4>💡 Consigli</h4><ul>${BTIPS[BA.st].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ ${P.alt.length?`<h4>Alternative per l’arma principale</h4><div class="bawpn sm">${P.alt.map(x=>baCard(x,x.t)).join('')}</div>`:''}
+ <p class="hint">Basato sulla classifica delle armi del sito (fasce S, A, B, C) e sui dati della patch 2.9.0. È un punto di partenza: provala e cambiala come vuoi.</p></div>`;
+ X().innerHTML=h+'</div>'};
+document.addEventListener('click',ev=>{if(TAB!=='consiglio')return;const t=ev.target.closest('[data-bast],[data-barg],[data-baown],[data-baskill]');if(!t)return;const d=t.dataset;
+ if(d.bast){BA.st=d.bast}else if(d.barg){BA.rg=d.barg}else if('baown' in d){BA.own=d.baown==='1'}
+ else if(d.baskill){const P=SKT.SKP[+d.baskill];SKT.R=SKT.skPreset(P[2]);try{SKT.SKS.cur=SKT.skEnc(SKT.R);SKT.SKS.sel=null;SS('arc-db-skills',{cur:SKT.SKS.cur,cap:SKT.SKS.cap,saved:SKT.SKS.saved})}catch(e){}go('abilita',1);return}
+ basave();const y=scrollY;RENDER.consiglio();scrollTo(0,y)});
+window.BAT={baPick,baMods,baBest,BA};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.bagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.baopt{text-align:left;padding:12px 14px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;border-radius:3px;font:inherit}
+.baopt b{display:block;font:700 19px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.4px}.baopt small{color:var(--mut)}
+.baopt[aria-pressed=true]{background:#17111c;color:#f1e8d6;border-color:#17111c;box-shadow:inset 0 -4px 0 #f6c329}.baopt[aria-pressed=true] small{color:#cbbfae}:root:not([data-theme=light]) .baopt[aria-pressed=true]{background:#f6c329;color:#17111c;border-color:#f6c329;box-shadow:none}:root:not([data-theme=light]) .baopt[aria-pressed=true] small{color:#3a3040}
+.bawpn{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
+.bacard{position:relative;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line2);background:var(--panel2);padding:8px;cursor:pointer;color:var(--ink);font:inherit;border-radius:3px}
+.bacard img,.bacard .ph{width:96px;height:72px;object-fit:contain;flex:none;background:var(--itbg)!important;padding:4px}
+.bacard small{display:block;color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:1px}.bacard b{display:block;font:700 22px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}.bacard em{font-style:normal;color:var(--mut);font-size:13px}
+.bawpn.sm .bacard img,.bawpn.sm .bacard .ph{width:64px;height:48px}.bawpn.sm .bacard b{font-size:17px}
+.bano{display:inline-block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;background:#e5412d;color:#fff;padding:1px 6px;border-radius:2px}
+.bares h4{margin:14px 0 6px;font:700 17px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.baup{padding-left:20px;margin:0}.baup li{margin:3px 0}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+</style>`);
 
 // ================= v35: EVENTI E CONDIZIONI SU OGNI MAPPA (attivi e in arrivo, conto alla rovescia, avvisi per mappa)
 const MEVLOC={'locked-gate':{room:'varco_cancello'},'hidden-bunker':{room:'sp_bunker'},'launch-tower-loot':{zone:'Launch Towers'},'snowblind':{txt:'Rifugi della tempesta sparsi per la mappa: cerca nella neve le chiavi di override.'},'arc-frigate':{txt:'La Fregata arriva in volo: segui il rumore e i razzi di segnalazione.'}};
