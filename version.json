@@ -1,8 +1,8 @@
 {
- "contenuti": 18,
+ "contenuti": 19,
  "app": 2,
  "data": "2026-12-08",
- "note": "Nuova sezione «Il mio tracker»: progetti, missioni, rifugio, scorta, diario dei raid e backup con codice.",
+ "note": "Tasto «Indietro» con la freccia nella barra in alto.",
  "note_app": "Nuova versione dell'app: testo nitido sugli schermi 2K/4K su Windows e collegamento al profilo ArcTracker.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",

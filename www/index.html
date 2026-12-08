@@ -1011,6 +1011,7 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1875,6 +1876,24 @@ const _rf3=renderFilters;renderFilters=function(){_rf3();if(TAB==='novita'&&!$('
 .nucard{border:2px solid #ff3d6e!important}.nucard h3 small{font-weight:600;opacity:.7;font-size:.75em;margin-left:6px}.nug{margin:10px 0}.nug>b{display:block;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 .chip.nuc{border-color:#ff3d6e}.rcard.isnu{border:2px solid #ff3d6e}.rnub{position:static;display:inline-block;margin-bottom:6px}
 `;document.head.appendChild(st3)}
+
+// ================= v34: FRECCIA «INDIETRO» SEMPRE VISIBILE IN ALTO (sito, app Windows e Android)
+{const bar=document.querySelector('.bar');if(bar&&!document.getElementById('backbtn')){bar.insertAdjacentHTML('afterbegin','<button class="hbtn backbtn" id="backbtn" aria-label="Torna indietro" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span></button>')}}
+function backUpd(){const b=document.getElementById('backbtn');if(!b)return;const atHome=TAB==='home'&&!SEL&&!$('#q').value.trim()&&!document.getElementById('fmv')?.classList.contains('on');b.hidden=atHome}
+document.getElementById('backbtn')?.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();
+ const fm=document.getElementById('fmv');if(fm&&fm.classList.contains('on')&&window.FMAP&&FMAP.close){FMAP.close();return}
+ if($('#q').value.trim()){$('#q').value='';renderTabs();renderFilters();renderList();backUpd();return}
+ if(SEL){closeDet();setTimeout(backUpd,50);return}
+ if(history.state&&history.state.app>0){history.back();return}
+ go('home',1)});
+['popstate','hashchange'].forEach(e=>addEventListener(e,()=>setTimeout(backUpd,0)));
+document.addEventListener('click',()=>setTimeout(backUpd,0));document.addEventListener('input',()=>setTimeout(backUpd,0));
+setInterval(backUpd,1000);
+{const st5=document.createElement('style');st5.textContent=`
+.bar .backbtn{display:inline-flex;align-items:center;gap:6px;flex:none;font-weight:700;margin-right:10px;padding-left:10px;padding-right:14px}.bar .backbtn[hidden]{display:none}
+.bar .backbtn svg{flex:none}
+@media(max-width:700px){.bar .backbtn span{display:none}.bar .backbtn{padding:0 10px;margin-right:6px;min-width:42px;justify-content:center}}
+`;document.head.appendChild(st5)}
 
 // ================= v27: MAPPA A SCHERMO INTERO («Ingrandisci»)
 const FM={el:null,src:null,s:1,x:0,y:0,W:0,H:0,pts:new Map(),hist:false};
