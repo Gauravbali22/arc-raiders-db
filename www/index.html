@@ -1013,6 +1013,9 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1704,6 +1707,43 @@ const _rp=RENDER.profilo;RENDER.profilo=function(){_rp();const g=X().querySelect
 `;document.head.appendChild(st2)}
 window.SKT={SKP,SKD,SKS,skPreset,skTot,skBr,skOk,skSet,skCan,skEnc,skDec,get R(){return SKR},set R(v){SKR=v}};
 
+// ================= v35: EVENTI E CONDIZIONI SU OGNI MAPPA (attivi e in arrivo, conto alla rovescia, avvisi per mappa)
+const MEVLOC={'locked-gate':{room:'varco_cancello'},'hidden-bunker':{room:'sp_bunker'},'launch-tower-loot':{zone:'Launch Towers'},'snowblind':{txt:'Rifugi della tempesta sparsi per la mappa: cerca nella neve le chiavi di override.'},'arc-frigate':{txt:'La Fregata arriva in volo: segui il rumore e i razzi di segnalazione.'}};
+const mkOf=n=>MAPEN[n]||'';
+const evOn=(x,k)=>{const mk=mkOf(x.m);return mk===k||(k==='stellab'&&mk==='stella')};
+const cdTxt=ms=>{if(ms<=0)return 'adesso';const m=Math.round(ms/6e4);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')};
+const hm2=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const dayLbl=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'oggi':d.toDateString()===new Date(n.getTime()+864e5).toDateString()?'domani':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})};
+function mevWhere(x,k){const L=MEVLOC[slug(x.c)];if(!L)return '';const m=D.maps.find(mm=>mm.k===k);
+ if(L.room){const r=(window.RSTATE?null:null,(D.rooms||[]).find(r=>r.id===L.room));return r?`<button class="chip" data-mevroom="${esc(r.id)}">📍 Dove: ${esc(r.n)}</button>`:''}
+ if(L.zone&&m){const i=m.z.findIndex(z=>z.n===L.zone);return i>=0?`<span class="mut">📍 Dove: zona ${i+1}, ${esc(L.zone)}</span>`:''}
+ return L.txt?`<span class="mut">📍 ${esc(L.txt)}</span>`:''}
+function mevBox(k){const now=Date.now();const L=EV.list.filter(x=>evOn(x,k)&&x.e>now);
+ if(!EV.list.length)return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa</b><span class="mut">${EV.err?'Orari non disponibili adesso.':'Scarico gli orari ufficiali…'}</span></div>`;
+ const cur=L.filter(x=>x.s<=now),nx=L.filter(x=>x.s>now).slice(0,5);
+ const bell=x=>{const key=x.c+'|'+x.m,on=TL.evfav.includes(key)||TL.evfav.includes(x.c);return `<button class="f sm mevbell${on?' on':''}" data-mevfav="${esc(key)}" title="${on?'Avviso attivo':'Avvisami quando arriva su questa mappa'}">${on?'🔔':'🔕'}</button>`};
+ const info=x=>{const i=D.events.find(e=>e.id===slug(x.c));return i};
+ const row=(x,live)=>{const i=info(x);return `<div class="mevr${live?' live':''}"><div class="mevt">${live?'<b class="liveb">IN CORSO</b>':`<b>${hm2(x.s)}</b><small>${dayLbl(x.s)}</small>`}</div><div class="mevb"><b>${i?`<a href="#c-${esc(i.id)}" data-go="c-${esc(i.id)}">${esc(evName(x.c))}</a>`:esc(evName(x.c))}</b>${i&&i.c==='Maggiore'?' <span class="tag">maggiore</span>':''}<small>${live?`finisce tra <span data-cd="${x.e}">${cdTxt(x.e-now)}</span> (alle ${hm2(x.e)})`:`inizia tra <span data-cd="${x.s}">${cdTxt(x.s-now)}</span> · dura ${cdTxt(x.e-x.s)}`}</small>${mevWhere(x,k)}</div>${bell(x)}</div>`};
+ return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa <span class="nub inl">NUOVO</span></b>${cur.length?cur.map(x=>row(x,1)).join(''):'<p class="mut" style="margin:4px 0">Adesso nessuna condizione speciale.</p>'}${nx.length?`<div class="mevnx">In arrivo</div>${nx.map(x=>row(x,0)).join('')}`:''}<p class="hint" style="margin:6px 0 0">Orari ufficiali Embark, ora italiana. 🔕 = tocca per avere un avviso quando arriva su questa mappa. <a href="#eventi" data-go="eventi">Tutti gli eventi</a></p></div>`}
+const _dmEv=detMap;detMap=function(m){let h=_dmEv(m);const i=h.indexOf('<div class="db">');const b=mevBox(m.k);return i>=0?h.slice(0,i+16)+b+h.slice(i+16):h+b};
+function mevCards(){if(!EV.list.length)return;const now=Date.now();document.querySelectorAll('#grid [data-go^="m-"],.mapcards [data-go^="m-"]').forEach(el=>{const k=el.dataset.go.slice(2);const cur=EV.list.filter(x=>evOn(x,k)&&x.s<=now&&x.e>now);const nx=EV.list.find(x=>evOn(x,k)&&x.s>now);
+ const txt=cur.length?`⚡ Ora: ${cur.map(x=>evName(x.c)).join(', ')}`:nx?`⏱ ${evName(nx.c)} tra ${cdTxt(nx.s-now)}`:'';let s=el.querySelector('.mevtag');if(!txt){if(s)s.remove();return}
+ if(!s){el.insertAdjacentHTML('beforeend','<span class="mevtag"></span>');s=el.querySelector('.mevtag')}s.textContent=txt;s.classList.toggle('now',!!cur.length)})}
+let _mvq=0;new MutationObserver(()=>{if(_mvq)return;_mvq=1;requestAnimationFrame(()=>{_mvq=0;mevCards()})}).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{const now=Date.now();document.querySelectorAll('[data-cd]').forEach(e=>{e.textContent=cdTxt(+e.dataset.cd-now)});mevCards();
+ if(SEL&&SEL.startsWith('m-')&&document.querySelector('.mapev [data-cd]')&&[...document.querySelectorAll('.mapev [data-cd]')].some(e=>+e.dataset.cd<now)){const st=$('#det').scrollTop;showDetail(SEL);$('#det').scrollTop=st}},30000);
+document.addEventListener('click',ev=>{const f=ev.target.closest('[data-mevfav]');if(f){ev.preventDefault();const key=f.dataset.mevfav,c=key.split('|')[0];let i=TL.evfav.indexOf(key),j=TL.evfav.indexOf(c);if(i>=0||j>=0){if(i>=0)TL.evfav.splice(i,1);j=TL.evfav.indexOf(c);if(j>=0)TL.evfav.splice(j,1)}else{TL.evfav.push(key);askNotif()}save('evfav');armAlerts();const st=$('#det').scrollTop;if(SEL)showDetail(SEL);$('#det').scrollTop=st;return}
+ const r=ev.target.closest('[data-mevroom]');if(r){ev.preventDefault();if(window.openRoom)openRoom(r.dataset.mevroom)}});
+setTimeout(()=>{if(D)loadEvents().then(()=>{if(SEL&&SEL.startsWith('m-')){const st=$('#det').scrollTop;showDetail(SEL);$('#det').scrollTop=st}mevCards()}).catch(()=>{})},2500);
+{const st6=document.createElement('style');st6.textContent=`
+.mapev{margin-top:14px;border-left:4px solid #ffb020}.mevr{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mevr:first-of-type{border-top:0}
+.mevt b{display:block;font:700 18px 'Barlow Condensed',sans-serif}.mevt small{opacity:.7}.mevb small{display:block;opacity:.8;margin-top:2px}.mevb .chip,.mevb .mut{display:inline-block;margin-top:4px;font-size:12px}
+.liveb{white-space:nowrap;background:#e2352b;color:#fff;font:800 11px Inter,sans-serif!important;padding:4px 6px;border-radius:6px;display:inline-block!important;animation:mevp 1.6s infinite}@keyframes mevp{50%{opacity:.55}}
+.mevr.live .mevb>b{color:#e2552b}.mevnx{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.mevbell{min-width:40px}.mevbell.on{background:#ffb020;border-color:#ffb020;color:#111}
+.mevtag{position:absolute;left:8px;right:8px;bottom:58px;z-index:2;background:rgba(10,14,30,.82);color:#fff;font:700 11.5px/1.25 Inter,sans-serif;padding:5px 7px;border-radius:7px;pointer-events:none;text-align:left}.mevtag.now{background:#e2352b}
+`;document.head.appendChild(st6)}
+
 // ================= v33: «IL MIO TRACKER» INTEGRATO (niente ArcTracker obbligatorio)
 TABS.splice(TABS.findIndex(t=>t[0]==='spesa'),0,['tracker','Il mio tracker']);
 GRP.tracker='Strumenti';delete GRP.spesa;
@@ -1855,7 +1895,9 @@ function nuSet(){if(NUH||!D)return NUH;NUH=new Map();
  D.maps.forEach(m=>{if(m.nu)NUH.set('m-'+m.k,['mappa',m.n])});
  D.events.forEach(e=>{if(e.nu)NUH.set('c-'+e.id,['condizione',e.n])});
  return NUH}
-function nuDeco(root){const S=nuSet();if(!S||!S.size)return;
+const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita']);
+function nuTabs(){NUTABS.forEach(k=>{const b=document.querySelector(`#tabs [data-tab="${k}"]`);if(b&&!b.querySelector('.nub'))b.insertAdjacentHTML('beforeend','<span class="nub inl tabnu">NUOVO</span>')})}
+function nuDeco(root){nuTabs();const S=nuSet();if(!S||!S.size)return;
  (root||document).querySelectorAll('[data-go]').forEach(el=>{if(!S.has(el.dataset.go)||el.classList.contains('isnu')||el.closest('.nucard,.tabs'))return;el.classList.add('isnu');
   el.insertAdjacentHTML('beforeend',`<span class="nub" title="Cambiato con l'aggiornamento ${NUV}">NUOVO ${NUV}</span>`)})}
 let _nuq=0;new MutationObserver(()=>{if(_nuq)return;_nuq=1;requestAnimationFrame(()=>{_nuq=0;nuDeco(document)})}).observe(document.body,{childList:true,subtree:true});
@@ -1877,6 +1919,7 @@ const _rf3=renderFilters;renderFilters=function(){_rf3();if(TAB==='novita'&&!$('
 .t.isnu{outline:3px solid #ff3d6e;outline-offset:-3px}.chip.isnu{border-color:#ff3d6e!important}
 .nubar{margin-top:14px;border:2px solid #ff3d6e;background:rgba(255,61,110,.10);border-radius:12px;padding:10px 14px;color:var(--ink)}.nubar b{color:#ff3d6e}.nubar p{margin:6px 0 0}
 .nucard{border:2px solid #ff3d6e!important}.nucard h3 small{font-weight:600;opacity:.7;font-size:.75em;margin-left:6px}.nug{margin:10px 0}.nug>b{display:block;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.tabs .tabnu{margin-left:auto;margin-right:4px;font-size:9px;padding:3px 5px}.tabs .tabnu+.n{margin-left:0}
 .chip.nuc{border-color:#ff3d6e}.rcard.isnu{border:2px solid #ff3d6e}.rnub{position:static;display:inline-block;margin-bottom:6px}
 `;document.head.appendChild(st3)}
 
