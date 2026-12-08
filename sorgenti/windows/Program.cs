@@ -163,7 +163,7 @@ namespace ArcRaidersDB
 
     public class MainForm : Form
     {
-        const int APP_VERSION = 4; // aumentare quando cambia l'app (non i dati)
+        const int APP_VERSION = 5; // aumentare quando cambia l'app (non i dati)
         const string HOST = "arcraiders.example";
         static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string Bundled = Path.Combine(AppDir, "www");
@@ -171,13 +171,14 @@ namespace ArcRaidersDB
         readonly WebView2 web = new WebView2();
         readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         string root;
-        bool busy;
+        bool busy, tastoOk, catturando;
+        const string TASTO = "Ctrl+Alt+P";
         NotifyIcon tray;
 
         const string BridgeJs = @"(function(){if(!window.chrome||!window.chrome.webview)return;var n=0,p={};
 window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(d&&d.__arc&&p[d.id]){p[d.id](d.r);delete p[d.id];}});
 function c(m,a){return new Promise(function(res){var id=++n;p[id]=res;window.chrome.webview.postMessage({__arc:1,id:id,m:m,a:a||[]});});}
-window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);},scheduleNotifications:function(j){return c('schedule',[typeof j==='string'?j:JSON.stringify(j)]);},notify:function(t,b){return c('notify',[t||'',b||'']);}};})();";
+window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);},scheduleNotifications:function(j){return c('schedule',[typeof j==='string'?j:JSON.stringify(j)]);},notify:function(t,b){return c('notify',[t||'',b||'']);},cattura:function(s){return c('cattura',[s||0]);},suono:function(t){return c('suono',[t||'']);}};})();";
 
         public MainForm()
         {
@@ -293,7 +294,7 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
             var a = d.ContainsKey("a") ? (d["a"] as System.Collections.ArrayList) : null;
             string m = d["m"] as string;
             if (m == "info")
-                Rispondi(id, json.Serialize(new Dictionary<string, object> { { "app", APP_VERSION }, { "contenuti", ReadVer(root) }, { "os", "windows" } }));
+                Rispondi(id, json.Serialize(new Dictionary<string, object> { { "app", APP_VERSION }, { "contenuti", ReadVer(root) }, { "os", "windows" }, { "schermo", 1 }, { "tasto", tastoOk ? TASTO : "" } }));
             else if (m == "apri" && a != null && a.Count > 0)
             { Apri(a[0] as string); Rispondi(id, null); }
             else if (m == "httpGet" && a != null && a.Count >= 1)
@@ -317,11 +318,55 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                 Avvisi.Mostra(tray, a[0] as string, a[1] as string);
                 Rispondi(id, "ok");
             }
+            else if (m == "cattura")
+            {
+                int sec = 0; try { sec = a != null && a.Count > 0 ? Convert.ToInt32(a[0]) : 0; } catch { }
+                Rispondi(id, null);
+                AvviaCattura(Math.Max(0, Math.Min(15, sec)));
+            }
+            else if (m == "suono")
+            { Schermo.Suono(a != null && a.Count > 0 ? a[0] as string : ""); Rispondi(id, null); }
             else if (m == "update" && a != null && a.Count >= 3)
             {
                 Rispondi(id, null);
                 if (!busy) { busy = true; string b = a[0] as string, f = a[1] as string, v = Convert.ToString(a[2]); Task.Run(() => Aggiorna(b, f, v)); }
             }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            tastoOk = Schermo.RegisterHotKey(Handle, 1, Schermo.MOD_CONTROL | Schermo.MOD_ALT | Schermo.MOD_NOREPEAT, (uint)Keys.P);
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            try { Schermo.UnregisterHotKey(Handle, 1); } catch { }
+            base.OnHandleDestroyed(e);
+        }
+
+        protected override void WndProc(ref Message msg)
+        {
+            if (msg.Msg == Schermo.WM_HOTKEY && msg.WParam.ToInt32() == 1) { AvviaCattura(0); return; }
+            base.WndProc(ref msg);
+        }
+
+        void AvviaCattura(int sec)
+        {
+            if (catturando || web.CoreWebView2 == null) return;
+            catturando = true;
+            IntPtr h = Handle;
+            Task.Run(async () =>
+            {
+                if (sec > 0) await Task.Delay(sec * 1000);
+                Schermo.Risultato r = Schermo.Cattura(h);
+                string js = json.Serialize(r);
+                BeginInvoke((Action)(() =>
+                {
+                    catturando = false;
+                    try { web.CoreWebView2.ExecuteScriptAsync("window.__arcShot?window.__arcShot(" + js + "):0"); } catch { }
+                }));
+            });
         }
 
         string HttpGet(string url, string headersJson)

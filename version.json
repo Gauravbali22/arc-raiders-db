@@ -1,8 +1,8 @@
 {
- "contenuti": 29,
+ "contenuti": 30,
  "app": 3,
  "data": "2026-12-08",
- "note": "Menu sistemato sulle finestre strette e alte; avvisi di aggiornamento più chiari.",
+ "note": "«Leggi dal gioco» nell'app Windows 1.4: Progetti, Officina e Missioni.",
  "note_app": "App 1.3 per Windows: mostra sempre l'ultima versione scaricata, niente più pagine vecchie.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
@@ -31,8 +31,10 @@
   "mappe/spezzamarea.jpg",
   "mappe/stella.jpg",
   "mappe/stellab.jpg",
-  "mappe/varco.jpg"
+  "mappe/varco.jpg",
+  "schermo.js"
  ],
- "app_windows": 4,
- "app_android": 3
+ "app_windows": 5,
+ "app_android": 3,
+ "note_app_windows": "App Windows 1.4: «Leggi dal gioco». Nel gioco apri Collezioni → Progetti, Officina o Gioca (Missioni) e premi Ctrl+Alt+P: segno tutto da solo. Fa solo una foto dello schermo, non tocca il gioco. Include la correzione della 1.3 (sempre l'ultima versione)."
 }

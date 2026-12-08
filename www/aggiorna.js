@@ -36,6 +36,7 @@
     var info;try{info=JSON.parse(await window.ArcApp.info())}catch(e){return}
     var v;try{var r=await fetch(RAW+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;v=await r.json()}catch(e){if(manuale)show('Nessuna connessione','Non riesco a controllare gli aggiornamenti. Riprova quando sei online.',[['OK',hide,true]]);return}
     if(manuale&&!(((info.os==='android'?(v.app_android||v.app):(v.app_windows||v.app))>info.app)&&(info.os==='android'?v.apk:v.exe))&&!(v.contenuti>info.contenuti)){show('Sei aggiornato','Hai già l\u2019ultima versione (dati '+info.contenuti+').',[['OK',hide,true]]);return}
+    if(info.os==='windows'&&v.note_app_windows)v.note_app=v.note_app_windows;if(info.os==='android'&&v.note_app_android)v.note_app=v.note_app_android;
     var link=info.os==='android'?v.apk:v.exe;
     var appNuova=(info.os==='android'?(v.app_android||v.app):(v.app_windows||v.app));
     var serveApp=appNuova>info.app&&link;
