@@ -28,7 +28,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
-    static final int APP_VERSION = 2; // aumentare quando cambia l'app (non i dati)
+    static final int APP_VERSION = 3; // aumentare quando cambia l'app (non i dati)
     WebView web;
 
     File dataDir() { return new File(getFilesDir(), "contenuti"); }
@@ -55,10 +55,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Window w = getWindow();
-        w.setStatusBarColor(Color.parseColor("#101c66"));
-        w.setNavigationBarColor(Color.parseColor("#101c66"));
+        w.setStatusBarColor(Color.parseColor("#17111c"));
+        w.setNavigationBarColor(Color.parseColor("#17111c"));
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#ebe8e1"));
+        web.setBackgroundColor(Color.parseColor("#17111c"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -99,6 +99,14 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (b != null) web.restoreState(b);
         else web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    void chiediPermessoNotifiche() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread(new Runnable() { public void run() {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+            }});
+        }
     }
 
     void openExternal(String url) {
@@ -147,6 +155,20 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 try { return new JSONObject().put("status", 0).put("body", "").put("error", String.valueOf(e.getMessage())).toString(); } catch (Exception x) { return "{\"status\":0}"; }
             }
+        }
+        @JavascriptInterface
+        public String scheduleNotifications(String json) {
+            try {
+                chiediPermessoNotifiche();
+                Avvisi.programma(getApplicationContext(), json);
+                return "ok";
+            } catch (Exception e) { return "errore: " + e.getMessage(); }
+        }
+        @JavascriptInterface
+        public String notify(String title, String body) {
+            chiediPermessoNotifiche();
+            Avvisi.mostra(getApplicationContext(), (int) (System.currentTimeMillis() % 100000) + 5000, title, body);
+            return "ok";
         }
         @JavascriptInterface
         public void apri(String url) { if (url != null && url.startsWith("https://")) openExternal(url); }

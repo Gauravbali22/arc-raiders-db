@@ -512,6 +512,156 @@ body.dopen #scrim{opacity:1;pointer-events:auto}
 #scrim{backdrop-filter:none!important;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 body.dopen #scrim{visibility:visible;transition:opacity .25s}
 img{image-rendering:auto}
+/*ARC-THEME-START*/
+/* ---- v37 tema ARC: carta crema, nero prugna, strisce arcobaleno, ambra ---- */
+:root[data-pal=arc]{--acc:#d9771a;--acc2:#f2a51a;--argb:217,119,26;--onacc:#15101a;--navy:#0e1117;--yel:#ffd21a;--bpb:#221a29;
+--rb:linear-gradient(90deg,#3fe3ff 0 25%,#2fd35a 25% 50%,#ffd21a 50% 75%,#ff2a2a 75% 100%);
+--rbd:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M1.0%200%20C10.0%2016.8%2012.0%2026.4%2012.0%2040%20L16.6%2040%20C16.6%2026.4%2014.6%2016.8%205.6%200%20Z%22%20fill%3D%22%233fe3ff%22/%3E%3Cpath%20d%3D%22M7.4%200%20C16.4%2016.8%2018.4%2026.4%2018.4%2040%20L23.0%2040%20C23.0%2026.4%2021.0%2016.8%2012.0%200%20Z%22%20fill%3D%22%232fd35a%22/%3E%3Cpath%20d%3D%22M13.8%200%20C22.8%2016.8%2024.8%2026.4%2024.8%2040%20L29.4%2040%20C29.4%2026.4%2027.4%2016.8%2018.4%200%20Z%22%20fill%3D%22%23ffd21a%22/%3E%3Cpath%20d%3D%22M20.2%200%20C29.2%2016.8%2031.2%2026.4%2031.2%2040%20L35.8%2040%20C35.8%2026.4%2033.8%2016.8%2024.8%200%20Z%22%20fill%3D%22%23ff2a2a%22/%3E%3C/svg%3E");
+--itbg:linear-gradient(rgba(255,240,210,.06) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(255,240,210,.06) 1px,transparent 1px) 0 0/16px 16px,radial-gradient(circle at 50% 42%,#283042 0%,#221a29 60%,#0e1117 100%);
+--hero:linear-gradient(rgba(255,240,210,.05) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,240,210,.05) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 50% 45%,#283042,#0e1117 80%);
+--chipbg:radial-gradient(circle at 50% 40%,#232a38,#141924);--itbd:transparent;--itsh:none;--gold:linear-gradient(135deg,#ffd21a,#e0861a)}
+:root[data-pal=arc][data-theme=light]{--bg:#e9e0cd;--side:#0e1117;--panel:#f6f0e3;--panel2:#efe6d3;--hover:#ece2cd;--line:#d3c5a8;--line2:#b9a888;--ink:#0e1117;--mut:#62574a;--acc:#b85f0c;--shadow:0 1px 0 rgba(23,17,28,.08)}
+:root[data-pal=arc]:not([data-theme=light]){--bg:#0a0d12;--side:#07090c;--panel:#141924;--panel2:#1a2030;--hover:#212839;--line:#262d3b;--line2:#364055;--ink:#f1e8d6;--mut:#b5a894;--acc:#f2a51a;--acc2:#ffd21a;--argb:242,165,26}
+:root[data-pal=arc] body{font-feature-settings:"tnum"}
+/* barra laterale e barra in alto nero prugna, con strisce */
+:root[data-pal=arc] .side{background:var(--side)!important;border-right:0!important;position:relative}
+:root[data-pal=arc] .side::after{content:"";position:absolute;top:0;bottom:0;right:0;width:5px;background:linear-gradient(180deg,#3fe3ff 0 25%,#2fd35a 25% 50%,#ffd21a 50% 75%,#ff2a2a 75% 100%);opacity:.95}
+:root[data-pal=arc] .side .tabs .lbl{color:#7d8597;letter-spacing:2px}
+:root[data-pal=arc] .side .tabs button{color:#e9dfcd;border-radius:4px!important}
+:root[data-pal=arc] .side .tabs button[aria-selected=true]{background:linear-gradient(90deg,rgba(246,195,41,.16),rgba(246,195,41,0))!important;color:#fff}
+:root[data-pal=arc] .side .tabs button[aria-selected=true]::before{background:var(--yel)!important;border-radius:0!important}
+:root[data-pal=arc] .side .tabs button[aria-selected=true] svg{stroke:var(--yel)}
+:root[data-pal=arc] .side .tabs .n{color:#8f97a8}
+:root[data-pal=arc] .logo{background:var(--rbd),#0e1117!important;border-radius:4px!important;box-shadow:none!important;outline:2px solid #ffd21a;outline-offset:-2px}
+:root[data-pal=arc] .logo svg{stroke:#fff;filter:drop-shadow(0 1px 1px #000)}
+:root[data-pal=arc] .brand b{color:#f6eedd;letter-spacing:1.5px}
+:root[data-pal=arc] .bar{background:var(--side)!important;border-bottom:0!important;box-shadow:none!important;position:relative}
+:root[data-pal=arc] .bar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--rb);z-index:2}
+:root[data-pal=arc] .bar .hbtn,:root[data-pal=arc] #backbtn{background:transparent!important;color:#f1e8d6!important;border:1px solid rgba(241,232,214,.3)!important;border-radius:4px!important;text-transform:uppercase;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:1px}
+:root[data-pal=arc] .bar .hbtn:hover,:root[data-pal=arc] #backbtn:hover{border-color:var(--yel)!important;color:var(--yel)!important}
+:root[data-pal=arc] #q{background:#f6f0e3!important;border:0!important;color:#0e1117!important;border-radius:4px!important}
+/* titoli */
+:root[data-pal=arc] .page h1{font-size:clamp(34px,4vw,54px);letter-spacing:1px}
+:root[data-pal=arc] .page h1::after{background:var(--rb)!important;height:5px!important;width:120px!important;border-radius:0!important}
+:root[data-pal=arc] h3{letter-spacing:1px}
+/* carte: angolo tagliato, bordo scuro sottile */
+:root[data-pal=arc] .t,:root[data-pal=arc] .tcard,:root[data-pal=arc] .box,:root[data-pal=arc] .roomc{border-radius:3px!important;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+:root[data-pal=arc] .t{padding:0;overflow:hidden;background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:none!important;transition:transform .15s}
+:root[data-pal=arc] .t:hover{transform:translateY(-3px)}
+:root[data-pal=arc] .t img,:root[data-pal=arc] .t .ph{border-radius:0!important;border:0!important;padding:14%}
+:root[data-pal=arc] .t span.nm{padding:6px 12px 12px;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.4px;line-height:1.1}
+:root[data-pal=arc] .t.wide{padding:0}
+:root[data-pal=arc] .t.wide .nm{padding:6px 14px 14px}
+:root[data-pal=arc] .t .badge{background:#0e1117!important;color:#ffd21a!important;border:0!important;border-radius:2px!important;font-family:"Barlow Condensed",Inter,sans-serif}
+:root[data-pal=arc] .t .rl{background:#0e1117!important;border:0!important;color:var(--rc,#ccc)!important;top:10px;right:16px;font-weight:700;border-radius:2px!important;text-transform:uppercase;letter-spacing:.6px}
+:root[data-pal=arc] .badge{top:10px;left:10px}
+:root[data-pal=arc] .tcard{background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:none!important;position:relative}
+:root[data-pal=arc] .tcard h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+/* dettaglio */
+:root[data-pal=arc] #det{background:var(--bg)!important;border-radius:0!important;border-left:5px solid #0e1117!important}
+:root[data-pal=arc] #det .back{border-radius:3px!important;background:#0e1117!important;color:#ffd21a!important;text-transform:uppercase;font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:1px}
+:root[data-pal=arc] .dh .hero img,:root[data-pal=arc] .dh>img,:root[data-pal=arc] .dh>.ph{border:0!important}
+:root[data-pal=arc] .dh{background:none}
+:root[data-pal=arc] .dh .htxt{background:none}
+:root[data-pal=arc] .dh h2{font-size:34px;letter-spacing:.5px}
+:root[data-pal=arc] .box{background:var(--panel)!important;border:1px solid var(--line2)!important}
+/* bottoni e filtri */
+:root[data-pal=arc] .f{border-radius:3px!important;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:15px;border-color:var(--line2)!important;background:var(--panel)}
+:root[data-pal=arc] .f.sm{font-size:13px}
+:root[data-pal=arc] .f:hover{border-color:var(--ink)!important}
+:root[data-pal=arc] .f[aria-pressed=true]{background:#0e1117!important;border-color:#0e1117!important;color:#ffd21a!important}
+:root[data-pal=arc]:not([data-theme=light]) .f[aria-pressed=true]{background:#ffd21a!important;border-color:#ffd21a!important;color:#0e1117!important}
+:root[data-pal=arc] .tag.acc{background:#0e1117;color:#ffd21a;border-color:#0e1117}
+:root[data-pal=arc] .chip{border-radius:3px!important}
+:root[data-pal=arc] .nub{border-radius:2px!important;background:#ff2a2a!important;color:#fff!important;font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:1px}
+:root[data-pal=arc] .isnu{box-shadow:inset 0 0 0 2px #ff2a2a!important}
+:root[data-pal=arc] a{color:var(--acc)}
+:root[data-pal=arc][data-theme=light] .tA{background:#0e1117;color:#ffd21a}:root[data-pal=arc][data-theme=light] .tB{background:#4a5368}:root[data-pal=arc][data-theme=light] .tC{background:#d3c5a8;color:#30384a}
+/* home: riquadro domanda come banner scuro con strisce diagonali */
+:root[data-pal=arc] .hask,:root[data-pal=arc] .hhero{background:var(--rbd) right -40px top 0/360px 100% no-repeat,#0e1117!important;border-radius:3px!important;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+:root[data-pal=arc] .toast{background:#0e1117!important;border-left:5px solid #ffd21a;border-radius:3px!important}
+:root[data-pal=arc] .side .tabs .tabnu,:root[data-pal=arc] .tabs .tabnu{background:#ff2a2a!important}
+/* niente glow multicolore: bordo giallo netto */
+:root[data-pal=arc] .grid .t:hover,:root[data-pal=arc] .grid .t[aria-current=true]{animation:none!important;box-shadow:0 0 0 2px #ffd21a,0 8px 0 -4px #0e1117!important;border-color:#0e1117!important}
+:root[data-pal=arc] #scrim{background:rgba(17,12,20,.55)!important;backdrop-filter:none!important}
+:root[data-pal=arc] .mapev{border-left-color:#ffd21a!important;border-radius:3px!important}
+:root[data-pal=arc] .liveb{background:#ff2a2a!important;border-radius:2px!important}
+@media(max-width:700px){:root[data-pal=arc] .tabs{border-top:4px solid transparent;border-image:var(--rb) 1}:root[data-pal=arc] .t span.nm{font-size:15px}}
+:root[data-pal=arc] .hhero button[type=submit]{background:#ffd21a!important;color:#0e1117!important;border-radius:3px!important;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px}
+:root[data-pal=arc] .hhero input{border-radius:3px!important;background:#f6f0e3!important;color:#0e1117!important}
+:root[data-pal=arc] .hhero .chip{background:rgba(246,240,227,.08)!important;color:#f1e8d6!important;border:1px solid rgba(241,232,214,.3)!important}
+:root[data-pal=arc] .hhero{background:var(--rbd) right -60px top 0/230px 100% no-repeat,#0e1117!important;padding-right:200px!important;border:1px solid #283042}
+:root[data-pal=arc] .hst,:root[data-pal=arc] .htile{border-radius:3px!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);border-color:var(--line2)!important;background:var(--panel)!important}
+:root[data-pal=arc] .hbar{border-radius:0!important}
+@media(max-width:700px){:root[data-pal=arc] .hhero{background:var(--rbd) right -70px top 0/120px 40px no-repeat,#0e1117!important;padding-right:16px!important}}
+/* v37.2 correzioni: menu scuro sempre leggibile */
+:root[data-pal=arc] .side{--ink:#f1e8d6;--mut:#9aa2b3;--hover:rgba(246,195,41,.10);--line:#262d3b;--line2:#364055;--panel:#141924;--panel2:#1a2030;color:#f1e8d6}
+:root[data-pal=arc] .side .tabs button:hover{background:rgba(246,195,41,.10)!important;color:#fff!important}
+:root[data-pal=arc] .side .tabs button:hover svg{stroke:var(--yel)}
+:root[data-pal=arc] .bar{--ink:#f1e8d6;--mut:#b5a894}
+:root[data-pal=arc] #askf button{background:#ffd21a!important;color:#0e1117!important;border-radius:3px!important;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:18px}
+:root[data-pal=arc] #askq{border-radius:3px!important}
+:root[data-pal=arc]:not([data-theme=light]) .tool input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-pal=arc]:not([data-theme=light]) .tool textarea,:root[data-pal=arc]:not([data-theme=light]) .tool select{background:#1a2030!important;color:#f1e8d6!important;border:1px solid #364055!important}
+:root[data-pal=arc] :focus:not(:focus-visible){outline:none!important}
+:root[data-pal=arc] :focus-visible{outline:2px solid #ffd21a!important;outline-offset:2px}
+:root[data-pal=arc] #fmv{background:#07090c}
+:root[data-pal=arc] #fmv .fmtop{background:#0e1117;border-bottom:4px solid transparent;border-image:var(--rb) 1}
+:root[data-pal=arc] #fmv .fmstage{background:#0a0d12}
+:root[data-pal=arc] #fmv .fmbot{background:#0e1117;border-top:1px solid #262d3b}
+:root[data-pal=arc] #fmv .fmb button,:root[data-pal=arc] #fmv .fmbot .mt button{border-radius:3px}
+:root[data-pal=arc] #fmv .fmb .fmx{background:#ffd21a;color:#0e1117;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px}
+:root[data-pal=arc] #fmv .fmbot .mt button[aria-pressed=true]{background:#ffd21a;border-color:#ffd21a;color:#0e1117}
+:root[data-pal=arc] #fmv .fml{color:#e9dfcd}
+/* ---- v42: come il gioco (logo a 4 strisce curve, menu a pillola, tasto GIOCA, albero abilità) ---- */
+:root[data-pal=arc] .logo{background:var(--rbd) center/88% 100% no-repeat,transparent!important;outline:0!important;width:40px!important;height:40px!important}
+:root[data-pal=arc] .logo svg{display:none}
+:root[data-pal=arc] .hhero{background:var(--rbd) right 10px top 0/170px 100% no-repeat,#0e1117!important}
+@media(max-width:700px){:root[data-pal=arc] .hhero{background:var(--rbd) right 6px top 0/56px 56px no-repeat,#0e1117!important}}
+/* voce scelta: pillola con bordo chiaro, come GIOCA/OFFICINA nel menu del gioco */
+:root[data-pal=arc] .side .tabs button[aria-selected=true]{background:transparent!important;box-shadow:inset 0 0 0 2px #f1ece0;border-radius:999px!important;color:#fff!important}
+:root[data-pal=arc] .side .tabs button[aria-selected=true]::before{display:none!important}
+:root[data-pal=arc] .side .tabs button[aria-selected=true] svg{stroke:#fff}
+:root[data-pal=arc] .side .tabs button{border-radius:999px!important;text-transform:uppercase;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:600;letter-spacing:.8px;font-size:16px}
+:root[data-pal=arc] .side .tabs button:hover{background:rgba(255,255,255,.07)!important}
+:root[data-pal=arc] .side .tabs .lbl{font-family:"Barlow Condensed",Inter,sans-serif}
+/* tasti principali gialli con la freccia scura, come GIOCA */
+:root[data-pal=arc] .hhero button[type=submit],:root[data-pal=arc] #askf button{position:relative;padding-left:46px!important;background:#ffd21a!important;color:#0e1117!important;font-weight:800!important;font-size:20px!important;letter-spacing:.5px}
+:root[data-pal=arc] .hhero button[type=submit]::before,:root[data-pal=arc] #askf button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:34px;background:#0e1117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath d='M3 2h6l9 13-9 13H3l9-13z' fill='%23ffd21a'/%3E%3C/svg%3E") center/60% no-repeat}
+/* titoli dei riquadri come «MISSIONI» nel gioco: fascia crema con testo scuro */
+:root[data-pal=arc]:not([data-theme=light]) .tcard>h3:first-child{background:#f1ece0;color:#0e1117;border:0;margin:-16px -16px 12px;padding:9px 16px}
+:root[data-pal=arc][data-theme=light] .tcard>h3:first-child{background:#0e1117;color:#f1ece0;border:0;margin:-16px -16px 12px;padding:9px 16px}
+:root[data-pal=arc] .tcard>h3:first-child .nub{vertical-align:2px}
+/* Notte: blu notte del gioco */
+:root[data-pal=arc]:not([data-theme=light]){--bg:#0a0d16;--panel:#121726;--panel2:#181e30;--hover:#1f2640;--line:#242b42;--line2:#323a57}
+/* albero abilità come nel gioco */
+:root[data-pal=arc] .skcol{background:radial-gradient(ellipse at 50% 45%,#1f2653 0%,#111530 55%,#090b18 100%)!important;border:0!important;border-radius:3px!important;color:#ece8dc}
+:root[data-pal=arc] .skhd{border-bottom:0!important;flex-direction:column;align-items:center;gap:0}
+:root[data-pal=arc] .skhd b{color:var(--c);font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:4px;text-transform:uppercase}
+:root[data-pal=arc] .skhd span{color:var(--c);font:800 28px "Barlow Condensed",Inter,sans-serif}
+:root[data-pal=arc] .skr{border-radius:50%!important;background:#1a1f38!important;border:2px solid #4b5375!important;color:#9aa1bd!important;box-shadow:none!important}
+:root[data-pal=arc] .sknode.av .skr{border-color:#8d94b3!important;color:#dfe2ee!important}
+:root[data-pal=arc] .sknode.on .skr{background:#0b0e20!important;border:3px solid var(--c)!important;color:var(--c)!important}
+:root[data-pal=arc] .sknode.max .skr{background:var(--c)!important;border-color:var(--c)!important;color:#0b0e20!important}
+:root[data-pal=arc] .sknode.sel .skr{outline:2px solid #fff!important;outline-offset:3px}
+:root[data-pal=arc] .skn{color:#d9d6cc!important}
+:root[data-pal=arc] .skbox svg line[stroke-width="2"]{stroke:#3a4166}
+:root[data-pal=arc] .skgrp{border-color:#3a4166!important}
+:root[data-pal=arc] .skgrp *{color:#9aa1bd}
+/* v42b: pannelli arrotondati e filtri a pillola come nei menu del gioco */
+:root[data-pal=arc] .t,:root[data-pal=arc] .tcard,:root[data-pal=arc] .box,:root[data-pal=arc] .roomc,:root[data-pal=arc] .hst,:root[data-pal=arc] .htile,:root[data-pal=arc] .hhero{clip-path:none!important;border-radius:8px!important;overflow:hidden}
+:root[data-pal=arc] .f{border-radius:999px!important}
+:root[data-pal=arc] .f[aria-pressed=true]{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
+:root[data-pal=arc]:not([data-theme=light]) .f[aria-pressed=true]{background:transparent!important;color:#fff!important;border:2px solid #f1ece0!important}
+:root[data-pal=arc] .f:not([aria-pressed=true]){background:transparent}
+:root[data-pal=arc]:not([data-theme=light]) .tcard,:root[data-pal=arc]:not([data-theme=light]) .t{border-color:#2c3450!important}
+:root[data-pal=arc] .chip,:root[data-pal=arc] .baopt,:root[data-pal=arc] .bacard,:root[data-pal=arc] .gcard,:root[data-pal=arc] .crb,:root[data-pal=arc] .sqm,:root[data-pal=arc] .gv{border-radius:6px!important}
+:root[data-pal=arc] .skcol{border-radius:8px!important}
+:root[data-pal=arc] .skn{text-shadow:0 0 3px #0b0e20,0 0 6px #0b0e20,0 0 10px #0b0e20}
+:root[data-pal=arc] .side .tabs button{font-size:15px;letter-spacing:.4px}
+:root[data-pal=arc] #det .back{border-radius:999px!important}
+:root[data-pal=arc] .bar .hbtn,:root[data-pal=arc] #backbtn{border-radius:999px!important}
+@media(max-width:700px){:root[data-pal=arc] .hhero{padding-top:34px!important;background:var(--rbd) right 8px top 4px/40px 28px no-repeat,#0e1117!important}}
+/*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
 const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}}
@@ -924,7 +1074,7 @@ function closeDet(){if(SEL&&history.state&&history.state.app){history.back();ret
 const routeEv=()=>{if(location.hash.slice(1)!==LASTH)route()};
 addEventListener('hashchange',routeEv);addEventListener('popstate',routeEv);
 
-const PALS=[['blu','Progetto blu','come la guida ai progetti, chiaro',['#ebe8e1','#1a2fa3','#ffd24a']],['', 'Carbone e arancio','stile precedente',['#11100f','#3a342e','#ff6a2b']],
+const PALS=[['arc','Arc Raiders','carta crema, nero e strisce, come il gioco',['#e9e0cd','#17111c','#f6c329']],['blu','Progetto blu','come la guida ai progetti, chiaro',['#ebe8e1','#1a2fa3','#ffd24a']],['', 'Carbone e arancio','stile precedente',['#11100f','#3a342e','#ff6a2b']],
 ['ciano','Ossidiana e ciano','icone su vetro scuro con riflesso',['#0a0d11','#1a232d','#22c8e5']],
 ['g-ambra','Griglia ambra','stile 3 scuro, ambra',['#0f1012','#22242a','#f0a830']],
 ['g-azzurro','Griglia azzurra','stile 3, blu da progetto tecnico',['#0f1012','#22242a','#4fa8ff']],
@@ -936,18 +1086,18 @@ const PALS=[['blu','Progetto blu','come la guida ai progetti, chiaro',['#ebe8e1'
 ['rosso','Ghiaccio e rosso ARC','icone su carta chiara',['#0d0d0f','#e4e2dd','#ef4444']],
 ['sabbia','Militare e sabbia','icone su cerchio oliva',['#11130e','#3c4430','#d6b47a']]];
 function setPal(k){if(k)document.documentElement.dataset.pal=k;else delete document.documentElement.dataset.pal}
-let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal3')||'blu'}catch(e){pal='blu'}}
+let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal4')||'arc'}catch(e){pal='arc'}}
 setPal(pal);
 $('#pal').addEventListener('click',ev=>{ev.stopPropagation();let p=document.querySelector('.palpop');if(p){p.remove();return}
  p=document.createElement('div');p.className='palpop';
  const draw=()=>{const cur=document.documentElement.dataset.pal||'';p.innerHTML='<h4>Prova i colori: si cambia subito, scegli quello che ti piace</h4>'+PALS.map(([k,n,d,c])=>`<button data-pk="${k}" aria-pressed="${k===cur}"><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${n}<small>${d}</small></span></button>`).join('')};
- draw();p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pk]');if(!b)return;setPal(b.dataset.pk);try{localStorage.setItem('arc-db-pal3',b.dataset.pk)}catch(_){}draw()});
+ draw();p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pk]');if(!b)return;setPal(b.dataset.pk);try{localStorage.setItem('arc-db-pal4',b.dataset.pk)}catch(_){}draw()});
  document.body.appendChild(p)});
 document.addEventListener('click',()=>document.querySelector('.palpop')?.remove());
 const TH=$('#theme');
 function setTheme(t){if(t)document.documentElement.dataset.theme=t;const dark=t!=='light';TH.setAttribute('aria-pressed',dark);TH.innerHTML=dark?'☀ <span>Giorno</span>':'☾ <span>Notte</span>'}
 let th=null;try{th=localStorage.getItem('arc-db-theme2')}catch(e){}
-setTheme(new URLSearchParams(location.search).get('theme')||th||'light');
+setTheme(new URLSearchParams(location.search).get('theme')||th||'dark');
 TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='true';const t=dark?'light':'dark';setTheme(t);try{localStorage.setItem('arc-db-theme2',t)}catch(e){}});
 (async()=>{try{const dk=await window.claude?.use?.('desktop');if(!dk||dk.fs)return;const st=await dk.install?.state?.();const b=$('#inst');
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
@@ -962,6 +1112,25 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1307,7 +1476,7 @@ function analyzeShot(im){const W=Math.min(1600,im.width),H=Math.round(im.height*
   const cc=document.createElement('canvas');cc.width=cc.height=72;const pad=ex;cc.getContext('2d').drawImage(c,b.x0-pad*.6,b.y0-pad*.6,w+pad*1.2,h+pad*1.2,0,0,72,72);
   out.push({img:cc.toDataURL('image/jpeg',.8),opt:sc.slice(0,4).map(x=>x.k),sel:sc[0].k,s:sc[0].s,y:b.y0,x:b.x0})}
  out.sort((a,b)=>Math.round(a.y/(W*0.04))-Math.round(b.y/(W*0.04))||a.x-b.x);return out}
-window.analyzeShot=analyzeShot;window.SHOT=SHOT;window.arcSegnaProgetti=function(ids){own=own||{};let n=0;(ids||[]).forEach(id=>{if(D.bps.find(b=>b.id===id)&&!own[id]){own[id]=1;n++}});if(n){saveOwn();try{renderTabs();renderFilters();renderList()}catch(e){}}return n};window.arcHoProgetto=id=>!!(own&&own[id]);window.arcNomeProgetto=k=>bpName(k);window.arcImgProgetto=k=>bpImg(k);window.arcNumProgetti=()=>D.bps.length;window.renderShot=()=>renderShot();
+window.analyzeShot=analyzeShot;window.SHOT=SHOT;window.arcSegnaProgetti=function(ids){own=own||{};let n=0;(ids||[]).forEach(id=>{if(D.bps.find(b=>b.id===id)&&!own[id]){own[id]=1;n++}});if(n){saveOwn();try{renderTabs();renderFilters();renderList()}catch(e){}}return n};window.arcHoProgetto=id=>!!(own&&own[id]);window.arcNomeProgetto=k=>bpName(k);window.arcImgProgetto=k=>bpImg(k);window.arcNumProgetti=()=>D.bps.length;window.arcSegnaBanchi=function(m){let n=0;Object.keys(m||{}).forEach(id=>{if(D.benches.find(b=>b.id===id)&&TL.bench[id]!==m[id]){TL.bench[id]=m[id];n++}});if(n){save('bench');try{renderTabs();renderList()}catch(e){}}return n};window.arcBanchi=()=>D.benches.map(b=>({id:b.id,n:b.n,lv:TL.bench[b.id]||0}));window.arcMissioni=()=>D.quests.map(q=>({id:q.id,n:q.n,prev:q.prev||[],done:!!doneQ[q.id]}));window.arcSegnaMissioni=function(ids){let n=0;(ids||[]).forEach(id=>{if(D.quests.find(q=>q.id===id)&&!doneQ[id]){doneQ[id]=1;n++}});if(n){saveQ();try{renderTabs();renderList()}catch(e){}}return n};window.renderShot=()=>renderShot();
 function renderShot(){const el=document.getElementById('shot-out');if(!el)return;
  if(SHOT.busy){el.innerHTML='<p>Analizzo la foto…</p>';return}
  if(!SHOT.res.length){el.innerHTML=SHOT.msg?`<p>${esc(SHOT.msg)}</p>`:'';return}
@@ -1588,13 +1757,70 @@ const rst=document.createElement('style');rst.textContent=`
 @media(max-width:700px){.stanze .mt{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.stanze .mt button{flex:none}}
 `;document.head.appendChild(rst);
 
+// ================= v41: GUIDE CON FOTO per le stanze a chiave più difficili
+TABS.splice(TABS.findIndex(t=>t[0]==='stanze')+1,0,['guide','Guide stanze difficili']);
+PT.guide=['Guide stanze difficili','Le stanze a chiave più difficili, passo per passo: foto dall’alto della zona, dove entrare, cosa c’è dentro, l’uscita più vicina e video pubblici da guardare.'];
+ICO.guide='<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>';
+TOOLS.push('guide');if(window.NUTABS&&!NUTABS.includes('guide'))NUTABS.push('guide');
+const GIDS=['diga_torre','diga_zac','citta_municipio','citta_ospedale','varco_confische','varco_cancello','sm_archivi','sm_deposito','st_checkpoint','pp_imperatore'];
+const GVID={diga_torre:[['jN_q3QZRl2Y','Dam Control Tower Key – guida'],['SxK0N7LOLvs','Control Tower Key Room']],diga_zac:[['ZSkAlnPl-HU','Controlled Access Zone Key – guida'],['GkttX6C16CM','Come aprire le porte della zona (enigma)']],
+ citta_municipio:[['J30WMLIIP3Y','Town Hall Key – guida'],['00M7NIXdBSk','Town Hall Key: posizione e loot']],citta_ospedale:[['ettTEQBPUcg','Hospital Key – guida'],['owLKgu-Rt7k','Hospital Key – posizione']],
+ varco_confische:[['z4idmaJM-Oo','Confiscation Room Key – guida'],['5DeLIpU4Zoc','Confiscation Room in 70 secondi']],varco_cancello:[['R22yUZCemJg','Locked Gate – guida'],['5M6alJnExeE','Codice Pilgrim’s Peak (evento Locked Gate)']],
+ sm_archivi:[['dW14_gWRAJ4','Classified Records Keycard – guida'],['FPnDI2uKIfk','Dove usare la Classified Records Keycard']],sm_deposito:[['58fhFZx7mzc','Secure Storage + Classified Records'],['6Al1fJjcFE8','Tutte le chiavi di Spezzamarea']],
+ st_checkpoint:[['orPX2T98R7M','Security Checkpoint Key – guida'],['VJ_cmr_lxv4','Security Checkpoint: dov’è la porta']],pp_imperatore:[['OzkTiwFLUvg','Come entrare nell’Imperatore caduto'],['71LB5QgnBJw','Missione «Belly of the Beast»']]};
+const GS=Object.assign({sel:''},LS('arc-db-guide',{}));let GF=null,GFload=null;
+function gfLoad(){if(GF||GFload)return GFload;GFload=fetch('guide-foto.json?v='+IMGV).then(r=>r.json()).then(j=>{GF=j;if(TAB==='guide')RENDER.guide()}).catch(()=>{GFload=null});return GFload}
+const gRoom=id=>D.rooms.find(r=>r.id===id);
+function gExit(r){const m=D.maps.find(x=>x.k===r.m);if(!m||!m.x||!m.x.length||!r.p||!r.p.length)return null;const [px,py]=r.p[0];let b=null;m.x.forEach(e=>{const d=Math.hypot(e[0]-px,e[1]-py);if(!b||d<b[1])b=[e,d]});return b&&b[0][2]}
+const gDiff=n=>n>=3?['Difficile','#e5412d']:n===2?['Media','#f28a1f']:['Facile','#4fb455'];
+function gSteps(r){const S=[],keys=(r.k||[]).map(k=>IT(k)).filter(Boolean),m=D.maps.find(x=>x.k===r.m);
+ if(keys.length)S.push(`<b>Procurati ${keys.length>1?'le chiavi':'la chiave'}</b>: ${keys.map(k=>`<button class="lnk" data-go="i-${toH(k.id)}">${esc(k.n)}</button>`).join(keys.length>1&&r.ty==='evento'?' oppure ':' + ')}.${(r.q||[]).length?` Si ottiene anche con la missione ${r.q.map(q=>{const Q=D.quests.find(x=>x.id===q);return Q?`<b>${esc(Q.n)}</b>`:''}).filter(Boolean).join(', ')}.`:''}`);
+ S.push(`<b>Entra su ${esc(m?m.n:r.m)}</b> e vai verso <b>${esc(r.vic||'la zona segnata')}</b> (cerchio giallo nella foto).`);
+ if(r.dove)S.push(esc(r.dove));
+ S.push(`<b>Dentro</b>: ${esc(r.in||'loot di valore')}`);
+ const ex=gExit(r);if(ex)S.push(`<b>Uscita più vicina</b>: ${esc(ex)}. Se lo zaino è pieno, esci subito: chi ha sentito la porta può aspettarti fuori.`);
+ return S}
+function gCard(id){const r=gRoom(id);if(!r)return '';const m=D.maps.find(x=>x.k===r.m),[dl,dc]=gDiff(r.ri||2),ph=GF&&GF[id];
+ return `<button class="gcard" data-gsel="${id}"><span class="gimg">${ph?`<img src="${ph.l}" alt="" loading="lazy">`:'<span class="ph"></span>'}</span><span class="gtx"><small>${esc(m?m.n:r.m)}</small><b>${esc(r.n)}</b><em style="--c:${dc}">${dl}</em></span></button>`}
+function gDetail(id){const r=gRoom(id);if(!r)return '';const m=D.maps.find(x=>x.k===r.m),[dl,dc]=gDiff(r.ri||2),ph=GF&&GF[id],V=GVID[id]||[];
+ return `<div class="tcard gdet"><div class="gdh"><button class="f sm" data-gsel="">← Tutte le guide</button><span class="gdiff" style="--c:${dc}">${dl}</span></div>
+ <h3>📸 ${esc(r.n)} · ${esc(m?m.n:r.m)}</h3>
+ <div class="gph">${ph?`<figure><img src="${ph.l}" alt="Zona di ${esc(r.n)} vista dall'alto"><figcaption>Da vicino: il cerchio giallo è la stanza</figcaption></figure><figure><img src="${ph.v}" alt="Posizione sulla mappa"><figcaption>Sulla mappa intera: il riquadro è la foto accanto</figcaption></figure>`:'<p class="mut">Carico le foto…</p>'}</div>
+ <h4>Passo per passo</h4><ol class="gsteps">${gSteps(r).map(s=>`<li>${s}</li>`).join('')}</ol>
+ <div class="filters"><button class="f" data-gopen="${id}">🗺️ Apri nella mappa delle stanze</button></div>
+ ${V.length?`<h4>🎬 Video (YouTube, in inglese)</h4><div class="gvid">${V.map(([v,t])=>`<a class="gv" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener noreferrer"><span>▶</span>${esc(t)}</a>`).join('')}</div><p class="hint">Video pubblici di altri giocatori: si aprono su YouTube. Le foto qui sopra sono la mappa vista dall’alto, non screenshot dal gioco.</p>`:''}</div>`}
+RENDER.guide=function(){gfLoad();const id=GS.sel&&gRoom(GS.sel)?GS.sel:'';
+ X().innerHTML=`<div class="tool">${id?gDetail(id):`<div class="tcard"><h3>Le stanze più difficili <span class="nub inl">NUOVO</span></h3><p class="hint">Scegli una stanza: foto della zona, percorso, cosa trovi e video. Tutte le altre stanze sono in «Stanze a chiave».</p><div class="ggrid">${GIDS.map(gCard).join('')}</div></div>`}</div>`};
+document.addEventListener('click',ev=>{const a=ev.target.closest('a.gv');if(a&&window.ArcApp&&ArcApp.apri){ev.preventDefault();try{ArcApp.apri(a.href)}catch(e){location.href=a.href}return}const t=ev.target.closest('[data-gsel],[data-gopen],[data-gguide]');if(!t)return;const d=t.dataset;
+ if(d.gguide!==undefined){ev.preventDefault();GS.sel=d.gguide;SS('arc-db-guide',GS);go('guide',1);return}
+ if(TAB!=='guide')return;if(d.gopen){go('stanze',1);setTimeout(()=>openRoom(d.gopen),60);return}
+ GS.sel=d.gsel;SS('arc-db-guide',GS);RENDER.guide();scrollTo(0,0)});
+const _rcG=roomCard;roomCard=function(r,a,b){let h=_rcG(r,a,b);if(GIDS.includes(r.id)){const i=h.lastIndexOf('</div>');if(i>0)h=h.slice(0,i)+`<button class="f sm gbtn" data-gguide="${r.id}">📸 Guida con foto</button>`+h.slice(i)}return h};
+window.GDT={GIDS,gSteps,gExit,gfLoad};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gcard{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line2);background:var(--panel2);padding:0;cursor:pointer;color:var(--ink);font:inherit;border-radius:3px;overflow:hidden}
+.gimg{aspect-ratio:3/2;background:#17111c;display:block}.gimg img{width:100%;height:100%;object-fit:cover;display:block}
+.gtx{padding:8px 12px 12px;position:relative}.gtx small{color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-size:11px}.gtx b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;line-height:1.1}
+.gtx em,.gdiff{font-style:normal;display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;padding:2px 7px;color:#fff;background:var(--c);border-radius:2px;text-transform:uppercase;letter-spacing:.6px}
+.gdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.gph{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:8px 0}.gph figure{margin:0}.gph img{width:100%;display:block;border:1px solid var(--line2)}.gph figcaption{font-size:12.5px;color:var(--mut);margin-top:4px}
+.gdet h4{margin:16px 0 6px;font:700 18px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.gsteps{padding-left:22px;margin:0}.gsteps li{margin:7px 0;line-height:1.5}
+.gvid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.gv{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:600;border-radius:3px}
+.gv span{display:grid;place-items:center;width:34px;height:24px;background:#e5412d;color:#fff;border-radius:6px;font-size:12px;flex:none}
+.gbtn{margin-top:8px}.gsteps .lnk{display:inline;text-align:left;white-space:normal}
+@media(max-width:700px){.gph{grid-template-columns:1fr}}
+</style>`);
+
 const SKD=[{"id":"used_to_the_weight","n":"Abituato al peso","en":"Used To The Weight","d":"Lo scudo ti rallenta meno.","b":0,"m":1,"x":25,"y":75,"p":[]},{"id":"three_deep_breaths","n":"Tre respiri profondi","en":"Three Deep Breaths","d":"Ti riprendi più in fretta quando sei sfinito (vale per ogni causa, non solo le abilità).","b":0,"m":5,"x":20,"y":65,"p":["used_to_the_weight"]},{"id":"stubborn_mule","n":"Mulo testardo","en":"Stubborn Mule","d":"Il sovraccarico rallenta meno il recupero della stamina.","b":0,"m":5,"x":30,"y":65,"p":["used_to_the_weight"]},{"id":"vigorous_vaulter","n":"Scavalcatore vigoroso","en":"Vigorous Vaulter","d":"Scavalchi a velocità piena anche quando sei sfinito.","b":0,"m":1,"x":20,"y":55,"p":["three_deep_breaths"]},{"id":"vault_n_carry","n":"Scavalca e porta","en":"Vault 'n' Carry","d":"Puoi scavalcare mentre trasporti un oggetto da portare a mano.","b":0,"m":1,"x":30,"y":55,"p":["stubborn_mule"]},{"id":"mules_gallop","n":"Galoppo del mulo","en":"Mule's Gallop","d":"Puoi correre anche in sovraccarico.","b":0,"m":1,"x":22.5,"y":45,"p":["vigorous_vaulter","vault_n_carry"],"g":"conditioning_3","pk":1,"nd":[10]},{"id":"back_on_your_feet","n":"Di nuovo in piedi","en":"Back On Your Feet","d":"Quando sei gravemente ferito la salute si rigenera fino a un certo limite.","b":0,"m":1,"x":27.5,"y":45,"p":["vigorous_vaulter","vault_n_carry"],"g":"conditioning_3","pk":1,"nd":[10]},{"id":"loaded_arms","n":"Armi leggere","en":"Loaded Arms","d":"L'arma equipaggiata pesa meno sull'ingombro.","b":0,"m":1,"x":20,"y":35,"p":["mules_gallop","back_on_your_feet"]},{"id":"broad_shoulders","n":"Spalle larghe","en":"Broad Shoulders","d":"Aumenta il peso massimo che puoi portare.","b":0,"m":5,"x":25,"y":35,"p":["mules_gallop","back_on_your_feet"]},{"id":"downed_but_determined","n":"A terra ma deciso","en":"Downed But Determined","d":"Quando sei a terra passa più tempo prima di crollare.","b":0,"m":5,"x":30,"y":35,"p":["mules_gallop","back_on_your_feet"]},{"id":"proficient_pryer","n":"Scassinatore esperto","en":"Proficient Pryer","d":"Forzi porte e contenitori più in fretta.","b":0,"m":5,"x":20,"y":25,"p":["loaded_arms"]},{"id":"speedy_mule","n":"Mulo veloce","en":"Speedy Mule","d":"Meno rallentamento quando sei molto sovraccarico.","b":0,"m":5,"x":25,"y":25,"p":["broad_shoulders"]},{"id":"crawl_before_you_walk","n":"Prima si striscia","en":"Crawl Before You Walk","d":"A terra strisci più veloce.","b":0,"m":5,"x":30,"y":25,"p":["downed_but_determined"]},{"id":"security_breach","n":"Violazione di sicurezza","en":"Security Breach","d":"Puoi forzare gli armadietti di sicurezza e aprire quelli già forzati da altri giocatori.","b":0,"m":1,"x":20,"y":15,"p":["proficient_pryer","speedy_mule","crawl_before_you_walk"],"g":"conditioning_0","pk":2,"nd":[30,40]},{"id":"weapon_bash","n":"Colpo con l'arma","en":"Weapon Bash","d":"Attacco corpo a corpo con l'arma che hai in mano.","b":0,"m":1,"x":25,"y":15,"p":["proficient_pryer","speedy_mule","crawl_before_you_walk"],"g":"conditioning_0","pk":2,"nd":[30,40]},{"id":"bull_rush","n":"Carica del toro","en":"Bull Rush","d":"Con l'arma riposta, correndo spingi via giocatori e ARC.","b":0,"m":1,"x":30,"y":15,"p":["proficient_pryer","speedy_mule","crawl_before_you_walk"],"g":"conditioning_0","pk":2,"nd":[30,40]},{"id":"youthful_lungs","n":"Polmoni giovani","en":"Youthful Lungs","d":"Più stamina massima.","b":1,"m":1,"x":50,"y":75,"p":[]},{"id":"sure_footed_scrambler","n":"Piede sicuro","en":"Sure-Footed Scrambler","d":"Correndo riesci a risalire più a lungo i pendii ripidi.","b":1,"m":5,"x":45,"y":65,"p":["youthful_lungs"]},{"id":"nimble_climber","n":"Scalatore agile","en":"Nimble Climber","d":"Ti arrampichi e scavalchi più in fretta.","b":1,"m":5,"x":55,"y":65,"p":["youthful_lungs"]},{"id":"ready_to_roll","n":"Pronto a rotolare","en":"Ready To Roll","d":"Quando cadi hai più tempo per la capriola di recupero.","b":1,"m":5,"x":45,"y":55,"p":["sure_footed_scrambler"]},{"id":"fight_or_flight","n":"Combatti o fuggi","en":"Fight Or Flight","d":"Quando vieni ferito in combattimento recuperi un po' di stamina (con tempo di ricarica).","b":1,"m":5,"x":55,"y":55,"p":["nimble_climber"]},{"id":"vault_spring","n":"Slancio","en":"Vault Spring","d":"Puoi saltare alla fine di uno scavalcamento.","b":1,"m":1,"x":47.5,"y":45,"p":["ready_to_roll","fight_or_flight"],"g":"mobility_3","pk":1,"nd":[10]},{"id":"vaults_on_vaults_on_vaults","n":"Scavalca senza sosta","en":"Vaults on Vaults on Vaults","d":"Scavalcare non costa più stamina.","b":1,"m":1,"x":52.5,"y":45,"p":["ready_to_roll","fight_or_flight"],"g":"mobility_3","pk":1,"nd":[10]},{"id":"marathon_runner","n":"Maratoneta","en":"Marathon Runner","d":"Muoverti costa meno stamina.","b":1,"m":5,"x":45,"y":35,"p":["vault_spring","vaults_on_vaults_on_vaults"]},{"id":"right_back_at_it","n":"Subito in piedi","en":"Right Back At It","d":"Ti rialzi prima dopo un atterraggio pesante.","b":1,"m":1,"x":50,"y":35,"p":["vault_spring","vaults_on_vaults_on_vaults"]},{"id":"effortless_roll","n":"Capriola leggera","en":"Effortless Roll","d":"Le capriole costano meno stamina.","b":1,"m":5,"x":55,"y":35,"p":["vault_spring","vaults_on_vaults_on_vaults"]},{"id":"swift_start","n":"Partenza a razzo","en":"Swift Start","d":"Lo scatto a inizio corsa dura di più.","b":1,"m":5,"x":45,"y":25,"p":["marathon_runner"]},{"id":"off_the_wall","n":"Salto dal muro","en":"Off The Wall","d":"Il salto dal muro va più lontano.","b":1,"m":5,"x":50,"y":25,"p":["right_back_at_it"]},{"id":"slip_and_slide","n":"Scivolata lunga","en":"Slip and Slide","d":"Scivoli più lontano e più veloce.","b":1,"m":5,"x":55,"y":25,"p":["effortless_roll"]},{"id":"sprinting_on_fumes","n":"Corsa a vuoto","en":"Sprinting On Fumes","d":"Mentre corri la stamina non si svuota mai del tutto. Qualsiasi azione o danno annulla l'effetto e poi ti serve un recupero (circa 5 secondi dopo 36 secondi di corsa).","b":1,"m":1,"x":45,"y":15,"p":["swift_start","off_the_wall","slip_and_slide"],"g":"mobility_0","pk":2,"nd":[30,40]},{"id":"wall_run","n":"Corsa sul muro","en":"Wall Run","d":"Correndo contro un muro ci sali per qualche passo.","b":1,"m":1,"x":50,"y":15,"p":["swift_start","off_the_wall","slip_and_slide"],"g":"mobility_0","pk":2,"nd":[30,40]},{"id":"in_the_flow","n":"Nel flusso","en":"In The Flow","d":"Concatenando mosse in corsa (es. dopo uno scavalcamento) vai più veloce e consumi meno stamina per poco tempo.","b":1,"m":1,"x":55,"y":15,"p":["swift_start","off_the_wall","slip_and_slide"],"g":"mobility_0","pk":2,"nd":[30,40]},{"id":"in_round_crafting","n":"Creazione sul campo","en":"In-Round Crafting","d":"Puoi creare oggetti in superficie: bende, siringa di adrenalina, ricarica scudo, granate leggere, fumogeno piccolo e altro.","b":2,"m":1,"x":75,"y":75,"p":[]},{"id":"sturdy_ankles","n":"Caviglie robuste","en":"Sturdy Ankles","d":"Meno danni dalle cadute non mortali.","b":2,"m":5,"x":70,"y":65,"p":["in_round_crafting"]},{"id":"looters_instincts","n":"Istinto del saccheggiatore","en":"Looter's Instincts","d":"Nei contenitori il loot si rivela più in fretta.","b":2,"m":5,"x":80,"y":65,"p":["in_round_crafting"]},{"id":"agile_croucher","n":"Accovacciato agile","en":"Agile Croucher","d":"Ti muovi più veloce da accovacciato.","b":2,"m":5,"x":70,"y":55,"p":["sturdy_ankles"]},{"id":"silent_scavenger","n":"Saccheggiatore silenzioso","en":"Silent Scavenger","d":"Fai meno rumore mentre saccheggi.","b":2,"m":5,"x":80,"y":55,"p":["looters_instincts"]},{"id":"quick_roll","n":"Capriola rapida","en":"Quick Roll","d":"Capriola più veloce e meno costosa, ma più corta.","b":2,"m":1,"x":72.5,"y":45,"p":["agile_croucher","silent_scavenger"],"g":"survival_3","pk":1,"nd":[10]},{"id":"minesweeper","n":"Sminatore","en":"Minesweeper","d":"Da vicino puoi disinnescare mine ed esplosivi piazzati.","b":2,"m":1,"x":77.5,"y":45,"p":["agile_croucher","silent_scavenger"],"g":"survival_3","pk":1,"nd":[10]},{"id":"traveling_tinkerer","n":"Artigiano viaggiatore","en":"Traveling Tinkerer","d":"Altri oggetti da creare sul campo: trappole a granata, bende alle erbe, chiave del portello Raider e altro. Sblocca anche le trappole al Banco da lavoro.","b":2,"m":1,"x":70,"y":35,"p":["quick_roll","minesweeper"]},{"id":"stylish_landing","n":"Atterraggio con stile","en":"Stylish Landing","d":"Puoi fare la capriola di recupero da più in alto.","b":2,"m":5,"x":75,"y":35,"p":["quick_roll","minesweeper"]},{"id":"gentle_pressure","n":"Pressione delicata","en":"Gentle Pressure","d":"Fai meno rumore quando forzi.","b":2,"m":5,"x":80,"y":35,"p":["quick_roll","minesweeper"]},{"id":"looters_luck","n":"Fortuna del saccheggiatore","en":"Looter's Luck","d":"Saccheggiando a volte si rivelano due oggetti alla volta.","b":2,"m":5,"x":70,"y":25,"p":["traveling_tinkerer"]},{"id":"turtle_crawl","n":"Guscio di tartaruga","en":"Turtle Crawl","d":"Quando sei a terra subisci meno danni.","b":2,"m":5,"x":75,"y":25,"p":["stylish_landing"]},{"id":"a_little_extra","n":"Un piccolo extra","en":"A Little Extra","d":"Ogni volta che forzi qualcosa ottieni 1–2 materiali.","b":2,"m":1,"x":80,"y":25,"p":["gentle_pressure"]},{"id":"road_warrior","n":"Guerriero della strada","en":"Road Warrior","d":"Più munizioni e celle energetiche ARC dagli ARC, e in partita ricicli senza perdite.","b":2,"m":1,"x":70,"y":15,"p":["looters_luck","turtle_crawl","a_little_extra"],"g":"survival_0","pk":2,"nd":[30,40]},{"id":"nomadic_crafting","n":"Creazione nomade","en":"Nomadic Crafting","d":"Crei sul campo molti più oggetti: munizioni di ogni tipo, granate a frammentazione, defibrillatore, teleferica.","b":2,"m":1,"x":75,"y":15,"p":["looters_luck","turtle_crawl","a_little_extra"],"g":"survival_0","pk":2,"nd":[30,40]},{"id":"field_repair","n":"Riparazione sul campo","en":"Field Repair","d":"In partita ripari armi, scudi e gadget fino al 30% di tenuta.","b":2,"m":1,"x":80,"y":15,"p":["looters_luck","turtle_crawl","a_little_extra"],"g":"survival_0","pk":2,"nd":[30,40]}];
 // ================= v30: ALBERO ABILITÀ (pianificatore) + «Ti serve ancora?»
 TABS.splice(TABS.findIndex(t=>t[0]==='profilo')+1,0,['abilita','Albero abilità']);
 PT.abilita=['Albero abilità','Prova le tue build prima di spendere i punti: tocca un\'abilità per aggiungere un punto, salva le build e passale agli amici con un codice.'];
 ICO.abilita='<circle cx="12" cy="19" r="2"/><circle cx="6" cy="9" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="12" cy="4" r="1.6"/><path d="M12 17v-4M12 13l-5-3M12 13l5-3M7 7.5l4-2.5M17 7.5l-4-2.5"/>';
 TOOLS.push('abilita');
-const SKB=[['Condizione fisica','#2fe08a'],['Mobilità','#f5c400'],['Sopravvivenza','#ff4b4b']];
+const SKB=[['Condizionamento','#2bef7a'],['Mobilità','#ffd21a'],['Sopravvivenza','#ff2a2a']];
 const SKX=[25,50,75];
 const SKI={};SKD.forEach((s,i)=>{s.i=i;SKI[s.id]=s});
 const SKS=Object.assign({cur:'',cap:76,saved:[],sel:null},LS('arc-db-skills',{}));
@@ -1703,6 +1929,142 @@ const _rp=RENDER.profilo;RENDER.profilo=function(){_rp();const g=X().querySelect
 @media(max-width:700px){.skdet{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));position:sticky}.sknode .skr{width:46px;height:46px}.sknode .skn{font-size:11px}.skbox{height:640px}}
 `;document.head.appendChild(st2)}
 window.SKT={SKP,SKD,SKS,skPreset,skTot,skBr,skOk,skSet,skCan,skEnc,skDec,get R(){return SKR},set R(v){SKR=v}};
+
+// ================= v39: CONSIGLIERE DI BUILD (armi, potenziamenti, modifiche, abilità, equipaggiamento)
+TABS.splice(TABS.findIndex(t=>t[0]==='abilita')+1,0,['consiglio','Consigliere di build']);
+PT.consiglio=['Consigliere di build','Dimmi come giochi: ti consiglio armi, potenziamenti, modifiche, abilità ed equipaggiamento, usando la classifica delle armi e l’albero abilità.'];
+ICO.consiglio='<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>';
+TOOLS.push('consiglio');if(window.NUTABS&&!NUTABS.includes('consiglio'))NUTABS.push('consiglio');
+const BA=Object.assign({st:'',rg:'media',own:false},LS('arc-db-advisor',{}));const basave=()=>SS('arc-db-advisor',{st:BA.st,rg:BA.rg,own:BA.own});
+const BST={pvp:['⚔️ Aggressivo (PvP)','Cerchi gli scontri con gli altri raider.'],furtivo:['🥷 Furtivo: loot e via','Eviti i combattimenti, fai loot e torni a casa.'],arc:['🤖 Caccia agli ARC','Combatti soprattutto contro gli ARC (Regina, Matriarca, Bastione…).'],supporto:['🛡️ Supporto squadra','Copri i compagni, rianimi, porti roba per tutti.']};
+const BRG={vicino:['Da vicino',["Fucile a pompa","Mitraglietta","Cannone a mano","Pistola"]],media:['Media distanza',["Fucile d'assalto","Fucile da battaglia","Mitragliatrice leggera","Mitraglietta"]],lontano:['Da lontano',["Fucile di precisione","Fucile da battaglia","Speciale"]]};
+const BTS={S:4,A:3,B:2,C:1};const BPEN={'Molto forte':3,'Forte':2,'Media':1,'Debole':0,'Molto debole':-1};
+const baFx=(w,k)=>((w.fx||[]).find(f=>f[0].startsWith(k))||[])[1]||'';
+const baHas=w=>!w.bp||!!own[w.bp];
+function baScore(w,st,rg,slot){if(w.amp||!w.t||w.t==='Arma')return -99;let s=(BTS[w.tier]||1.5)*2;const cls=BRG[rg][1],i=cls.indexOf(w.t);
+ if(slot===0)s+=i===0?4:i>0?3-i*.5:-3;
+ const pen=BPEN[baFx(w,'Penetrazione')]??0,kg=+w.kg||8;
+ if(st==='arc')s+=pen*2.2+(w.t==='Speciale'?2:0);
+ if(st==='pvp')s+=(['Fucile a pompa',"Fucile d'assalto",'Fucile da battaglia','Mitraglietta'].includes(w.t)?1.5:0)-(w.t==='Speciale'?2:0);
+ if(st==='furtivo')s+=(kg<=7?4:kg<=9?1:-3)+(['Pistola','Mitraglietta'].includes(w.t)?1:0);
+ if(st==='supporto')s+=(w.t==='Mitragliatrice leggera'?6.5:0)+(["Fucile d'assalto",'Fucile da battaglia'].includes(w.t)?1:0);
+ if(BA.own&&!baHas(w))s-=50;return s}
+function baPick(st,rg){const W=Object.values(D.items).filter(x=>x.k==='arma');const p1=W.map(w=>[w,baScore(w,st,rg,0)]).sort((a,b)=>b[1]-a[1]);const main=p1[0][0];
+ const rg2=rg==='vicino'?'media':rg==='lontano'?'vicino':(st==='arc'?'lontano':'vicino');
+ const p2=W.filter(w=>w.id!==main.id&&w.t!==main.t).map(w=>[w,baScore(w,st,rg2,0)+(st==='arc'&&w.t==='Speciale'?4:0)]).sort((a,b)=>b[1]-a[1]);
+ return {main,alt:p1.slice(1,4).filter(x=>x[1]>-20).map(x=>x[0]),sec:p2[0]&&p2[0][0],rg2}}
+function baMods(w){const nm=w.n.toLowerCase();return Object.values(D.items).filter(x=>x.t==='Modifica arma'&&/Compatibile con:/i.test(x.d||'')&&(x.d.split(/Compatibile con:/i)[1]||'').toLowerCase().split(/[,.]/).some(s=>s.trim()&&nm.startsWith(s.trim()))).sort((a,b)=>(b.n.match(/III|II|I$/)||[''])[0].length-(a.n.match(/III|II|I$/)||[''])[0].length)}
+function baBest(mods){const g={};mods.forEach(m=>{const k=m.n.replace(/\s+(I{1,3})$/,'');const lv=(m.n.match(/\s(I{1,3})$/)||['',''])[1].length;if(!g[k]||lv>g[k].lv)g[k]={m,lv}});return Object.values(g).map(x=>x.m)}
+const BSK={pvp:1,furtivo:0,arc:1,supporto:2};
+const BGEAR={pvp:['heavy_shield','combat_mk3_aggressive','Scudo pesante e potenziamento da combattimento: reggi gli scontri lunghi.'],furtivo:['light_shield','looting_mk3_survivor','Scudo leggero per restare veloce e un potenziamento da saccheggio per portare più roba.'],arc:['medium_shield','tactical_mk3_defensive','Scudo medio: equilibrio tra protezione e peso contro gli attacchi degli ARC.'],supporto:['medium_shield','tactical_mk3_revival','Scudo medio e potenziamento tattico per rianimare e curare i compagni.']};
+const BTIPS={pvp:['Entra in partita con munizioni per due ricariche complete in più.','Le granate e il fumo vincono più scontri della mira: portane sempre.','Su La Diga gli scontri sono nella zona centrale; in Città Sepolta tra i palazzi alti.'],furtivo:['Accovacciati vicino ai contenitori: il loot fa meno rumore.','Scegli uscite lontane dagli eventi in corso.','Porta uno zaino quasi vuoto e torna appena è pieno.'],arc:['Mira ai punti deboli (li trovi nella scheda di ogni ARC).','Contro Regina e Matriarca serve tutta la squadra: uno attira, gli altri sparano.','Porta trappole e granate a impulso per fermare gli ARC grossi.'],supporto:['Tieni sempre 2 kit di rianimazione e cure per tutti.','Stai dietro al compagno che apre la strada e copri i fianchi.','Usa la sezione Squadra per sapere cosa raccogliere per gli altri.']};
+const baCard=(w,lbl)=>w?`<button class="bacard" data-go="i-${toH(w.id)}">${pic(w.img)}<span><small>${lbl}</small><b>${esc(w.n)}</b><em>${esc(w.t)}${w.tier?' · fascia '+w.tier:''}${baFx(w,'Tipo di munizioni')?' · '+esc(baFx(w,'Tipo di munizioni')):''}</em>${w.bp&&!own[w.bp]?'<i class="bano">progetto da trovare</i>':''}</span></button>`:'';
+const baCost=c=>Object.entries(c||{}).map(([k,v])=>`${v}× ${esc((IT(k)||{}).n||nm(k))}`).join(', ');
+RENDER.consiglio=function(){let h='<div class="tool">';
+ h+=`<div class="tcard"><h3>1. Come giochi? <span class="nub inl">NUOVO</span></h3><div class="bagrid">${Object.entries(BST).map(([k,[n,d]])=>`<button class="baopt" data-bast="${k}" aria-pressed="${BA.st===k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ <h3 style="margin-top:14px">2. A che distanza ti piace combattere?</h3><div class="filters">${Object.entries(BRG).map(([k,[n]])=>`<button class="f" data-barg="${k}" aria-pressed="${BA.rg===k}">${n}</button>`).join('')}</div>
+ <h3 style="margin-top:14px">3. Quali armi?</h3><div class="filters"><button class="f" data-baown="0" aria-pressed="${!BA.own}">Tutte, anche da sbloccare</button><button class="f" data-baown="1" aria-pressed="${BA.own}">Solo quelle che posso già creare</button></div><p class="hint">«Posso già creare» usa i progetti che hai segnato in Progetti o nel tracker. Le armi senza progetto si creano sempre.</p></div>`;
+ if(!BA.st){X().innerHTML=h+`<div class="tcard"><p class="mut">Scegli come giochi e ti preparo la build.</p></div></div>`;return}
+ const P=baPick(BA.st,BA.rg),w=P.main,mods=baBest(baMods(w)).slice(0,5),sk=window.SKT&&SKT.SKP[BSK[BA.st]],g=BGEAR[BA.st];
+ h+=`<div class="tcard bares"><h3>La tua build: ${esc(BST[BA.st][0].replace(/^\S+\s/,''))} · ${esc(BRG[BA.rg][0].toLowerCase())}</h3>
+ <div class="bawpn">${baCard(w,'Arma principale')}${baCard(P.sec,'Arma secondaria')}</div>
+ ${w.why?`<p>💬 ${esc(w.why)}</p>`:''}${w.wh?`<p class="mut">📘 ${esc(w.wh)}</p>`:''}
+ <div class="tgrid2"><div><h4>🔧 Potenziamenti dell’arma</h4>${(w.up||[]).length?`<ol class="baup">${w.up.map(u=>`<li><b>Livello ${esc(u.lv)}</b>: ${baCost(u.c)}</li>`).join('')}</ol><p class="hint">Si fanno all’Armaiolo. Arriva almeno al livello III prima di usarla in raid importanti.</p>`:'<p class="mut">Questa arma non ha potenziamenti.</p>'}
+ ${(()=>{const a=Object.values(D.items).find(x=>x.amp&&x.n.startsWith(w.n));return a?`<p>⚡ Esiste la versione <button class="lnk" data-go="i-${toH(a.id)}">${esc(a.n)}</button>: ${a.amp.map(x=>esc(x.n)).join(', ')}.</p>`:''})()}</div>
+ <div><h4>🧩 Modifiche consigliate</h4>${mods.length?`<div class="chips">${mods.map(m=>`<button class="chip" data-go="i-${toH(m.id)}">${pic(m.img)} ${esc(m.n)}</button>`).join('')}</div>`:'<p class="mut">Nessuna modifica compatibile nei dati.</p>'}</div></div>
+ <div class="tgrid2"><div><h4>🎒 Equipaggiamento</h4><div class="chips">${[g[0],g[1]].map(id=>IT(id)).filter(Boolean).map(x=>`<button class="chip" data-go="i-${toH(x.id)}">${pic(x.img)} ${esc(x.n)}</button>`).join('')}</div><p class="hint">${esc(g[2])}</p></div>
+ <div><h4>🌳 Abilità</h4>${sk?`<p><b>${esc(sk[0])}</b>: ${esc(sk[1])}</p><button class="f" data-baskill="${BSK[BA.st]}">Apri questa build nell’Albero abilità</button>`:''}</div></div>
+ <h4>💡 Consigli</h4><ul>${BTIPS[BA.st].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ ${P.alt.length?`<h4>Alternative per l’arma principale</h4><div class="bawpn sm">${P.alt.map(x=>baCard(x,x.t)).join('')}</div>`:''}
+ <p class="hint">Basato sulla classifica delle armi del sito (fasce S, A, B, C) e sui dati della patch 2.9.0. È un punto di partenza: provala e cambiala come vuoi.</p></div>`;
+ X().innerHTML=h+'</div>'};
+document.addEventListener('click',ev=>{if(TAB!=='consiglio')return;const t=ev.target.closest('[data-bast],[data-barg],[data-baown],[data-baskill]');if(!t)return;const d=t.dataset;
+ if(d.bast){BA.st=d.bast}else if(d.barg){BA.rg=d.barg}else if('baown' in d){BA.own=d.baown==='1'}
+ else if(d.baskill){const P=SKT.SKP[+d.baskill];SKT.R=SKT.skPreset(P[2]);try{SKT.SKS.cur=SKT.skEnc(SKT.R);SKT.SKS.sel=null;SS('arc-db-skills',{cur:SKT.SKS.cur,cap:SKT.SKS.cap,saved:SKT.SKS.saved})}catch(e){}go('abilita',1);return}
+ basave();const y=scrollY;RENDER.consiglio();scrollTo(0,y)});
+window.BAT={baPick,baMods,baBest,BA};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.bagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.baopt{text-align:left;padding:12px 14px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;border-radius:3px;font:inherit}
+.baopt b{display:block;font:700 19px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.4px}.baopt small{color:var(--mut)}
+.baopt[aria-pressed=true]{background:#17111c;color:#f1e8d6;border-color:#17111c;box-shadow:inset 0 -4px 0 #f6c329}.baopt[aria-pressed=true] small{color:#cbbfae}:root:not([data-theme=light]) .baopt[aria-pressed=true]{background:#f6c329;color:#17111c;border-color:#f6c329;box-shadow:none}:root:not([data-theme=light]) .baopt[aria-pressed=true] small{color:#3a3040}
+.bawpn{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
+.bacard{position:relative;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line2);background:var(--panel2);padding:8px;cursor:pointer;color:var(--ink);font:inherit;border-radius:3px}
+.bacard img,.bacard .ph{width:96px;height:72px;object-fit:contain;flex:none;background:var(--itbg)!important;padding:4px}
+.bacard small{display:block;color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:1px}.bacard b{display:block;font:700 22px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}.bacard em{font-style:normal;color:var(--mut);font-size:13px}
+.bawpn.sm .bacard img,.bawpn.sm .bacard .ph{width:64px;height:48px}.bawpn.sm .bacard b{font-size:17px}
+.bano{display:inline-block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;background:#e5412d;color:#fff;padding:1px 6px;border-radius:2px}
+.bares h4{margin:14px 0 6px;font:700 17px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.baup{padding-left:20px;margin:0}.baup li{margin:3px 0}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+</style>`);
+
+// ================= v35: EVENTI E CONDIZIONI SU OGNI MAPPA (attivi e in arrivo, conto alla rovescia, avvisi per mappa)
+const MEVLOC={'locked-gate':{room:'varco_cancello'},'hidden-bunker':{room:'sp_bunker'},'launch-tower-loot':{zone:'Launch Towers'},'snowblind':{txt:'Rifugi della tempesta sparsi per la mappa: cerca nella neve le chiavi di override.'},'arc-frigate':{txt:'La Fregata arriva in volo: segui il rumore e i razzi di segnalazione.'}};
+const mkOf=n=>MAPEN[n]||'';
+const evOn=(x,k)=>{const mk=mkOf(x.m);return mk===k||(k==='stellab'&&mk==='stella')};
+const cdTxt=ms=>{if(ms<=0)return 'adesso';const m=Math.round(ms/6e4);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')};
+const hm2=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const dayLbl=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'oggi':d.toDateString()===new Date(n.getTime()+864e5).toDateString()?'domani':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})};
+function mevWhere(x,k){const L=MEVLOC[slug(x.c)];if(!L)return '';const m=D.maps.find(mm=>mm.k===k);
+ if(L.room){const r=(window.RSTATE?null:null,(D.rooms||[]).find(r=>r.id===L.room));return r?`<button class="chip" data-mevroom="${esc(r.id)}">📍 Dove: ${esc(r.n)}</button>`:''}
+ if(L.zone&&m){const i=m.z.findIndex(z=>z.n===L.zone);return i>=0?`<span class="mut">📍 Dove: zona ${i+1}, ${esc(L.zone)}</span>`:''}
+ return L.txt?`<span class="mut">📍 ${esc(L.txt)}</span>`:''}
+function mevBox(k){const now=Date.now();const L=EV.list.filter(x=>evOn(x,k)&&x.e>now);
+ if(!EV.list.length)return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa</b><span class="mut">${EV.err?'Orari non disponibili adesso.':'Scarico gli orari ufficiali…'}</span></div>`;
+ const cur=L.filter(x=>x.s<=now),nx=L.filter(x=>x.s>now).slice(0,5);
+ const bell=x=>{const key=x.c+'|'+x.m,on=TL.evfav.includes(key)||TL.evfav.includes(x.c);return `<button class="f sm mevbell${on?' on':''}" data-mevfav="${esc(key)}" title="${on?'Avviso attivo':'Avvisami quando arriva su questa mappa'}">${on?'🔔':'🔕'}</button>`};
+ const info=x=>{const i=D.events.find(e=>e.id===slug(x.c));return i};
+ const row=(x,live)=>{const i=info(x);return `<div class="mevr${live?' live':''}"><div class="mevt">${live?'<b class="liveb">IN CORSO</b>':`<b>${hm2(x.s)}</b><small>${dayLbl(x.s)}</small>`}</div><div class="mevb"><b>${i?`<a href="#c-${esc(i.id)}" data-go="c-${esc(i.id)}">${esc(evName(x.c))}</a>`:esc(evName(x.c))}</b>${i&&i.c==='Maggiore'?' <span class="tag">maggiore</span>':''}<small>${live?`finisce tra <span data-cd="${x.e}">${cdTxt(x.e-now)}</span> (alle ${hm2(x.e)})`:`inizia tra <span data-cd="${x.s}">${cdTxt(x.s-now)}</span> · dura ${cdTxt(x.e-x.s)}`}</small>${mevWhere(x,k)}</div>${bell(x)}</div>`};
+ return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa <span class="nub inl">NUOVO</span></b>${cur.length?cur.map(x=>row(x,1)).join(''):'<p class="mut" style="margin:4px 0">Adesso nessuna condizione speciale.</p>'}${nx.length?`<div class="mevnx">In arrivo</div>${nx.map(x=>row(x,0)).join('')}`:''}<p class="hint" style="margin:6px 0 0">Orari ufficiali Embark, ora italiana. 🔕 = tocca per avere un avviso quando arriva su questa mappa. <a href="#eventi" data-go="eventi">Tutti gli eventi</a></p></div>`}
+const _dmEv=detMap;detMap=function(m){let h=_dmEv(m);const i=h.indexOf('<div class="db">');const b=mevBox(m.k);return i>=0?h.slice(0,i+16)+b+h.slice(i+16):h+b};
+function mevCards(){if(!EV.list.length)return;const now=Date.now();document.querySelectorAll('#grid [data-go^="m-"],.mapcards [data-go^="m-"]').forEach(el=>{const k=el.dataset.go.slice(2);const cur=EV.list.filter(x=>evOn(x,k)&&x.s<=now&&x.e>now);const nx=EV.list.find(x=>evOn(x,k)&&x.s>now);
+ const txt=cur.length?`⚡ Ora: ${cur.map(x=>evName(x.c)).join(', ')}`:nx?`⏱ ${evName(nx.c)} tra ${cdTxt(nx.s-now)}`:'';let s=el.querySelector('.mevtag');if(!txt){if(s)s.remove();return}
+ if(!s){el.insertAdjacentHTML('beforeend','<span class="mevtag"></span>');s=el.querySelector('.mevtag')}s.textContent=txt;s.classList.toggle('now',!!cur.length)})}
+let _mvq=0;new MutationObserver(()=>{if(_mvq)return;_mvq=1;requestAnimationFrame(()=>{_mvq=0;mevCards()})}).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{const now=Date.now();document.querySelectorAll('[data-cd]').forEach(e=>{e.textContent=cdTxt(+e.dataset.cd-now)});mevCards();
+ if(SEL&&SEL.startsWith('m-')&&document.querySelector('.mapev [data-cd]')&&[...document.querySelectorAll('.mapev [data-cd]')].some(e=>+e.dataset.cd<now)){const st=$('#det').scrollTop;showDetail(SEL);$('#det').scrollTop=st}},30000);
+document.addEventListener('click',ev=>{const f=ev.target.closest('[data-mevfav]');if(f){ev.preventDefault();const key=f.dataset.mevfav,c=key.split('|')[0];let i=TL.evfav.indexOf(key),j=TL.evfav.indexOf(c);if(i>=0||j>=0){if(i>=0)TL.evfav.splice(i,1);j=TL.evfav.indexOf(c);if(j>=0)TL.evfav.splice(j,1)}else{TL.evfav.push(key);askNotif()}save('evfav');armAlerts();const st=$('#det').scrollTop;if(SEL)showDetail(SEL);$('#det').scrollTop=st;return}
+ const r=ev.target.closest('[data-mevroom]');if(r){ev.preventDefault();if(window.openRoom)openRoom(r.dataset.mevroom)}});
+setTimeout(()=>{if(D)loadEvents().then(()=>{if(SEL&&SEL.startsWith('m-')){const st=$('#det').scrollTop;showDetail(SEL);$('#det').scrollTop=st}mevCards()}).catch(()=>{})},2500);
+{const st6=document.createElement('style');st6.textContent=`
+.mapev{margin-top:14px;border-left:4px solid #ffb020}.mevr{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mevr:first-of-type{border-top:0}
+.mevt b{display:block;font:700 18px 'Barlow Condensed',sans-serif}.mevt small{opacity:.7}.mevb small{display:block;opacity:.8;margin-top:2px}.mevb .chip,.mevb .mut{display:inline-block;margin-top:4px;font-size:12px}
+.liveb{white-space:nowrap;background:#e2352b;color:#fff;font:800 11px Inter,sans-serif!important;padding:4px 6px;border-radius:6px;display:inline-block!important;animation:mevp 1.6s infinite}@keyframes mevp{50%{opacity:.55}}
+.mevr.live .mevb>b{color:#e2552b}.mevnx{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.mevbell{min-width:40px}.mevbell.on{background:#ffb020;border-color:#ffb020;color:#111}
+.mevtag{position:absolute;left:8px;right:8px;bottom:58px;z-index:2;background:rgba(10,14,30,.82);color:#fff;font:700 11.5px/1.25 Inter,sans-serif;padding:5px 7px;border-radius:7px;pointer-events:none;text-align:left}.mevtag.now{background:#e2352b}
+`;document.head.appendChild(st6)}
+
+// ---------- v36 AVVISI: inizio evento, suono, prossimi avvisi (Home + Eventi)
+const AL={start:LS('arc-db-evstart',true),snd:LS('arc-db-evsnd',true)};
+const alApp=()=>{for(const a of [window.ArcApp,window.arcApp])if(a&&(a.scheduleNotifications||a.notify))return a;return null};
+const alHM=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const alFavLbl=f=>{const [c,m]=f.split('|');return evName(c)+(m?' · '+mapName(m):' · tutte le mappe')};
+const alUp=()=>{const now=Date.now();return EV.list.filter(x=>x.e>now&&TL.evfav.some(f=>f===x.c||f===x.c+'|'+x.m))};
+function alBeep(){if(!AL.snd)return;try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.22,.44].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i===2?1180:880;g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.18);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.2)});setTimeout(()=>c.close(),1200)}catch(e){}}
+notify=function(title,body){alBeep();let sys=false;try{const a=alApp();if(a&&a.notify){a.notify(title,body);sys=true}else if('Notification' in window&&Notification.permission==='granted'){new Notification(title,{body});sys=true}}catch(e){}
+ const d=document.createElement('div');d.className='toast altoast';d.innerHTML=`<button class="alx" aria-label="Chiudi">✕</button><b>🔔 ${esc(title)}</b><br>${esc(body)}`;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),sys?12000:60000)};
+armAlerts=function(){TIMERS.forEach(clearTimeout);TIMERS=[];const now=Date.now(),lead=TL.lead*60e3;const L=[];
+ alUp().forEach(x=>{const where=`Su ${mapName(x.m)} alle ${alHM(x.s)}`;if(x.s-lead>now)L.push({at:x.s-lead,title:`${evName(x.c)} tra ${TL.lead} min`,body:where});if(AL.start&&x.s>now)L.push({at:x.s,title:`${evName(x.c)} è iniziato`,body:`Adesso su ${mapName(x.m)}, finisce alle ${alHM(x.e)}`})});
+ L.sort((x,y)=>x.at-y.at);const a=alApp();if(a&&a.scheduleNotifications){try{const r=a.scheduleNotifications(a===window.ArcApp?JSON.stringify(L.slice(0,40)):L.slice(0,40));return}catch(e){}}
+ L.forEach(n=>{const w=n.at-now;if(w>0&&w<2**31-1)TIMERS.push(setTimeout(()=>notify(n.title,n.body),w))})};
+function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
+function alBox(home){const fav=TL.evfav.length,lst=fav?alList(home?3:6):'';const bg=alApp()?'✅ L’app ti avvisa anche quando è chiusa.':'Gli avvisi arrivano finché il sito o l’app restano aperti (anche in secondo piano).';
+ return `<div class="tcard albox"><h3>🔔 ${home?'I tuoi prossimi avvisi':'Come ti avviso'} <span class="nub inl">NUOVO</span></h3>
+ ${home?'':`<div class="filters"><button class="f sm" data-alstart aria-pressed="${AL.start}">${AL.start?'✓':'○'} Anche quando inizia</button><button class="f sm" data-alsnd aria-pressed="${AL.snd}">${AL.snd?'🔊 Suono':'🔇 Senza suono'}</button><button class="f sm" data-ev-test>Prova</button></div>`}
+ ${fav?(lst?`<ul class="hl alul">${lst}</ul>`:'<p class="mut">Gli eventi che segui non sono in programma nelle prossime ore.</p>'):`<p class="mut">Non segui ancora nessun evento. Tocca 🔕 su un evento${home?' (qui sopra o nella scheda di una mappa)':''} e ti avviso ${TL.lead} min prima${AL.start?' e quando parte':''}.</p>`}
+ ${home?(fav?`<button class="f" data-tab="eventi">Gestisci avvisi</button>`:''):`<p class="hint">${bg}</p>`}</div>`}
+const _alEv=RENDER.eventi;RENDER.eventi=function(){_alEv();const x=X();const t=x.querySelector('.tool');if(!t)return;
+ x.querySelectorAll('.chip').forEach(ch=>{const b=ch.querySelector('[data-ev-fav]');if(b&&b.dataset.evFav)ch.firstChild.textContent='🔔 '+alFavLbl(b.dataset.evFav)+' '});
+ const c1=t.querySelector('.tcard');c1?c1.insertAdjacentHTML('afterend',alBox(false)):t.insertAdjacentHTML('afterbegin',alBox(false))};
+const _alHome=RENDER.home;RENDER.home=function(){_alHome();const x=X();const cards=[...x.querySelectorAll('.tcard')];const ev=cards.find(c=>/Eventi/.test((c.querySelector('h3')||{}).textContent||''));if(ev)ev.insertAdjacentHTML('afterend',alBox(true))};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-alstart],[data-alsnd],[data-mevopen]');if(!t)return;e.preventDefault();
+ if('alstart' in t.dataset){AL.start=!AL.start;SS('arc-db-evstart',AL.start);armAlerts();RENDER.eventi()}
+ else if('alsnd' in t.dataset){AL.snd=!AL.snd;SS('arc-db-evsnd',AL.snd);RENDER.eventi();if(AL.snd)alBeep()}
+ else{const k=MAPEN[t.dataset.mevopen]||t.dataset.mevopen;const m=D.maps.find(z=>z.k===k||z.k==='stella'&&k==='stellab');if(m)location.hash='#m-'+m.k}},true);
+window.ALT={AL,alBox,alFavLbl,alList};
+document.head.insertAdjacentHTML('beforeend',`<style>.altoast{cursor:pointer;padding-right:34px;animation:alin .3s ease}.altoast .alx{position:absolute;top:6px;right:8px;background:none;border:0;color:inherit;font-size:15px;cursor:pointer}@keyframes alin{from{transform:translateY(20px);opacity:0}}.albox .alrow{margin:4px 0}.albox .alrow b{display:inline-block;min-width:52px}.alul{margin:6px 0 10px}.albox a{color:inherit;font-weight:700;text-decoration:none}.albox a:hover{text-decoration:underline}</style>`);
 
 // ================= v33: «IL MIO TRACKER» INTEGRATO (niente ArcTracker obbligatorio)
 TABS.splice(TABS.findIndex(t=>t[0]==='spesa'),0,['tracker','Il mio tracker']);
@@ -1846,6 +2208,157 @@ if(location.hash==='#tracker')TAB='tracker';
 
 window.TKT={TK,TKR,tkPack,tkUnpack,raidStats,get RAIDS(){return RAIDS},set RAIDS(v){RAIDS=v}};
 
+// ================= v38: MODALITÀ SQUADRA (codici da scambiare in chat, niente server)
+TABS.splice(TABS.findIndex(t=>t[0]==='tracker')+1,0,['squadra','Squadra']);
+
+PT.squadra=['Squadra','Tu e i tuoi compagni vedete chi cerca cosa: progetti mancanti e materiali per missioni e rifugio. Vi scambiate un codice in chat (WhatsApp, Discord…): niente account, niente server.'];
+ICO.squadra='<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 14.2c2.9-.4 5.5 1.4 5.5 4.3"/>';
+TOOLS.push('squadra');
+if(window.NUTABS&&!NUTABS.includes('squadra'))NUTABS.push('squadra');
+const SQ=Object.assign({name:'',mates:[],map:'',sec:'progetti'},LS('arc-db-squad',{}));const sqsave=()=>SS('arc-db-squad',{name:SQ.name,mates:SQ.mates,map:SQ.map,sec:SQ.sec});
+const SQC=['#f6c329','#22a3cc','#e5412d','#4fb455'];
+function sqMine(){const m={};
+ D.quests.filter(qAvail).forEach(q=>Object.entries(q.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)}));
+ D.benches.forEach(b=>{const cur=TL.bench[b.id]||0;const l=b.lv.find(x=>x.lv===cur+1);if(l)Object.entries(l.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)})});
+ return {n:SQ.name||'Io',t:Date.now(),v:1,o:D.bps.filter(b=>own[b.id]).map(b=>b.id),m}}
+async function sqPack(){const txt=new TextEncoder().encode(JSON.stringify(sqMine()));
+ if(window.CompressionStream){try{const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return 'SQ1-'+btoa(s)}catch(e){}}
+ let s='';for(let i=0;i<txt.length;i+=8192)s+=String.fromCharCode(...txt.subarray(i,i+8192));return 'SQ0-'+btoa(s)}
+async function sqUnpack(c){c=String(c||'').trim().replace(/\s+/g,'');const m=c.match(/SQ([01])-([A-Za-z0-9+/=_-]+)/);if(!m)throw new Error('codice');let b=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'));let u=Uint8Array.from(b,ch=>ch.charCodeAt(0));
+ if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('gzip');u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+ const o=JSON.parse(new TextDecoder().decode(u));if(!o||!Array.isArray(o.o)||!o.m)throw new Error('vuoto');o.n=String(o.n||'Compagno').slice(0,24);return o}
+function sqTeam(){const me=sqMine();me.me=1;return [me,...SQ.mates.slice(0,3)].map((p,i)=>Object.assign({},p,{c:SQC[i%4],own:new Set(p.o)}))}
+const sqDot=p=>`<span class="sqd" style="--c:${p.c}">${esc(p.n)}</span>`;
+const sqAge=t=>{const h=Math.round((Date.now()-t)/36e5);return h<1?'adesso':h<24?h+' h fa':Math.round(h/24)+' g fa'};
+const onMap=(x,k)=>!k||!!(x&&x.z&&(x.z[k]||(k==='stella'&&x.z.stellab)));
+RENDER.squadra=function(){const T=sqTeam(),mk=SQ.map;let h='<div class="tool">';
+ h+=`<div class="tcard sqcard"><h3>👥 La tua squadra <span class="nub inl">NUOVO</span></h3>
+ <div class="sqrow"><label>Il tuo nome <input id="sqname" maxlength="24" value="${esc(SQ.name)}" placeholder="es. Gaurav"></label></div>
+ <div class="sqteam">${T.map(p=>`<div class="sqm" style="--c:${p.c}"><b>${esc(p.n)}${p.me?' (tu)':''}</b><small>${p.o.length}/${D.bps.length} progetti · ${Object.keys(p.m).length} materiali da cercare${p.me?'':' · codice di '+sqAge(p.t)}</small>${p.me?'':`<button class="x" data-sqdel="${esc(p.n)}" aria-label="Togli">✕</button>`}</div>`).join('')}</div>
+ <ol class="sqsteps"><li><b>Copia il tuo codice</b> e mandalo ai compagni in chat. <button class="f" data-sqcopy>📋 Copia il mio codice</button>${navigator.share?' <button class="f" data-sqshare>Condividi…</button>':''} <span class="mut" id="sqmsg">${SQ.msg||''}</span></li>
+ <li><b>Incolla qui il codice</b> di un compagno (arriva uguale dal suo sito o dalla sua app):<div class="skrow"><input id="sqin" placeholder="SQ1-…" autocomplete="off"><button class="f" data-sqadd>Aggiungi</button></div></li>
+ <li>Quando trovate un progetto o segnate una missione, <b>rimandatevi il codice</b>: si aggiorna da solo, non si duplica.</li></ol></div>`;
+ if(T.length<2){h+=`<div class="tcard"><p class="mut">Aggiungi il codice di almeno un compagno per vedere chi cerca cosa. Intanto vedi qui sotto cosa serve a te.</p></div>`}
+ h+=`<div class="filters sqmap"><span class="mut" style="align-self:center">Giochiamo su:</span><button class="f sm" data-sqmap="" aria-pressed="${!mk}">Tutte le mappe</button>${D.maps.filter(m=>m.k!=='stellab').map(m=>`<button class="f sm" data-sqmap="${m.k}" aria-pressed="${mk===m.k}">${esc(m.n.replace(/ A$/,''))}</button>`).join('')}</div>`;
+ h+=`<div class="filters"><button class="f" data-sqsec="progetti" aria-pressed="${SQ.sec==='progetti'}">📘 Progetti</button><button class="f" data-sqsec="materiali" aria-pressed="${SQ.sec==='materiali'}">🧰 Materiali</button><button class="f" data-sqsec="chi" aria-pressed="${SQ.sec==='chi'}">🎯 Chi prende cosa</button></div>`;
+ if(SQ.sec==='progetti'){const rows=D.bps.map(b=>({b,need:T.filter(p=>!p.own.has(b.id))})).filter(r=>r.need.length&&onMap(r.b,mk)).sort((a,b)=>b.need.length-a.need.length||a.b.n.localeCompare(b.b.n));
+  h+=`<div class="tcard"><h3>Progetti che mancano (${rows.length})</h3><p class="hint">Se in raid trovi un progetto che a te non serve, lascialo a chi ce l'ha in rosso. Prima quelli che mancano a più persone.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
+  <div class="sqlist">${rows.slice(0,150).map(r=>`<div class="sqi"><button class="sqn" data-go="p-${toH(r.b.id)}">${pic(r.b.img)}<span><b>${esc(r.b.n)}</b><small>${esc(r.b.m||'')}</small></span></button><div class="sqwho">${T.map(p=>`<span class="sqp ${p.own.has(r.b.id)?'ok':'no'}" style="--c:${p.c}" title="${esc(p.n)}">${p.own.has(r.b.id)?'✓':'✗'} ${esc(p.n)}</span>`).join('')}</div></div>`).join('')||'<p class="mut">Nessuno: avete tutto!</p>'}</div></div>`}
+ else if(SQ.sec==='materiali'){const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
+  const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{tot:r.per.reduce((a,b)=>a+b,0),cnt:r.per.filter(Boolean).length})).sort((a,b)=>b.cnt-a.cnt||b.tot-a.tot);
+  h+=`<div class="tcard"><h3>Materiali da cercare (${rows.length})</h3><p class="hint">Quanto serve a ognuno per le missioni aperte e il prossimo livello dei banchi. Totale = quanti pezzi raccogliere come squadra.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
+  <div class="sqtab"><div class="sqh"><span>Materiale</span>${T.map(p=>`<span style="color:${p.c}">${esc(p.n)}</span>`).join('')}<span>Totale</span></div>
+  ${rows.slice(0,120).map(r=>`<div class="sqtr"><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<b>${esc(r.it.n)}</b></button>${r.per.map((n,i)=>`<span class="${n?'':'mut'}">${n||'–'}</span>`).join('')}<span><b>${r.tot}</b></span></div>`).join('')||'<p class="mut">Niente da cercare.</p>'}</div></div>`}
+ else{const rows=sqSplit(T,mk);
+  h+=`<div class="tcard"><h3>Chi prende cosa${mk?' su '+esc(mapName(mk)||mk):''}</h3><p class="hint">Divisione automatica: ognuno raccoglie prima le cose che servono soprattutto a lui, quelle che servono a tutti vanno a chi ne ha meno da cercare. È un consiglio: poi dividete come volete.</p>
+  <div class="sqsplit">${T.map((p,i)=>`<div class="sqcol" style="--c:${p.c}"><h4>${esc(p.n)}</h4>${rows[i].length?`<ul>${rows[i].slice(0,12).map(r=>`<li><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<span>${esc(r.it.n)} <b>×${r.q}</b>${r.for.length>1?`<small>per ${r.for.map(x=>esc(x)).join(', ')}</small>`:''}</span></button></li>`).join('')}</ul>`:'<p class="mut">Niente di urgente.</p>'}</div>`).join('')}</div></div>`}
+ X().innerHTML=h+'</div>'};
+function sqSplit(T,mk){const load=T.map(()=>0),out=T.map(()=>[]);const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
+ const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{q:r.per.reduce((a,b)=>a+b,0),for:T.filter((p,i)=>r.per[i]).map(p=>p.n)})).sort((a,b)=>b.q-a.q);
+ rows.forEach(r=>{const need=r.per.map((n,i)=>[n,i]).filter(x=>x[0]);let i;if(need.length===1)i=need[0][1];else{i=need.map(x=>x[1]).sort((a,b)=>load[a]-load[b])[0]}load[i]+=r.q;out[i].push(r)});return out}
+async function sqAdd(c){try{const o=await sqUnpack(c);const me=(SQ.name||'Io').toLowerCase();if(o.n.toLowerCase()===me&&SQ.mates.length===0&&false)throw 0;
+ const i=SQ.mates.findIndex(p=>p.n.toLowerCase()===o.n.toLowerCase());if(i>=0)SQ.mates[i]=o;else{if(SQ.mates.length>=3)SQ.mates.shift();SQ.mates.push(o)}SQ.msg=`✓ ${esc(o.n)} ${i>=0?'aggiornato':'aggiunto'}`;sqsave()}
+ catch(e){SQ.msg='Codice non valido: fatti rimandare il codice intero (inizia con SQ1-).'}RENDER.squadra()}
+document.addEventListener('click',async ev=>{if(TAB!=='squadra')return;const t=ev.target.closest('[data-sqcopy],[data-sqshare],[data-sqadd],[data-sqdel],[data-sqmap],[data-sqsec]');if(!t)return;const d=t.dataset;
+ if('sqcopy' in d){const c=await sqPack();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=c;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  SQ.msg=ok?'✓ Copiato: incollalo nella chat della squadra.':'Non riesco a copiare: tieni premuto sul codice qui sotto.';RENDER.squadra();if(!ok){const m=$('#sqmsg');if(m)m.insertAdjacentHTML('afterend',`<textarea class="sqraw" readonly>${c}</textarea>`)}return}
+ if('sqshare' in d){const c=await sqPack();try{await navigator.share({text:'Il mio codice squadra Arc Raiders: '+c})}catch(e){}return}
+ if('sqadd' in d){const v=$('#sqin').value;if(v.trim())sqAdd(v);return}
+ if(d.sqdel){SQ.mates=SQ.mates.filter(p=>p.n!==d.sqdel);sqsave();RENDER.squadra();return}
+ if('sqmap' in d){SQ.map=d.sqmap;sqsave();RENDER.squadra();return}
+ if(d.sqsec){SQ.sec=d.sqsec;sqsave();RENDER.squadra();return}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='sqname'){SQ.name=e.target.value.trim().slice(0,24);sqsave();RENDER.squadra()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='sqin'){const v=e.target.value;if(v.trim())sqAdd(v)}});
+window.SQT={sqMine,sqPack,sqUnpack,sqAdd,sqSplit,sqTeam,SQ};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.sqrow input{font:inherit;padding:8px 10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:3px;margin-left:8px;width:200px;max-width:60%}
+.sqteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}
+.sqm{position:relative;border:1px solid var(--line2);border-left:6px solid var(--c);padding:10px 30px 10px 12px;background:var(--panel2)}
+.sqm b{display:block;font-family:"Barlow Condensed",Inter,sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.5px}.sqm small{color:var(--mut)}
+.sqm .x{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mut);cursor:pointer;font-size:15px}
+.sqsteps{padding-left:20px;margin:6px 0 0}.sqsteps li{margin:8px 0}.sqraw{width:100%;height:70px;font:12px monospace;margin-top:6px}
+.sqd{display:inline-block;padding:1px 7px;border-left:4px solid var(--c);background:var(--panel2);font-weight:700}
+.sqlist{display:grid;gap:6px}
+.sqi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.sqn{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
+.sqn img,.sqn .ph{width:40px;height:40px;flex:none;border-radius:3px;background:var(--itbg)!important;padding:3px}
+.sqn small{display:block;color:var(--mut);font-size:12px}
+.sqwho{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.sqp{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:2px;border-left:4px solid var(--c);white-space:nowrap}
+.sqp.ok{background:rgba(79,180,85,.16);color:var(--ink)}.sqp.no{background:rgba(229,65,45,.14);color:#c0301e}
+:root:not([data-theme=light]) .sqp.no{color:#ff8a7a}
+.sqtab{overflow-x:auto}.sqh,.sqtr{display:grid;grid-template-columns:minmax(180px,1fr) repeat(var(--n,4),70px);gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);text-align:center}
+.sqh{font:700 13px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}.sqh span:first-child,.sqtr .sqn{text-align:left}
+.sqsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sqcol{border-top:6px solid var(--c);background:var(--panel2);padding:10px 12px}.sqcol h4{margin:0 0 6px;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
+.sqcol ul{list-style:none;padding:0;margin:0}.sqcol li{padding:4px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.sqi{grid-template-columns:1fr}.sqwho{justify-content:flex-start}.sqh,.sqtr{grid-template-columns:minmax(140px,1fr) repeat(var(--n,4),48px)}}
+</style>`);
+
+// ================= v40: CALCOLATORE DEL RIFUGIO (cosa farmare prima e dove)
+TABS.splice(TABS.findIndex(t=>t[0]==='squadra')+1,0,['calcrif','Calcolatore rifugio']);
+PT.calcrif=['Calcolatore del rifugio','Segna a che livello sono i tuoi banchi e cosa hai in scorta: ti dico cosa farmare prima per il prossimo livello, quanto ne manca e dove trovarlo.'];
+ICO.calcrif='<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/><path d="M15 7.5V5h2.5v4.5"/>';
+TOOLS.push('calcrif');if(window.NUTABS&&!NUTABS.includes('calcrif'))NUTABS.push('calcrif');
+const CR=Object.assign({sel:{},inv:true},LS('arc-db-calcrif',{}));const crsave=()=>SS('arc-db-calcrif',{sel:CR.sel,inv:CR.inv});
+const crB=()=>D.benches.filter(b=>b.lv.length);
+const crBase=b=>{let n=0;for(const l of b.lv){if(l.rq&&Object.keys(l.rq).length)break;n=l.lv}return n};const crCur=b=>Math.max(TL.bench[b.id]||0,crBase(b));
+const crNext=b=>b.lv.find(l=>l.lv===crCur(b)+1);
+const crOn=b=>CR.sel[b.id]!==false;
+const crHave=id=>CR.inv?(TL.inv[id]||0):0;
+const RW={'Comune':1,'Non comune':2,'Raro':3,'Epico':4,'Leggendario':5};
+function crNeeds(){const m={};crB().filter(crOn).forEach(b=>{const l=crNext(b);if(!l||!l.rq)return;Object.entries(l.rq).forEach(([k,q])=>{(m[k]=m[k]||{id:k,q:0,by:[]});m[k].q+=+q;m[k].by.push([b,l.lv,+q])})});
+ return Object.values(m).map(x=>Object.assign(x,{it:IT(x.id),have:crHave(x.id)})).map(x=>Object.assign(x,{miss:Math.max(0,x.q-x.have)}))}
+function crScore(x){const r=RW[(x.it||{}).r]||2;return x.by.length*10+r*4+Math.min(x.miss,60)/6}
+function crWhere(it){if(!it)return '';const p=[];
+ if(it.z){const ms=Object.entries(it.z).filter(([k,v])=>v&&v.length).sort((a,b)=>b[1].length-a[1].length).slice(0,2);if(ms.length)p.push('📍 '+ms.map(([k,v])=>{const m=D.maps.find(x=>x.k===k);return m?`<b>${esc(m.n.replace(/ [AB]$/,''))}</b>: ${v.slice(0,2).map(i=>esc((m.z[i]||{}).n||'')).filter(Boolean).join(', ')}`:''}).filter(Boolean).join(' · '))}
+ if(it.ct&&it.ct.length)p.push('📦 '+it.ct.slice(0,3).map(i=>esc(D.cn[i]||'')).join(', '));
+ const bots=D.bots.filter(b=>(b.dr||[]).includes(it.id)).slice(0,3);if(bots.length)p.push('🤖 '+bots.map(b=>esc(b.n)).join(', '));
+ if(it.rf&&it.rf.length)p.push('♻️ ricicla '+it.rf.slice(0,2).map(([k,q])=>`${esc((IT(k)||{}).n||nm(k))} (${q})`).join(', '));
+ if(it.vd&&it.vd.length)p.push('🛒 da '+[...new Set(it.vd.map(v=>v.tr))].slice(0,2).map(esc).join(', '));
+ if(it.rc&&!p.length)p.push('🔨 si crea: '+Object.entries(it.rc).map(([k,q])=>`${q}× ${esc((IT(k)||{}).n||nm(k))}`).join(', '));
+ return p.join('<br>')}
+function crBench(b){const l=crNext(b),cur=crCur(b),max=b.lv[b.lv.length-1].lv;let tot=0,ok=0;
+ if(l&&l.rq)Object.entries(l.rq).forEach(([k,q])=>{tot+=+q;ok+=Math.min(+q,crHave(k))});const pc=tot?Math.round(ok/tot*100):100;
+ return `<div class="crb${crOn(b)?'':' off'}"><div class="crbh"><label><input type="checkbox" data-crsel="${b.id}" ${crOn(b)?'checked':''}> <b>${esc(b.n)}</b></label>
+ <span class="crlv"><button class="f sm" data-crlv="${b.id}" data-d="-1" ${cur>crBase(b)?'':'disabled'}>−</button> liv. <b>${cur}</b>/${max} <button class="f sm" data-crlv="${b.id}" data-d="1" ${cur<max?'':'disabled'}>+</button></span></div>
+ ${l?`<div class="crbar"><i style="width:${pc}%"></i></div><small>Per il livello ${l.lv}: ${Object.entries(l.rq||{}).map(([k,q])=>{const h=crHave(k);return `<span class="${h>=q?'crok':''}">${Math.min(h,q)}/${q} ${esc((IT(k)||{}).n||nm(k))}</span>`}).join(' · ')||'niente'}${l.un&&l.un.length?` · sblocca ${l.un.length} ricette`:''}</small>`:'<small class="crok">✓ Al massimo</small>'}</div>`}
+RENDER.calcrif=function(){const N=crNeeds().filter(x=>x.miss>0).sort((a,b)=>crScore(b)-crScore(a));const done=crNeeds().filter(x=>x.miss===0);
+ const ready=crB().filter(b=>{const l=crNext(b);return l&&l.rq&&Object.entries(l.rq).every(([k,q])=>crHave(k)>=q)});
+ const close=crB().filter(crOn).map(b=>{const l=crNext(b);if(!l||!l.rq)return null;let m=0;Object.entries(l.rq).forEach(([k,q])=>m+=Math.max(0,q-crHave(k)));return [b,m,l]}).filter(x=>x&&x[1]>0).sort((a,b)=>a[1]-b[1]);
+ let h=`<div class="tool"><div class="tcard"><h3>🏠 I tuoi banchi <span class="nub inl">NUOVO</span></h3><p class="hint">Tocca − e + per segnare il livello di ogni banco (è lo stesso del tracker). Togli la spunta ai banchi che non ti interessano adesso.</p>
+ <div class="filters"><button class="f sm" data-crinv="1" aria-pressed="${CR.inv}">Conta la mia scorta</button><button class="f sm" data-crinv="0" aria-pressed="${!CR.inv}">Non contarla</button><button class="f sm" data-go="tracker">Segna la scorta nel tracker</button></div>
+ <div class="crgrid">${crB().map(crBench).join('')}</div></div>`;
+ if(ready.length)h+=`<div class="tcard crready"><h3>✅ Puoi già migliorare</h3><p>${ready.map(b=>`<b>${esc(b.n)}</b> al livello ${crNext(b).lv}`).join(' · ')}: vai al rifugio e fallo!</p></div>`;
+ if(close.length)h+=`<div class="tcard"><h3>🎯 Il più vicino</h3><p><b>${esc(close[0][0].n)}</b> al livello ${close[0][2].lv}: ti mancano ${close[0][1]} pezzi in tutto.${close[1]?` Poi <b>${esc(close[1][0].n)}</b> (${close[1][1]} pezzi).`:''}</p></div>`;
+ h+=`<div class="tcard"><h3>⛏️ Cosa farmare prima (${N.length})</h3><p class="hint">In cima le cose che servono a più banchi e le più rare. Tocca un materiale per la scheda completa con mappa.</p>
+ ${N.length?`<div class="crlist">${N.slice(0,40).map((x,i)=>`<div class="crrow"><span class="crn">${i+1}</span><button class="sqn" data-go="i-${toH(x.id)}">${pic(x.it&&x.it.img)}<span><b>${esc((x.it||{}).n||nm(x.id))}</b><small>mancano <b>${x.miss}</b>${x.have?` (ne hai ${x.have})`:''} · per ${x.by.map(([b,lv,q])=>`${esc(b.n)} ${lv} (${q})`).join(', ')}</small></span></button><div class="crw">${crWhere(x.it)}</div></div>`).join('')}</div>`:'<p class="mut">Niente da farmare per i banchi scelti. 🎉</p>'}
+ ${done.length?`<p class="hint">Già a posto: ${done.map(x=>esc((x.it||{}).n||nm(x.id))).join(', ')}.</p>`:''}
+ ${N.length?`<p><button class="f" data-crraid>🗺️ Preparami il raid per questi materiali</button></p>`:''}</div>`;
+ X().innerHTML=h+'</div>'};
+document.addEventListener('click',ev=>{if(TAB!=='calcrif')return;const t=ev.target.closest('[data-crlv],[data-crinv],[data-crraid]');if(!t)return;const d=t.dataset;
+ if(d.crlv){const b=D.benches.find(x=>x.id===d.crlv),max=b.lv[b.lv.length-1].lv;TL.bench[b.id]=Math.max(0,Math.min(max,crCur(b)+ +d.d));save('bench')}
+ else if(d.crinv){CR.inv=d.crinv==='1';crsave()}
+ else if('crraid' in d){const N=crNeeds().filter(x=>x.miss>0).sort((a,b)=>crScore(b)-crScore(a)).slice(0,6);TL.raid.t=N.map(x=>x.id);save('raid');go('raid',1);return}
+ const y=scrollY;RENDER.calcrif();scrollTo(0,y)});
+document.addEventListener('change',e=>{const t=e.target;if(TAB!=='calcrif'||!t.dataset||!t.dataset.crsel)return;CR.sel[t.dataset.crsel]=t.checked;crsave();const y=scrollY;RENDER.calcrif();scrollTo(0,y)});
+window.CRT={crNeeds,crWhere,CR};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.crgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:10px}
+.crb{border:1px solid var(--line2);background:var(--panel2);padding:10px 12px;border-radius:3px}.crb.off{opacity:.55}
+.crbh{display:flex;justify-content:space-between;align-items:center;gap:8px}.crbh label{cursor:pointer}.crbh b{font:700 18px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
+.crlv{white-space:nowrap}.crlv .f{min-width:30px;padding:0 6px}
+.crbar{height:6px;background:var(--line);margin:8px 0 6px}.crbar i{display:block;height:100%;background:linear-gradient(90deg,#f28a1f,#f6c329)}
+.crb small{color:var(--mut);line-height:1.5}.crok{color:#2f8a3a!important;font-weight:700}:root:not([data-theme=light]) .crok{color:#7fd18a!important}
+.crready{border-left:6px solid #4fb455!important}
+.crlist{display:grid;gap:0}
+.crrow{display:grid;grid-template-columns:30px minmax(0,1.1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.crn{font:700 22px "Barlow Condensed",Inter,sans-serif;color:var(--mut);text-align:center}
+.crw{font-size:13px;color:var(--mut);line-height:1.5}.crw b{color:var(--ink)}
+@media(max-width:700px){.crrow{grid-template-columns:26px 1fr}.crw{grid-column:2}}
+</style>`);
+
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
 const NUV='2.9.0',NUD='8 dicembre 2026';
 let NUH=null;
@@ -1855,7 +2368,9 @@ function nuSet(){if(NUH||!D)return NUH;NUH=new Map();
  D.maps.forEach(m=>{if(m.nu)NUH.set('m-'+m.k,['mappa',m.n])});
  D.events.forEach(e=>{if(e.nu)NUH.set('c-'+e.id,['condizione',e.n])});
  return NUH}
-function nuDeco(root){const S=nuSet();if(!S||!S.size)return;
+const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita','eventi','squadra','consiglio','calcrif','guide']);
+function nuTabs(){NUTABS.forEach(k=>{const b=document.querySelector(`#tabs [data-tab="${k}"]`);if(b&&!b.querySelector('.nub'))b.insertAdjacentHTML('beforeend','<span class="nub inl tabnu">NUOVO</span>')})}
+function nuDeco(root){nuTabs();const S=nuSet();if(!S||!S.size)return;
  (root||document).querySelectorAll('[data-go]').forEach(el=>{if(!S.has(el.dataset.go)||el.classList.contains('isnu')||el.closest('.nucard,.tabs'))return;el.classList.add('isnu');
   el.insertAdjacentHTML('beforeend',`<span class="nub" title="Cambiato con l'aggiornamento ${NUV}">NUOVO ${NUV}</span>`)})}
 let _nuq=0;new MutationObserver(()=>{if(_nuq)return;_nuq=1;requestAnimationFrame(()=>{_nuq=0;nuDeco(document)})}).observe(document.body,{childList:true,subtree:true});
@@ -1877,6 +2392,7 @@ const _rf3=renderFilters;renderFilters=function(){_rf3();if(TAB==='novita'&&!$('
 .t.isnu{outline:3px solid #ff3d6e;outline-offset:-3px}.chip.isnu{border-color:#ff3d6e!important}
 .nubar{margin-top:14px;border:2px solid #ff3d6e;background:rgba(255,61,110,.10);border-radius:12px;padding:10px 14px;color:var(--ink)}.nubar b{color:#ff3d6e}.nubar p{margin:6px 0 0}
 .nucard{border:2px solid #ff3d6e!important}.nucard h3 small{font-weight:600;opacity:.7;font-size:.75em;margin-left:6px}.nug{margin:10px 0}.nug>b{display:block;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.tabs .tabnu{margin-left:auto;margin-right:4px;font-size:9px;padding:3px 5px}.tabs .tabnu+.n{margin-left:0}
 .chip.nuc{border-color:#ff3d6e}.rcard.isnu{border:2px solid #ff3d6e}.rnub{position:static;display:inline-block;margin-bottom:6px}
 `;document.head.appendChild(st3)}
 
@@ -1957,6 +2473,52 @@ const fms=document.createElement('style');fms.textContent=`
 #fmv .fmh{display:block;margin-top:4px;color:#8f97b3;font-size:12px}
 @media(max-width:700px){#fmv .fmt{font-size:18px}#fmv .fmb button{padding:0 10px}#fmv .fmb [data-fm=fit]{display:none}#fmv .fmbot .mt{flex-wrap:nowrap;overflow-x:auto}#fmv .fmbot .mt button{flex:none}#fmv .fmh{display:none}}
 `;document.head.appendChild(fms);
+
+// ================= v42: MENU IN ALTO COME NEL GIOCO (gruppi a pillola + sottomenu), tasto ESC Indietro
+const GNL={'Inizio':'Home','Assistente':'Chiedi','Aggiornamenti':'Novità'};
+function gnGroups(){const G=[];let cur=null;TABS.forEach(([k,l])=>{if(GRP[k]||!cur){cur={n:GRP[k]||'',tabs:[]};G.push(cur)}cur.tabs.push([k,l])});G.forEach(g=>{g.lbl=g.tabs.length===1?g.tabs[0][1]:(GNL[g.n]||g.n)});return G}
+const GNLAST=LS('arc-db-gnlast',{});
+function gnRender(){const side=document.querySelector('.side');if(!side)return;let top=document.getElementById('gnav'),sub=document.getElementById('gsub');
+ if(!top){top=document.createElement('nav');top.id='gnav';top.setAttribute('aria-label','Menu');side.querySelector('.brand').after(top)}
+ if(!sub){sub=document.createElement('nav');sub.id='gsub';sub.setAttribute('aria-label','Sottomenu');side.appendChild(sub)}
+ const G=gnGroups(),srch=$('#q').value.trim(),cg=G.find(g=>g.tabs.some(t=>t[0]===TAB));
+ const nu=k=>window.NUTABS&&NUTABS.includes(k);
+ top.innerHTML=G.map(g=>`<button data-gng="${esc(g.tabs[0][0])}" class="${g===cg&&!srch?'on':''}">${esc(g.lbl)}${g.tabs.some(t=>nu(t[0]))?'<i class="gnd"></i>':''}</button>`).join('');
+ sub.innerHTML=cg&&cg.tabs.length>1?cg.tabs.map(([k,l])=>{const n=tabCount(k);return `<button data-tab="${k}" class="${k===TAB&&!srch?'on':''}"><svg viewBox="0 0 24 24">${ICO[k]||''}</svg>${esc(l)}${n?`<span class="n">${n}</span>`:''}${nu(k)?'<span class="nub inl">NUOVO</span>':''}</button>`}).join(''):'';
+ sub.hidden=!sub.innerHTML;if(cg)GNLAST[cg.tabs[0][0]]=TAB}
+const _rtG=renderTabs;renderTabs=function(){_rtG();try{gnRender()}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gng]');if(!b)return;const G=gnGroups(),g=G.find(x=>x.tabs[0][0]===b.dataset.gng);if(!g)return;const last=GNLAST[g.tabs[0][0]];SS('arc-db-gnlast',GNLAST);go(last&&g.tabs.some(t=>t[0]===last)?last:g.tabs[0][0],1)});
+// tasto in basso «ESC Indietro» come nel gioco
+(function(){const d=document.createElement('button');d.id='eschint';d.innerHTML='<kbd>ESC</kbd> INDIETRO';d.onclick=()=>{const b=document.getElementById('backbtn');if(b)b.click()};document.body.appendChild(d);
+ const upd=()=>{d.hidden=TAB==='home'&&!SEL&&!document.querySelector('#fmv.on')};upd();['popstate','hashchange','click'].forEach(ev=>addEventListener(ev,()=>setTimeout(upd,30)))})();
+document.head.insertAdjacentHTML('beforeend',`<style>
+#gnav,#gsub,#eschint{display:none}
+@media(min-width:701px){
+:root[data-pal=arc] .app{grid-template-columns:minmax(0,1fr)!important}
+:root[data-pal=arc] .app .side{position:sticky!important;top:0;z-index:20;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px!important;border:0!important;overflow:visible!important}
+:root[data-pal=arc] .side::after{display:none}
+:root[data-pal=arc] .side #tabs,:root[data-pal=arc] .side .foot{display:none!important}
+:root[data-pal=arc] .side .brand{margin:0!important;padding:0!important}
+:root[data-pal=arc] .side .brand small{display:none}
+:root[data-pal=arc] #gnav{display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center}
+:root[data-pal=arc] #gnav button{position:relative;background:none;border:0;color:#d9dbe3;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;cursor:pointer}
+:root[data-pal=arc] #gnav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+:root[data-pal=arc] #gnav button.on{color:#fff;box-shadow:inset 0 0 0 2px #f1ece0}
+:root[data-pal=arc] #gnav .gnd{position:absolute;left:50%;bottom:-7px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd21a;box-shadow:0 0 0 2px #07090c,0 0 8px #ffd21a}
+:root[data-pal=arc] #gsub{display:flex;flex-basis:100%;flex-wrap:wrap;gap:6px;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,.08)}
+:root[data-pal=arc] #gsub[hidden]{display:none}
+:root[data-pal=arc] #gsub button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9ccd6;font:600 14.5px "Barlow Condensed",Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:5px 14px;border-radius:999px;cursor:pointer}
+:root[data-pal=arc] #gsub button:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+:root[data-pal=arc] #gsub button.on{color:#fff;background:transparent;border:2px solid #f1ece0;padding:4px 13px}
+:root[data-pal=arc] #gsub svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+:root[data-pal=arc] #gsub .n{color:#8f97a8;font-size:13px}
+:root[data-pal=arc] #gsub .nub{font-size:10px;padding:1px 5px}
+:root[data-pal=arc] .bar{position:static!important}
+:root[data-pal=arc] #eschint{display:flex;position:fixed;left:18px;bottom:16px;z-index:25;align-items:center;gap:8px;background:rgba(7,9,12,.85);color:#e8e9ee;border:0;border-radius:999px;padding:6px 14px 6px 6px;font:600 15px "Barlow Condensed",Inter,sans-serif;letter-spacing:1px;cursor:pointer}
+:root[data-pal=arc] #eschint[hidden]{display:none}
+:root[data-pal=arc] #eschint kbd{background:#3a404f;color:#fff;border-radius:4px;padding:2px 7px;font:700 14px Inter,sans-serif}
+}
+</style>`);
 
 })();
 

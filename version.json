@@ -1,9 +1,9 @@
 {
- "contenuti": 21,
- "app": 2,
+ "contenuti": 29,
+ "app": 3,
  "data": "2026-12-08",
- "note": "Arriva «Leggi dal gioco» per l'app Windows: aggiorna anche l'app quando te lo chiede.",
- "note_app": "Nuova app Windows 1.2: «Leggi dal gioco». Apri Collezioni → Progetti nel gioco, premi Ctrl+Alt+P e i progetti che hai si segnano da soli. Fa solo una foto dello schermo, non tocca il gioco.",
+ "note": "«Leggi dal gioco» nell'app Windows 1.3: ora legge anche Officina e Missioni.",
+ "note_app": "App 1.2: avvisi degli eventi anche ad app chiusa (notifiche del telefono e di Windows), nuovi colori e icona Arc Raiders.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
  "file": [
@@ -17,6 +17,7 @@
   "fonts/inter-latin-500-normal.woff2",
   "fonts/inter-latin-600-normal.woff2",
   "fonts/inter-latin-700-normal.woff2",
+  "guide-foto.json",
   "immagini-1.json",
   "immagini-2.json",
   "immagini-3.json",
@@ -33,5 +34,6 @@
   "mappe/varco.jpg",
   "schermo.js"
  ],
- "app_windows": 3
+ "app_windows": 4,
+ "note_app_windows": "App Windows 1.3: «Leggi dal gioco». Nel gioco apri Collezioni → Progetti, Officina o Gioca (Missioni) e premi Ctrl+Alt+P: segno tutto da solo. Fa solo una foto dello schermo, non tocca il gioco."
 }
