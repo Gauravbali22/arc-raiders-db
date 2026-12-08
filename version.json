@@ -1,8 +1,8 @@
 {
- "contenuti": 6,
+ "contenuti": 7,
  "app": 1,
  "data": "2026-12-08",
- "note": "Piano del raid sistemato per gli oggetti lasciati dagli ARC; fonti aggiornate.",
+ "note": "Nuova Home come schermata d'apertura; «Chiedi» capisce meglio le domande.",
  "note_app": "",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",

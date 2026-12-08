@@ -560,7 +560,7 @@ function ansItem(e,q){const g=x=>`<button class="chip" data-go="i-${toH(x)}">${p
   if(e.dr)h+=`<p>🤖 Lo lasciano: ${e.dr.map(id=>{const bb=D.bots.find(x=>x.id===id);return bb?`<button class="chip" data-go="b-${toH(id)}">${pic(bb.img)} ${esc(bb.n)}</button>`:''}).join(' ')}</p>`;
   if(e.rf)h+=`<p>♻️ Lo ottieni anche riciclando: ${e.rf.slice(0,6).map(([k,q2])=>g(k)).join(' ')}</p>`;
   if(e.qr)h+=`<p>🎁 Te lo danno anche delle missioni.</p>`;
-  if(e.amp)h+=`<p>⚡ ${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
+  if(e.amp)h+=`<p>⚡ ${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh&&e.nw&&e.d)h+=`<p>${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
   if((e.z&&Object.keys(e.z).length)||e.c||e.ct)map=true}
  if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b> al ${esc(e.b||'banco')}${e.bl?' livello '+esc(e.bl):''} con: </p>${chipsOf(e.rc)}`;
  else if(want.includes('crea')&&e.nw)h+=`<p>La ricetta di questo oggetto nuovo non è ancora nei dati pubblici.</p>`;
@@ -942,6 +942,9 @@ fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
 
 
 
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1137,7 +1140,8 @@ const EV={list:[],t:0,src:'',err:''};window.EV=EV;
 const EVURL='https://raw.githubusercontent.com/Gauravbali22/arc-raiders-db/main/eventi.json';
 const MAPEN={'Dam Battlegrounds':'diga','Dam Battleground':'diga','Buried City':'citta','The Blue Gate':'varco','Blue Gate':'varco','Spaceport':'spazioporto','The Spaceport':'spazioporto','Riven Tides':'spezzamarea','Stella Montis':'stella','Pendola Pass':'pendola'};
 const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function evName(n){const e=D.events.find(x=>x.id===slug(n));return e?e.n:n}
+const EVIT={'arc-frigate':'Fregata ARC','close-scrutiny':'Controllo ravvicinato','lush-blooms':'Fioritura rigogliosa','prospecting-probes':'Sonde di prospezione','redirection':'Reindirizzamento','ceasefire':'Cessate il fuoco'};
+function evName(n){const e=D.events.find(x=>x.id===slug(n));return e?e.n:(EVIT[slug(n)]||n)}
 function mapName(n){const k=MAPEN[n];const m=k&&D.maps.find(x=>x.k===k);return m?m.n.replace(' A',''):n}
 async function netJSON(url,headers){if(window.ArcApp&&typeof window.ArcApp.httpGet==='function'){const r=await window.ArcApp.httpGet(url,JSON.stringify(headers||{}));if(!r||r.status<200||r.status>=300)throw new Error('HTTP '+(r&&r.status));return typeof r.body==='string'?JSON.parse(r.body):r.body}
  const r=await fetch(url,{headers:headers||{},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -1267,6 +1271,144 @@ const st=document.createElement('style');st.textContent=`
 document.head.appendChild(st);
 // controlla gli eventi ogni 10 minuti anche se non sei nella scheda (per gli avvisi)
 setTimeout(()=>{if(TL.evfav.length)loadEvents()},4000);setInterval(()=>{if(TL.evfav.length)loadEvents()},10*60e3);
+// ================= v24: PAGINA PRINCIPALE + «Chiedi» più tollerante
+TABS.unshift(['home','Home']);GRP.home='Inizio';if(GRP.chiedi)GRP.chiedi='Assistente';
+PT.home=['Ciao, Raider','Da qui parti sempre: cerca, chiedi, guarda gli eventi e i tuoi progressi.'];
+ICO.home='<path d="m3 11 9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>';
+TOOLS.push('home');
+TAB='home';
+// all'apertura si parte sempre dalla Home (i link diretti a una scheda restano validi)
+if(!location.hash||TABS.some(t=>t[0]===location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search+'#home');
+document.addEventListener('click',ev=>{const b=ev.target.closest('.brand');if(b){$('#q').value='';go('home',1)}});
+
+const TIPS=['In squadra: uno porta un\'arma a distanza (Renegade o Tempesta), uno una ravvicinata (Vulcano o Dolabra).',
+'Prima di uscire controlla la Lista della spesa: il Piano del raid ti porta dove trovi quello che ti manca.',
+'Gli ARC volanti hanno i propulsori senza corazza: mira lì.',
+'Con un evento come il Raid notturno escono più progetti: guarda gli orari nella sezione Eventi.',
+'A fine raid usa «Valore dello zaino»: ti dice cosa tenere, riciclare o vendere.',
+'Le armi amplificate si fanno col Modulo di amplificazione: la Fregata ARC è l\'unica che li lascia.',
+'Se un oggetto non ha zone, il Piano del raid ti dice quali ARC lo lasciano su quella mappa.',
+'Puoi collegare ArcTracker nel tuo profilo: segna progetti e missioni in automatico.'];
+const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const MKEY=m=>MAPEN[m]||Object.keys(MN).find(k=>MN[k]===m);
+let HOMEEV=0;
+RENDER.home=function(){
+ if(!EV.t&&!HOMEEV){HOMEEV=1;loadEvents().then(()=>{if(TAB==='home'&&!$('#q').value.trim())RENDER.home()})}
+ const nb=D.bps.filter(b=>own[b.id]).length,nq=D.quests.filter(q=>doneQ[q.id]).length;
+ const tot=totals();const nMiss=Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k]).length;
+ const now=Date.now();const cur=EV.list.filter(x=>x.s<=now&&x.e>now),nx=EV.list.filter(x=>x.s>now);
+ const fav=nx.filter(x=>TL.evfav.some(f=>f===x.c||f===x.c+'|'+x.m));
+ const evRow=x=>`<li><b>${esc(evName(x.c))}</b> · ${esc(MN[MKEY(x.m)]||x.m)} <span class="mut">${x.s<=now?'fino alle '+hm(x.e):'alle '+hm(x.s)}</span></li>`;
+ const tmp=document.createElement('div');tmp.innerHTML=NEWS;const news=[...tmp.querySelectorAll('.nw')].slice(0,3).map(n=>`<li><b>${esc(n.querySelector('b')?.textContent||'')}</b><br><small>${esc((n.querySelector('p')?.textContent||'').slice(0,140))}…</small></li>`).join('');
+ const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+ const bar=(a,b)=>`<div class="hbar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div>`;
+ const SKIP=['home'];
+ let h=`<div class="tool home">
+ <div class="hhero"><form id="hask" autocomplete="off"><input id="haskq" placeholder="Chiedimi qualcosa… es. dove trovo le batterie?" aria-label="Domanda"><button type="submit">Chiedi</button></form>
+ <div class="sugg">${['Dove trovo le batterie?','Qual è l\'arma migliore?','Cosa lascia la Vespa?','Cosa serve per l\'Armaiolo 3?'].map(s=>`<button class="chip" data-hask="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+ <div class="hstats">
+  <button class="hst" data-tab="progetti"><small>Progetti</small><b>${nb}<span>/${D.bps.length}</span></b>${bar(nb,D.bps.length)}</button>
+  <button class="hst" data-tab="missioni"><small>Missioni</small><b>${nq}<span>/${D.quests.length}</span></b>${bar(nq,D.quests.length)}</button>
+  <button class="hst" data-tab="spesa"><small>Lista della spesa</small><b>${TL.spesa.length}<span> obiettivi</span></b><em>${nMiss?nMiss+' materiali da trovare':'niente da cercare'}</em></button>
+  <button class="hst" data-tab="eventi"><small>Eventi adesso</small><b>${cur.length}</b><em>${fav.length?'prossimo preferito alle '+hm(fav[0].s):nx.length?'prossimo alle '+hm(nx[0].s):'orari non disponibili'}</em></button>
+ </div>
+ <div class="hcols">
+  <div class="tcard"><h3>🌩️ Eventi</h3>${cur.length?`<p class="mut">Adesso</p><ul class="hl">${cur.slice(0,5).map(evRow).join('')}</ul>`:''}${nx.length?`<p class="mut">Tra poco</p><ul class="hl">${(fav.length?fav:nx).slice(0,4).map(evRow).join('')}</ul>`:''}${!cur.length&&!nx.length?`<p class="mut">${EV.err?'Orari non raggiungibili adesso.':'Carico gli orari…'}</p>`:''}<button class="f" data-tab="eventi">Tutti gli orari e gli avvisi</button></div>
+  <div class="tcard"><h3>🗺️ Raid veloce</h3><p class="mut">Scegli la mappa: ti preparo il giro.</p><div class="filters">${D.maps.map(m=>`<button class="f" data-hraid="${m.k}">${esc(m.n)}</button>`).join('')}</div>
+   ${nMiss?`<p style="margin-top:10px"><button class="f" data-hraid-spesa>Cerca i ${nMiss} materiali che mi mancano</button></p>`:''}</div>
+  <div class="tcard"><h3>🆕 Novità</h3><ul class="hl">${news}</ul><button class="f" data-tab="novita">Tutte le novità</button></div>
+  <div class="tcard htip"><h3>💡 Consiglio del giorno</h3><p>${esc(tip)}</p></div>
+ </div>
+ <h3 class="hsec">Tutte le sezioni</h3><div class="htiles">${TABS.filter(t=>!SKIP.includes(t[0])).map(([k,l])=>{const c=tabCount(k);return `<button class="htile" data-tab="${k}"><svg viewBox="0 0 24 24">${ICO[k]||''}</svg><b>${esc(l)}</b><small>${esc((PT[k]||['',''])[1].split(/[.:]/)[0])}</small>${c?`<span class="n">${c}</span>`:''}</button>`}).join('')}</div>
+ </div>`;
+ X().innerHTML=h;
+ $('#hask').onsubmit=ev=>{ev.preventDefault();const v=$('#haskq').value.trim();if(v){go('chiedi',1);doAsk(v)}};
+};
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-hask]');if(a){go('chiedi',1);doAsk(a.dataset.hask);return}
+ const r=ev.target.closest('[data-hraid]');if(r){TL.raid.m=r.dataset.hraid;save('raid');go('raid',1);return}
+ const s=ev.target.closest('[data-hraid-spesa]');if(s){const tot=totals();TL.raid.t=[...new Set([...TL.raid.t,...Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k])])];save('raid');go('raid',1)}});
+{const st=document.createElement('style');st.textContent=`
+.home .hhero{background:linear-gradient(135deg,var(--acc),#101c66);border-radius:18px;padding:22px;margin-bottom:16px}
+.home .hhero form{display:flex;gap:10px}.home .hhero input{flex:1;min-height:54px;border-radius:14px;border:0;padding:0 18px;font-size:17px;background:#fff;color:#111}
+.home .hhero button[type=submit]{min-height:54px;padding:0 22px;border-radius:14px;border:0;background:#ffd24a;color:#111;font-weight:800;font-size:16px;cursor:pointer}
+.home .hhero .sugg{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}.home .hhero .chip{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.hst{text-align:left;background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
+.hst:hover,.htile:hover{border-color:var(--acc)}.hst small{display:block;color:var(--mut);font-size:13px}.hst b{display:block;font:800 30px 'Barlow Condensed',Inter,sans-serif;margin:2px 0}.hst b span{font-size:16px;color:var(--mut);font-weight:600}
+.hst em{font-style:normal;font-size:13px;color:var(--mut)}.hbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}.hbar i{display:block;height:100%;background:var(--acc)}
+.hcols{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.hcols h3{margin:0 0 8px}.hl{list-style:none;padding:0;margin:0 0 10px}.hl li{padding:6px 0;border-bottom:1px solid var(--line)}.hl li:last-child{border:0}
+.htip p{font-size:16px;margin:0}.hsec{margin:22px 0 10px}
+.htiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.htile{position:relative;text-align:left;background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit;min-height:104px}
+.htile svg{width:26px;height:26px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.htile b{display:block;font-size:16px}.htile small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3;margin-top:3px}.htile .n{position:absolute;top:12px;right:12px;font-size:12px;color:var(--mut)}
+.brand{cursor:pointer}
+@media(max-width:900px){.hstats{grid-template-columns:repeat(2,1fr)}.hcols{grid-template-columns:1fr}}
+@media(max-width:700px){.home .hhero{padding:14px}.home .hhero form{flex-direction:column}.htiles{grid-template-columns:repeat(2,1fr)}.htile{min-height:92px;padding:12px}.hst b{font-size:26px}}`;document.head.appendChild(st)}
+
+// ---------- «Chiedi»: errori di battitura, sinonimi, plurali, più tipi di domanda
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const stem=w=>w.length>4?w.replace(/(he|hi|ie|i|e|a|o)$/,''):w;
+const ROMAN={1:'i',2:'ii',3:'iii',4:'iv',5:'v'};const ISROM=w=>/^(i|ii|iii|iv|v)$/.test(w);
+const SYN={motore:['driver','propulsore'],driver:['motore','propulsore'],propulsore:['driver','motore'],cavi:['fili'],cavo:['fili'],filo:['fili'],
+ bende:['benda'],medikit:['kit','medico'],cura:['bende','kit'],scudo:['scudo'],soldi:['monete'],granate:['granata'],mine:['mina'],
+ cassa:['cassaforte'],volta:['cassaforte'],rilevatore:['supervisore'],surveyor:['supervisore'],snitch:['spia'],wasp:['vespa'],hornet:['calabrone'],
+ rocketeer:['lanciarazzi'],bombardier:['bombardiere'],fireball:['sfera','infuocata'],bastion:['bastione'],firefly:['lucciola'],comet:['cometa'],
+ sentinel:['sentinella'],queen:['regina'],matriarch:['matriarca'],frigate:['fregata'],dam:['diga'],workbench:['banco'],gunsmith:['armaiolo'],
+ bench:['banco'],refiner:['raffineria'],scrappy:['scartino'],munizioni:['munizioni'],ammo:['munizioni'],blueprint:['progetto'],bp:['progetto'],
+ rame:['cavi','fili','elettrici'],elettrico:['elettrici'],pila:['batteria'],pile:['batteria'],batteria:['batteria'],kit:['kit']};
+const STOP2=new Set([...STOP].filter(w=>!['mappa','livello','progetto','missione'].includes(w)).concat(['fa','fai','ce','ci','e','c','ha','sta','stanno','va','vanno','gioco','raider','tutti','tutte','dammi','dimmelo','ok','pls','x','xke','perche','dov','cos','qnt','tt']));
+function qtoks(q){const raw=nrm(q).replace(/\b(mk|liv|livello|lv|lvl)\s*([1-5])\b/g,(m,a,b)=>a+' '+ROMAN[b]).replace(/\bmk([1-5])\b/g,(m,b)=>'mk '+ROMAN[b]).split(' ');
+ const out=[];raw.forEach((w,i)=>{const prev=raw[i-1];if(ISROM(w)&&['mk','livello','liv','lv','lvl'].includes(prev)){out.push({w,i,rom:1});return}if(w.length<3&&!/^\d$/.test(w)||STOP2.has(w))return;out.push({w,i});(SYN[w]||[]).forEach(s=>s!==w&&out.push({w:s,i,syn:1}))});return out}
+function wmatch(t,w){if(t===w)return 1;if(stem(t)===stem(w))return .95;if(t.length>4&&w.length>4&&(t.startsWith(w.slice(0,5))||w.startsWith(t.slice(0,5))))return .7;
+ const L=Math.min(t.length,w.length);if(L>=5){const d=lev(t,w);if(d<=1)return .85;if(d<=2&&L>=8)return .75}return 0}
+function scoreNames(names,T,nq){let best=0,cov=new Set();for(const raw of names){const nm=nrm(raw);if(!nm)continue;
+  const all=nm.split(' ');const rom=ISROM(all.at(-1))&&all.length>1?all.at(-1):null;const nt=all.filter(w=>w.length>2&&!STOP2.has(w));if(!nt.length)continue;
+  let hit=0;const c=new Set();nt.forEach(w=>{let b=0,bi=-1;T.forEach(t=>{if(t.rom)return;const m=wmatch(t.w,w)*(t.syn?.9:1);if(m>b){b=m;bi=t.i}});if(b){hit+=b;c.add(bi)}});
+  if(!hit)continue;let s=hit/nt.length*60+c.size*16-(nt.length-hit)*4;if(nq.includes(' '+nm+' '))s+=40;
+  const qr=T.find(t=>t.rom);if(rom&&qr)s+=qr.w===rom?25:-40;
+  if(s>best){best=s;cov=c}}return{s:best,c:cov}}
+entities=function(q){const T=qtoks(q),nq=' '+nrm(q)+' ',out=[];if(!T.length)return out;
+ const add=(k,o,names,bonus=0,min=24)=>{const r=scoreNames(names,T,nq);if(r.s>min)out.push({k,o,sc:r.s+bonus,c:r.c})};
+ for(const e of Object.values(D.items))add('i',e,[e.n,e.en,...(e.al||[])],e.k==='arma'?3:0);
+ for(const b of D.bots)add('b',b,[b.n,...(b.al||[]),b.id.replace(/^arc_|^new_/,'').replace(/_/g,' ')],2);
+ const MX={diga:'diga dam battlegrounds',citta:'citta sepolta buried city',varco:'varco blu blue gate',spazioporto:'spazioporto spaceport',spezzamarea:'spezzamarea riven tides',pendola:'pendola pass',stella:'stella montis',stellab:'stella montis'};
+ for(const m of D.maps)add('m',m,[m.n,m.full,MX[m.k]]);
+ for(const q2 of D.quests)add('q',q2,[q2.n],-12,40);
+ for(const h of D.benches)add('h',h,[h.n,h.id.replace(/_/g,' '),{weapon_bench:'gunsmith armaiolo banco armi',equipment_bench:'banco equipaggiamento',med_station:'laboratorio medico med station',refiner:'raffineria refiner',scrappy:'scartino scrappy',explosives_bench:'stazione esplosivi',utility_bench:'stazione utilita',research_station:'stazione di ricerca research',workbench:'banco da lavoro'}[h.id]||''],0,30);
+ for(const p of D.projects)add('j',p,[p.n],-8,40);
+ const evw=/\b(event|condizion|quando|orari|oggi|adesso|cosa esce|escono)/.test(nq);for(const e of D.events)add('c',e,[e.n,e.id.replace(/-/g,' ')],evw?6:-12,30);
+ for(const t of D.traders)add('v',t,[t.n],4,40);
+ out.sort((a,b)=>b.sc-a.sc);
+ // se un'altra risposta copre più parole della domanda, abbassa quella che ne copre meno
+ out.forEach(a=>{if(out.some(b=>b!==a&&b.c.size>a.c.size&&[...a.c].every(x=>b.c.has(x))&&b.sc>a.sc*0.6))a.sc-=35});
+ return out.sort((a,b)=>b.sc-a.sc)};
+const _answer=answer;
+answer=function(q){const n=nrm(q);if(!n)return '';const E=entities(q),top=E[0];
+ const strong=k=>top&&top.k===k;
+ // armi migliori (anche «che arma prendo», «arma per pvp»)
+ if(/\b(arm[ai]|fucil|pistol|mitra|cecchin|pompa|sniper)/.test(n)&&/\b(miglior|consigli|forte|top|meta|prendo|scelg|scegli|uso|usare|conviene|pvp|pve|contro)/.test(n)&&!(top&&top.k==='i'&&top.sc>70))return _answer('qual è l\'arma migliore');
+ // eventi / condizioni di oggi
+ if(/\b(event|condizion|oggi|adesso|stasera|orari|prossim)/.test(n)&&!(top&&['c','i','b'].includes(top.k)&&top.sc>60)){const now=Date.now();const cur=EV.list.filter(x=>x.s<=now&&x.e>now),nx=EV.list.filter(x=>x.s>now).slice(0,6);if(!EV.t)loadEvents();
+  const row=x=>`<li><b>${esc(evName(x.c))}</b> su ${esc(MN[MKEY(x.m)]||x.m)} · ${x.s<=now?'fino alle '+hm(x.e):'alle '+hm(x.s)}</li>`;
+  return `<p>🌩️ <b>Eventi</b></p>${cur.length?`<p>Adesso:</p><ul>${cur.map(row).join('')}</ul>`:''}${nx.length?`<p>Prossimi:</p><ul>${nx.map(row).join('')}</ul>`:''}${!cur.length&&!nx.length?'<p>Gli orari non sono ancora caricati: riprova tra qualche secondo.</p>':''}<p><button class="chip" data-go="eventi">Apri Eventi e avvisi</button></p>`}
+ if(/\b(rifugio|hideout|banchi)/.test(n)&&!(top&&top.k==='h'&&top.sc>60)&&!(top&&top.k==='i'&&top.sc>80)){const lv=b=>TL.bench&&TL.bench[b.id]||0;return `<p>🏠 <b>Rifugio</b>: ecco i banchi. Tocca un banco per vedere cosa serve per ogni livello, oppure chiedimi per esempio «cosa serve per armaiolo 3».</p><div class="chips">${D.benches.filter(b=>b.lv.length).map(b=>`<button class="chip" data-go="h-${toH(b.id)}"><b>${esc(b.n)}</b> · ${b.lv.length} livelli</button>`).join('')}</div><p>Progetti del rifugio:</p><div class="chips">${D.projects.filter(p=>!p.old).map(p=>`<button class="chip" data-go="j-${toH(p.id)}">${esc(p.n)}</button>`).join('')}</div>`}
+ if(top&&['h','j','c','v'].includes(top.k)){let h='';const o=top.o;
+  if(top.k==='h'){const lvq=(n.match(/\b(?:livello|liv|lv|lvl)?\s*([1-5])\b/)||[])[1]||({i:1,ii:2,iii:3,iv:4,v:5}[(n.match(/\b(?:livello|liv)\s+(i|ii|iii|iv|v)\b/)||[])[1]]);const L=lvq?o.lv.filter(l=>l.lv==lvq):o.lv;
+   h=`<p class="ah"><button class="chip big" data-go="h-${toH(o.id)}"><b>${esc(o.n)}</b></button> <span class="mut">${o.lv.length} livelli</span></p>${o.d?`<p>${esc(o.d)}</p>`:''}${(L.length?L:o.lv).map(l=>`<p>🏠 <b>Livello ${l.lv}</b>: ${Object.keys(l.rq).length?'serve':'già disponibile'}</p>${Object.keys(l.rq).length?chipsOf(l.rq):''}${l.un&&l.un.length?`<p class="mut">Sblocca ${l.un.length} oggetti${l.un.length<=8?': '+l.un.map(k=>esc(D.items[k]?.n||k)).join(', '):''}.</p>`:''}`).join('')}`}
+  else if(top.k==='j')h=`<p class="ah"><button class="chip big" data-go="j-${toH(o.id)}"><b>${esc(o.n)}</b></button> <span class="mut">${o.ph.length} fasi</span></p><p>${esc(o.d)}</p>${o.ph.map((x,i)=>`<p><b>Fase ${i+1}: ${esc(x.n)}</b>${x.d?' · '+esc(x.d):''}</p>${x.rq.length?chipsOf(Object.fromEntries(x.rq.map(r=>[r.id,r.q]))):''}`).join('')}`;
+  else if(top.k==='c'){const now=Date.now();const t=EV.list.filter(x=>slug(x.c)===o.id&&x.e>now).slice(0,4);const bp=(o.bp||[]).map(id=>D.bps.find(b=>b.id===id)).filter(Boolean);
+   h=`<p class="ah"><button class="chip big" data-go="c-${o.id}"><b>${esc(o.n)}</b></button> <span class="mut">Condizione ${esc(o.c.toLowerCase())}</span></p><p>${esc(o.d)}</p>${t.length?`<p>⏰ Prossime volte: ${t.map(x=>`<b>${x.s<=now?'adesso':hm(x.s)}</b> su ${esc(MN[MKEY(x.m)]||x.m)}`).join(', ')}.</p>`:'<p class="mut">Gli orari li trovi in Eventi e avvisi.</p>'}${bp.length?`<p>📘 Progetti che possono uscire:</p><div class="chips">${bp.slice(0,12).map(b=>`<button class="chip" data-go="p-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`:''}`}
+  else if(top.k==='v'){h=`<p class="ah"><button class="chip big" data-go="v-${toH(o.n.replace(/ /g,''))}">${pic(o.img)} <b>${esc(o.n)}</b></button></p><p>Ti dà ${o.q.length} missioni.${o.coin.length?' Vende:':''}</p>${o.coin.length?`<div class="chips">${o.coin.slice(0,24).map(c=>chip(c.id)).join('')}</div>`:''}`}
+  const others=E.slice(1,5).filter(x=>x.sc>=top.sc*0.6);if(others.length)h+=`<p class="mut" style="margin-top:12px">Forse cercavi anche:</p><div class="chips">${others.map(x=>`<button class="chip" data-ask="${esc(x.o.n)}">${pic(x.o.img)} ${esc(x.o.n)}</button>`).join('')}</div>`;
+  return h}
+ let h=_answer(q);
+ if(/Non ho trovato niente/.test(h)){// niente: suggerisco i nomi più vicini
+  const T=qtoks(q).filter(t=>!t.syn&&t.w.length>=5);const S=Object.values(D.items).map(e=>{let b=0;nrm(e.n+' '+e.en).split(' ').forEach(w=>T.forEach(t=>{if(w.length>3){const d=lev(t.w,w);if(d<=2)b=Math.max(b,3-d)}}));return[b,e]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,8);
+  if(S.length)return `<p>Non sono sicuro di aver capito. Forse intendevi:</p><div class="chips">${S.map(([,e])=>`<button class="chip" data-ask="${esc(e.n)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div>`}
+ if(top&&top.k==='i'&&/\b(pes|kg|chili)/.test(n)&&top.o.kg!=null)h=`<p>⚖️ <b>${esc(top.o.n)}</b> pesa <b>${top.o.kg} kg</b>.</p>`+h;
+ return h};
+
 })();
 
 /*TOOLS-END*/
