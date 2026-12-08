@@ -538,16 +538,24 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let PCAT='',RST=null,ZOOM=false,D=null,TAB='armi',FIL={},SEL=null,MAPSEL={},LIMIT=120,ZSEL=null;
 const NEWS=`<div class="news">
-<div class="nw hot"><b>8 dicembre · Aggiornamento 2.9.0: Cessate il fuoco, Bufera accecante, Fiamme tremolanti parte 2</b><p><b>Cessate il fuoco</b> (Ceasefire): torna il PvE come condizione della mappa, sempre attiva su almeno una mappa a rotazione. Niente danni tra Raider, ARC più forti e numerosi, il loot più raro diventa due oggetti del livello sotto. Non si combina con Raid notturno o Tempesta elettromagnetica. </p>
-<p><b>Bufera accecante</b> (Snowblind, solo Pendola Pass): freddo leggero, vento fortissimo che, a differenza dell'Uragano, non consuma lo scudo, visibilità quasi zero e sulla mappa vedi solo quello che hai intorno. I Rifugi della tempesta chiusi hanno loot alto: servono le chiavi di override trovate nella neve, poi riavvii il rifugio.</p>
-<p><b>Fiamme tremolanti parte 2</b>: per chi ha finito la parte 1. Al raduno di Celeste a Speranza fai favori agli ospiti delle Contrade (Ferrovia, Murteta e Vaulto). Nuovo pass ricompense con oggetti estetici, tra cui il set Pastore (Shepherd Set) e il completo Rango: la parte gratis dura fino al 28 dicembre, la premium costa 500 gettoni Raider. Dal 14 al 25 dicembre Cassio, a Speranza, ha un'offerta giornaliera: un oggetto estetico nuovo al giorno in cambio di materiali.</p>
-<p><b>ARC</b>: Hydra con meno salute e corazza, un po' più di danno e non vede più nel fumo. Regina e Matriarca con più salute, ma zampe più fragili e colpi al corpo meno efficaci. Meno Lucciole (al loro posto Vespe e Calabroni), il loro fuoco a terra fa più male. Comete e ARC che rotolano ti vedono da più lontano e reagiscono prima; le Comete però hanno piastre più deboli e parti laterali che si distruggono una per una e, se le rompi, rallentano. Vaporizer con scudo più debole e lento a ricaricarsi. Shredder quasi sempre al chiuso. Supervisore, Tick e Turbina più aggressivi. Gli stordimenti di più fonti ora si sommano e gli ARC danneggiati si stordiscono più facilmente.</p>
-<p><b>Mappe</b>: a Spezzamarea arriva l'Ondata di freddo, spariscono Shredder e Sentinelle, meno ARC e uccelli, più loot al porto, all'hotel e nel puzzle dello Stacking Yard. Allo Spazioporto alcune finestre si possono sfondare a colpi.</p>
-<p><b>Equipaggiamento</b>: il Materasso d'atterraggio blocca del tutto i danni da caduta fino a 24 m. Colpi registrati meglio con Spaccascudi e Rascal sugli ARC in movimento e con la Dolabra sui Raider in teleferica. Riparata la missione «Quando tutto crolla».</p>
-<p><b>Comodità</b>: nella scelta della mappa vedi le condizioni della prossima ora, il tracker delle missioni ricorda se l'avevi chiuso o aperto, oggetti nuovi evidenziati dopo il raid, offerte giornaliere dei venditori visibili in anticipo, «Procurati risorse» anche durante le riparazioni, scheda nuova per gli stencil delle armi.</p></div>
+<div class="nw hot"><b>8 dicembre · Aggiornamento 2.9.0: Fiamme tremolanti parte 2, Bufera accecante, Cessate il fuoco</b><p class="hint">Fonte: note ufficiali «Live Update 2.9.0» su arcraiders.com. Tutto ciò che è cambiato ha l'etichetta rosa <b>NUOVO 2.9.0</b> nelle schede.</p>
+<p><b>Fiamme tremolanti parte 2</b> (progetto dei Raider): Celeste ha preparato una cena a Speranza e sono arrivati gli ospiti di Ferrovia, Murteta e Vaulto. Si sblocca se hai finito la parte 1: fai i favori per i rappresentanti delle Contrade per avanzare e prendere le ricompense.</p>
+<p><b>Bufera accecante</b> (Snowblind, nome italiano tradotto da me, solo a Pendola Pass): il freddo è più leggero dell'Ondata di freddo e il vento non consuma lo scudo come nell'Uragano, ma la visibilità è bassa e il vento è forte. Non puoi contare sulla mappa: vedi solo quello che hai intorno. Il maltempo ha rotto le aperture automatiche dei Rifugi della tempesta, sparsi per la mappa e pieni di loot di valore: trova nella neve le chiavi di override perse e riavvia il rifugio in cui vuoi entrare.</p>
+<p><b>Cessate il fuoco</b> (Ceasefire): condizione maggiore per tutte le mappe, con sempre una mappa attiva. I giocatori non possono farsi danno tra loro e gli ARC sono più pericolosi.</p>
+<p><b>Pass ricompense Fiamme tremolanti</b>: un pass più piccolo che accompagna l'evento. La parte gratis si completa entro il 28 dicembre e dà il completo Ragno base. La Premium costa 500 gettoni Raider e non scade: aggiunge varianti del completo Ragno, uno stencil per il Renegade, un casco per Scrappy e una nuova emote. I pass grandi (Frozen Trail, Legacy) restano sempre completabili.</p>
+<p><b>Set Pastore</b> (The Shepherd Set): nuovo DLC a pagamento.</p>
+<p><b>Offerte dell'Inviato nomade, 14–25 dicembre</b>: Cassio avrà 12 giorni di offerte speciali, un oggetto estetico nuovo al giorno pagato con oggetti diversi ogni giorno. Ogni offerta dura 24 ore: per averle tutte e 12 devi passare da Cassio ogni giorno.</p>
+<p><b>Operatori della Gondola dalla comunità</b>: nuove voci per gli annunci radio della Gondola balistica a Pendola Pass, scelte con il concorso su Discord.</p>
+<p><b>ARC in generale</b>: nuovo sistema di stordimento, più coerente; gli ARC danneggiati si stordiscono più facilmente; migliorato lo stordimento delle zampe dei nemici grandi; ogni oggetto ha la sua intensità di stordimento e più fonti si sommano per stordire più a lungo. Rompere pezzi di ARC ha più effetto. Gli ARC che rotolano si incastrano meno e barcollano di più quando perdono corazza. Corretti ARC che sentivano o vedevano segnali da fuori mappa.</p>
+<p><b>ARC uno per uno</b>: <b>Cometa</b> (e gli altri che rotolano) ti vede da più lontano e reagisce prima; piastre con meno salute e lati distruggibili uno per uno, che la rallentano. <b>Lucciola</b>: compare meno (sostituita in parte da Vespe e Calabroni), più lenta mentre attacca, serbatoio più facile da colpire, piastre più fragili, prende fuoco più spesso; il lanciafiamme va a scatti; corretto il bug che faceva un terzo del danno agli scudi; stare nel fuoco fa più male. <b>Hydra</b>: meno salute e piastre più fragili, un po' più di danno, non vede più nel fumo. <b>Reclaimer</b> e <b>Vaporizer</b>: lo scudo si attiva meno per oggetti lanciati lontano; quello del Vaporizer si rompe prima e torna più tardi. <b>Shredder</b>: quasi sempre al chiuso. <b>Supervisore</b>: carica più aggressivo e può chiamare aiuto. <b>Tick</b>: vede un po' meglio e salta addosso più aggressivo e preciso. <b>Turbina</b>: ti resta più vicina. <b>Regina e Matriarca</b>: ti vedono da più lontano quando sono ferme; zampe più facili da distruggere e decisive, colpi al corpo meno efficaci, salute un po' più alta. <b>Bombardiere</b>: niente più levitazione sui suoi resti.</p>
+<p><b>Oggetti</b>: il Materasso d'atterraggio è stato rifatto: blocca del tutto i danni da caduta fino a 24 m, oltre non protegge. Spaccascudi e Rascal registrano meglio i colpi sugli ARC in movimento (soprattutto con rete instabile), la Dolabra sui Raider veloci in teleferica. Effetti dei rilevatori (capitano di porto e da montagna) meno invadenti.</p>
+<p><b>Mappe</b>: a <b>Spezzamarea</b> arriva l'Ondata di freddo; Shredder e Sentinelle tolti del tutto e un po' meno ARC; molti meno uccelli; ricompense migliori nel puzzle dello Stacking Yard, loot di valore più alto al porto e all'hotel e contenitori nuovi nelle stanze vuote. A <b>Pendola Pass</b> corretta la neve dentro gli edifici e alcune interazioni. Allo <b>Spazioporto</b> corrette alcune finestre che non si potevano sfondare. A <b>Stella Montis</b> corretti difetti grafici. Ritocchi grafici all'Ondata di freddo.</p>
+<p><b>Missioni</b>: «When Everything Falls» ora funziona; corretti gli obiettivi «in un solo round» che a volte non si attivavano.</p>
+<p><b>Interfaccia</b>: nella scelta della mappa vedi le condizioni della prossima ora; il tracker delle missioni ricorda se l'avevi chiuso o aperto; anteprima delle offerte giornaliere dei venditori con tempo rimasto; «Procurati risorse» anche durante le riparazioni; creando o comprando si usano prima gli oggetti che liberano più spazio; oggetti nuovi evidenziati dopo il raid; nuova scheda degli stencil delle armi; trascinamento multiplo con il controller. Correzioni a social, crossplay, chat vocale e blocchi su schede AMD.</p>
+<p><b>Problemi noti</b>: il rifornimento del Telescopio dello spazio profondo a Pendola Pass può cadere fuori mappa; la stanza a chiave dell'Osservatorio Cielo Sereno a volte resta chiusa durante la Fregata ARC; scavalcando un Reclaimer puoi essere spinto via; puoi restare incastrato nella Turbina quando decolla o su un albero vicino al Water Treatment Control alla Diga; a volte la foto delle torri di lancio in «When Everything Falls» non conta; il passo «Party like the Ferrovians» può dare un po' meno ricompense; il saccheggio a volte si annulla da solo; ricarica di Torrente e Ferro a volte si vede male.</p></div>
 <div class="nw"><b>1 dicembre · Aggiornamento 2.8.0</b><p>Solo negozio: nuovi colori per il completo Rachetta.</p></div>
 <div class="nw"><b>24 novembre · 2.7.0 Fiamme tremolanti (Flickering Flames)</b><p>Nuovo progetto dei Raider in 3 fasi a Speranza (la cena di Celeste con le quattro contrade): ogni fase dà armi e modifiche. Parte 2 con ricompense estetiche. Set Nessuno nel negozio.</p></div>
-<div class="nw"><b>17 novembre · 2.6.0</b><p>Torna Ondata di gelo (Cold Snap) tra le condizioni maggiori. «Spiaggia» (Beachcombing) ora su tutte le mappe: il Rilevatore del portuale trova oggetti sepolti ovunque tranne Pendola Pass, dove serve il Rilevatore da montagna. Stiletto più leggero (7 → 6 kg). Hydra mira alle granate esca solo con alcune armi. Scavalcare non consuma più stamina. Rampino: portata reale 18 m. Avamposto aggiornabile fino al livello 4.</p></div>
+<div class="nw"><b>17 novembre · 2.6.0</b><p>Torna Ondata di gelo (Cold Snap) tra le condizioni maggiori. «Spiaggia» (Beachcombing) ora su tutte le mappe: il Rilevatore del capitano di porto trova oggetti sepolti ovunque tranne Pendola Pass, dove serve il Rilevatore da montagna. Stiletto più leggero (7 → 6 kg). Hydra mira alle granate esca solo con alcune armi. Scavalcare non consuma più stamina. Rampino: portata reale 18 m. Avamposto aggiornabile fino al livello 4.</p></div>
 <div class="nw"><b>27 ottobre – 5 novembre · 2.3.0 – 2.4.1</b><p>Correzioni e bilanciamenti; i dati del sito sono aggiornati alla 2.4.1.</p></div>
 <div class="nw"><b>8 ottobre · Frozen Trail 2.0</b><p>Nuova mappa <b>Pendola Pass</b> con loot dinamico (il valore delle zone cambia da raid a raid). Nuovi ARC: <b>Bully, Skulker, Hydra</b>. Nuove armi: <b>Bantam</b> (cannone a mano non comune, prende il posto dell'Incudine a quel livello) e <b>Stiletto</b>. Nuovi oggetti: Rampino, Fotocamere, Lanciacavo, Granata strattone, Rilevatore da montagna, Banjo, Armonica. Incudine ora rara e senza slot Tech Mod; Giove più forte contro le corazze; Spaccascudi +50% alle piastre ARC; Scudo pesante più resistente. Deposito fino a 328 posti. Condizioni nuove: Fregata e Reindirizzamento.</p></div>
 <p class="hint">Fonti: note ufficiali su arcraiders.com e dati della community (MetaForge, wiki) aggiornati alla patch 2.4.1. Sotto trovi tutti gli oggetti e gli ARC nuovi aggiunti al sito.</p></div>`;
@@ -945,7 +953,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='006a2c484c';
+let got=0;const IMGV='f5dde11737';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
@@ -954,6 +962,8 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
 
 
 
@@ -1688,6 +1698,40 @@ const _rp=RENDER.profilo;RENDER.profilo=function(){_rp();const g=X().querySelect
 @media(max-width:700px){.skdet{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));position:sticky}.sknode .skr{width:46px;height:46px}.sknode .skn{font-size:11px}.skbox{height:640px}}
 `;document.head.appendChild(st2)}
 window.SKT={SKP,SKD,SKS,skPreset,skTot,skBr,skOk,skSet,skCan,skEnc,skDec,get R(){return SKR},set R(v){SKR=v}};
+
+// ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
+const NUV='2.9.0',NUD='8 dicembre 2026';
+let NUH=null;
+function nuSet(){if(NUH||!D)return NUH;NUH=new Map();
+ Object.values(D.items).forEach(e=>{if(e.nu)NUH.set('i-'+toH(e.id),['oggetto',e.n])});
+ D.bots.forEach(b=>{if(b.nu)NUH.set('b-'+toH(b.id),['ARC',b.n])});
+ D.maps.forEach(m=>{if(m.nu)NUH.set('m-'+m.k,['mappa',m.n])});
+ D.events.forEach(e=>{if(e.nu)NUH.set('c-'+e.id,['condizione',e.n])});
+ return NUH}
+function nuDeco(root){const S=nuSet();if(!S||!S.size)return;
+ (root||document).querySelectorAll('[data-go]').forEach(el=>{if(!S.has(el.dataset.go)||el.classList.contains('isnu')||el.closest('.nucard,.tabs'))return;el.classList.add('isnu');
+  el.insertAdjacentHTML('beforeend',`<span class="nub" title="Cambiato con l'aggiornamento ${NUV}">NUOVO ${NUV}</span>`)})}
+let _nuq=0;new MutationObserver(()=>{if(_nuq)return;_nuq=1;requestAnimationFrame(()=>{_nuq=0;nuDeco(document)})}).observe(document.body,{childList:true,subtree:true});
+const nuCap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+const nuBar=(x,txt)=>`<div class="nubar"><b>🆕 Cambiato con l'aggiornamento ${NUV} (${NUD})</b>${txt?`<p>${esc(nuCap(txt.replace(/^Aggiornamento [\d.]+ \([^)]*\):\s*/,'')))}</p>`:''}</div>`;
+const nuWrap=(fn,get)=>function(x){let h=fn(x);if(!x||!x.nu)return h;const i=h.indexOf('<div class="db">');const bar=nuBar(x,get(x));return i>=0?h.slice(0,i+16)+bar+h.slice(i+16):bar+h};
+detItem=nuWrap(detItem,()=>'');detBot=nuWrap(detBot,()=>'');detMap=nuWrap(detMap,m=>m.pn);detEvent=nuWrap(detEvent,()=>'');
+const _rc=roomCard;roomCard=function(r,a,b){let h=_rc(r,a,b);if(r.nu)h=h.replace('<div class="rh">','<span class="nub rnub">NUOVO '+NUV+'</span><div class="rh">').replace('class="rcard','class="rcard isnu');return h};
+function nuCard(full){const S=nuSet();if(!S||!S.size)return '';const G={condizione:[],mappa:[],ARC:[],oggetto:[]};S.forEach((v,h)=>G[v[0]].push([h,v[1]]));
+ const T={condizione:'Condizioni nuove o cambiate',mappa:'Mappe cambiate',ARC:'ARC cambiati',oggetto:'Oggetti e armi cambiati'};
+ return `<div class="tcard nucard"><h3>🆕 Novità dell'aggiornamento ${NUV} <small>${NUD}</small></h3><p class="hint">Tutto quello che è nuovo o cambiato ha l'etichetta <span class="nub inl">NUOVO ${NUV}</span> nelle schede, negli elenchi e sulle mappe. Tocca per aprire.</p>
+ ${Object.entries(G).filter(([,L])=>L.length).map(([k,L])=>`<div class="nug"><b>${T[k]}</b><div class="chips">${L.map(([h,n])=>`<button class="chip nuc" data-go="${esc(h)}">${esc(n)}</button>`).join('')}</div></div>`).join('')}
+ ${full?'':`<p><button class="f sm" data-go="novita">Leggi tutte le note della patch</button></p>`}</div>`}
+const _rh=RENDER.home;RENDER.home=function(){_rh();const x=X();if(x&&!x.querySelector('.nucard')){const c=nuCard(false);const t=x.querySelector('.tool')||x;const first=t.querySelector('.tcard');if(first)first.insertAdjacentHTML('afterend',c);else t.insertAdjacentHTML('afterbegin',c)}};
+const _rf3=renderFilters;renderFilters=function(){_rf3();if(TAB==='novita'&&!$('#q').value.trim()){const x=X();if(x&&!x.querySelector('.nucard'))x.insertAdjacentHTML('afterbegin',nuCard(true))}};
+{const st3=document.createElement('style');st3.textContent=`
+.nub{position:absolute;top:8px;left:8px;z-index:2;background:#ff3d6e;color:#fff;font:800 11px/1 Inter,sans-serif;letter-spacing:.04em;padding:5px 7px;border-radius:7px;box-shadow:0 2px 8px rgba(255,61,110,.45);pointer-events:none;white-space:nowrap}
+.chip .nub,.nub.inl{position:static;display:inline-block;margin-left:6px;padding:3px 5px;font-size:10px;vertical-align:1px;box-shadow:none}
+.t.isnu{outline:3px solid #ff3d6e;outline-offset:-3px}.chip.isnu{border-color:#ff3d6e!important}
+.nubar{margin-top:14px;border:2px solid #ff3d6e;background:rgba(255,61,110,.10);border-radius:12px;padding:10px 14px;color:var(--ink)}.nubar b{color:#ff3d6e}.nubar p{margin:6px 0 0}
+.nucard{border:2px solid #ff3d6e!important}.nucard h3 small{font-weight:600;opacity:.7;font-size:.75em;margin-left:6px}.nug{margin:10px 0}.nug>b{display:block;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.chip.nuc{border-color:#ff3d6e}.rcard.isnu{border:2px solid #ff3d6e}.rnub{position:static;display:inline-block;margin-bottom:6px}
+`;document.head.appendChild(st3)}
 
 // ================= v27: MAPPA A SCHERMO INTERO («Ingrandisci»)
 const FM={el:null,src:null,s:1,x:0,y:0,W:0,H:0,pts:new Map(),hist:false};
