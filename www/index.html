@@ -594,6 +594,24 @@ img{image-rendering:auto}
 :root[data-pal=arc] .hst,:root[data-pal=arc] .htile{border-radius:3px!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);border-color:var(--line2)!important;background:var(--panel)!important}
 :root[data-pal=arc] .hbar{border-radius:0!important}
 @media(max-width:700px){:root[data-pal=arc] .hhero{background:var(--rbd) right -70px top 0/120px 40px no-repeat,#17111c!important;padding-right:16px!important}}
+/* v37.2 correzioni: menu scuro sempre leggibile */
+:root[data-pal=arc] .side{--ink:#f1e8d6;--mut:#a89aab;--hover:rgba(246,195,41,.10);--line:#2f2535;--line2:#433548;--panel:#1b1420;--panel2:#221a28;color:#f1e8d6}
+:root[data-pal=arc] .side .tabs button:hover{background:rgba(246,195,41,.10)!important;color:#fff!important}
+:root[data-pal=arc] .side .tabs button:hover svg{stroke:var(--yel)}
+:root[data-pal=arc] .bar{--ink:#f1e8d6;--mut:#b5a894}
+:root[data-pal=arc] #askf button{background:#f6c329!important;color:#17111c!important;border-radius:3px!important;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:18px}
+:root[data-pal=arc] #askq{border-radius:3px!important}
+:root[data-pal=arc]:not([data-theme=light]) .tool input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-pal=arc]:not([data-theme=light]) .tool textarea,:root[data-pal=arc]:not([data-theme=light]) .tool select{background:#221a28!important;color:#f1e8d6!important;border:1px solid #433548!important}
+:root[data-pal=arc] :focus:not(:focus-visible){outline:none!important}
+:root[data-pal=arc] :focus-visible{outline:2px solid #f6c329!important;outline-offset:2px}
+:root[data-pal=arc] #fmv{background:#0b080d}
+:root[data-pal=arc] #fmv .fmtop{background:#17111c;border-bottom:4px solid transparent;border-image:var(--rb) 1}
+:root[data-pal=arc] #fmv .fmstage{background:#110c14}
+:root[data-pal=arc] #fmv .fmbot{background:#17111c;border-top:1px solid #2f2535}
+:root[data-pal=arc] #fmv .fmb button,:root[data-pal=arc] #fmv .fmbot .mt button{border-radius:3px}
+:root[data-pal=arc] #fmv .fmb .fmx{background:#f6c329;color:#17111c;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px}
+:root[data-pal=arc] #fmv .fmbot .mt button[aria-pressed=true]{background:#f6c329;border-color:#f6c329;color:#17111c}
+:root[data-pal=arc] #fmv .fml{color:#e9dfcd}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
@@ -1045,6 +1063,8 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
 
 
 
@@ -1841,7 +1861,7 @@ notify=function(title,body){alBeep();let sys=false;try{const a=alApp();if(a&&a.n
  const d=document.createElement('div');d.className='toast altoast';d.innerHTML=`<button class="alx" aria-label="Chiudi">✕</button><b>🔔 ${esc(title)}</b><br>${esc(body)}`;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),sys?12000:60000)};
 armAlerts=function(){TIMERS.forEach(clearTimeout);TIMERS=[];const now=Date.now(),lead=TL.lead*60e3;const L=[];
  alUp().forEach(x=>{const where=`Su ${mapName(x.m)} alle ${alHM(x.s)}`;if(x.s-lead>now)L.push({at:x.s-lead,title:`${evName(x.c)} tra ${TL.lead} min`,body:where});if(AL.start&&x.s>now)L.push({at:x.s,title:`${evName(x.c)} è iniziato`,body:`Adesso su ${mapName(x.m)}, finisce alle ${alHM(x.e)}`})});
- const a=alApp();if(a&&a.scheduleNotifications){try{a.scheduleNotifications(a===window.ArcApp?JSON.stringify(L):L);return}catch(e){}}
+ L.sort((x,y)=>x.at-y.at);const a=alApp();if(a&&a.scheduleNotifications){try{const r=a.scheduleNotifications(a===window.ArcApp?JSON.stringify(L.slice(0,40)):L.slice(0,40));return}catch(e){}}
  L.forEach(n=>{const w=n.at-now;if(w>0&&w<2**31-1)TIMERS.push(setTimeout(()=>notify(n.title,n.body),w))})};
 function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
 function alBox(home){const fav=TL.evfav.length,lst=fav?alList(home?3:6):'';const bg=alApp()?'✅ L’app ti avvisa anche quando è chiusa.':'Gli avvisi arrivano finché il sito o l’app restano aperti (anche in secondo piano).';
@@ -2001,6 +2021,94 @@ if(location.hash==='#tracker')TAB='tracker';
 `;document.head.appendChild(st4)}
 
 window.TKT={TK,TKR,tkPack,tkUnpack,raidStats,get RAIDS(){return RAIDS},set RAIDS(v){RAIDS=v}};
+
+// ================= v38: MODALITÀ SQUADRA (codici da scambiare in chat, niente server)
+TABS.splice(TABS.findIndex(t=>t[0]==='tracker')+1,0,['squadra','Squadra']);
+
+PT.squadra=['Squadra','Tu e i tuoi compagni vedete chi cerca cosa: progetti mancanti e materiali per missioni e rifugio. Vi scambiate un codice in chat (WhatsApp, Discord…): niente account, niente server.'];
+ICO.squadra='<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 14.2c2.9-.4 5.5 1.4 5.5 4.3"/>';
+TOOLS.push('squadra');
+if(window.NUTABS&&!NUTABS.includes('squadra'))NUTABS.push('squadra');
+const SQ=Object.assign({name:'',mates:[],map:'',sec:'progetti'},LS('arc-db-squad',{}));const sqsave=()=>SS('arc-db-squad',{name:SQ.name,mates:SQ.mates,map:SQ.map,sec:SQ.sec});
+const SQC=['#f6c329','#22a3cc','#e5412d','#4fb455'];
+function sqMine(){const m={};
+ D.quests.filter(qAvail).forEach(q=>Object.entries(q.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)}));
+ D.benches.forEach(b=>{const cur=TL.bench[b.id]||0;const l=b.lv.find(x=>x.lv===cur+1);if(l)Object.entries(l.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)})});
+ return {n:SQ.name||'Io',t:Date.now(),v:1,o:D.bps.filter(b=>own[b.id]).map(b=>b.id),m}}
+async function sqPack(){const txt=new TextEncoder().encode(JSON.stringify(sqMine()));
+ if(window.CompressionStream){try{const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return 'SQ1-'+btoa(s)}catch(e){}}
+ let s='';for(let i=0;i<txt.length;i+=8192)s+=String.fromCharCode(...txt.subarray(i,i+8192));return 'SQ0-'+btoa(s)}
+async function sqUnpack(c){c=String(c||'').trim().replace(/\s+/g,'');const m=c.match(/SQ([01])-([A-Za-z0-9+/=_-]+)/);if(!m)throw new Error('codice');let b=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'));let u=Uint8Array.from(b,ch=>ch.charCodeAt(0));
+ if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('gzip');u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+ const o=JSON.parse(new TextDecoder().decode(u));if(!o||!Array.isArray(o.o)||!o.m)throw new Error('vuoto');o.n=String(o.n||'Compagno').slice(0,24);return o}
+function sqTeam(){const me=sqMine();me.me=1;return [me,...SQ.mates.slice(0,3)].map((p,i)=>Object.assign({},p,{c:SQC[i%4],own:new Set(p.o)}))}
+const sqDot=p=>`<span class="sqd" style="--c:${p.c}">${esc(p.n)}</span>`;
+const sqAge=t=>{const h=Math.round((Date.now()-t)/36e5);return h<1?'adesso':h<24?h+' h fa':Math.round(h/24)+' g fa'};
+const onMap=(x,k)=>!k||!!(x&&x.z&&(x.z[k]||(k==='stella'&&x.z.stellab)));
+RENDER.squadra=function(){const T=sqTeam(),mk=SQ.map;let h='<div class="tool">';
+ h+=`<div class="tcard sqcard"><h3>👥 La tua squadra <span class="nub inl">NUOVO</span></h3>
+ <div class="sqrow"><label>Il tuo nome <input id="sqname" maxlength="24" value="${esc(SQ.name)}" placeholder="es. Gaurav"></label></div>
+ <div class="sqteam">${T.map(p=>`<div class="sqm" style="--c:${p.c}"><b>${esc(p.n)}${p.me?' (tu)':''}</b><small>${p.o.length}/${D.bps.length} progetti · ${Object.keys(p.m).length} materiali da cercare${p.me?'':' · codice di '+sqAge(p.t)}</small>${p.me?'':`<button class="x" data-sqdel="${esc(p.n)}" aria-label="Togli">✕</button>`}</div>`).join('')}</div>
+ <ol class="sqsteps"><li><b>Copia il tuo codice</b> e mandalo ai compagni in chat. <button class="f" data-sqcopy>📋 Copia il mio codice</button>${navigator.share?' <button class="f" data-sqshare>Condividi…</button>':''} <span class="mut" id="sqmsg">${SQ.msg||''}</span></li>
+ <li><b>Incolla qui il codice</b> di un compagno (arriva uguale dal suo sito o dalla sua app):<div class="skrow"><input id="sqin" placeholder="SQ1-…" autocomplete="off"><button class="f" data-sqadd>Aggiungi</button></div></li>
+ <li>Quando trovate un progetto o segnate una missione, <b>rimandatevi il codice</b>: si aggiorna da solo, non si duplica.</li></ol></div>`;
+ if(T.length<2){h+=`<div class="tcard"><p class="mut">Aggiungi il codice di almeno un compagno per vedere chi cerca cosa. Intanto vedi qui sotto cosa serve a te.</p></div>`}
+ h+=`<div class="filters sqmap"><span class="mut" style="align-self:center">Giochiamo su:</span><button class="f sm" data-sqmap="" aria-pressed="${!mk}">Tutte le mappe</button>${D.maps.filter(m=>m.k!=='stellab').map(m=>`<button class="f sm" data-sqmap="${m.k}" aria-pressed="${mk===m.k}">${esc(m.n.replace(/ A$/,''))}</button>`).join('')}</div>`;
+ h+=`<div class="filters"><button class="f" data-sqsec="progetti" aria-pressed="${SQ.sec==='progetti'}">📘 Progetti</button><button class="f" data-sqsec="materiali" aria-pressed="${SQ.sec==='materiali'}">🧰 Materiali</button><button class="f" data-sqsec="chi" aria-pressed="${SQ.sec==='chi'}">🎯 Chi prende cosa</button></div>`;
+ if(SQ.sec==='progetti'){const rows=D.bps.map(b=>({b,need:T.filter(p=>!p.own.has(b.id))})).filter(r=>r.need.length&&onMap(r.b,mk)).sort((a,b)=>b.need.length-a.need.length||a.b.n.localeCompare(b.b.n));
+  h+=`<div class="tcard"><h3>Progetti che mancano (${rows.length})</h3><p class="hint">Se in raid trovi un progetto che a te non serve, lascialo a chi ce l'ha in rosso. Prima quelli che mancano a più persone.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
+  <div class="sqlist">${rows.slice(0,150).map(r=>`<div class="sqi"><button class="sqn" data-go="p-${toH(r.b.id)}">${pic(r.b.img)}<span><b>${esc(r.b.n)}</b><small>${esc(r.b.m||'')}</small></span></button><div class="sqwho">${T.map(p=>`<span class="sqp ${p.own.has(r.b.id)?'ok':'no'}" style="--c:${p.c}" title="${esc(p.n)}">${p.own.has(r.b.id)?'✓':'✗'} ${esc(p.n)}</span>`).join('')}</div></div>`).join('')||'<p class="mut">Nessuno: avete tutto!</p>'}</div></div>`}
+ else if(SQ.sec==='materiali'){const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
+  const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{tot:r.per.reduce((a,b)=>a+b,0),cnt:r.per.filter(Boolean).length})).sort((a,b)=>b.cnt-a.cnt||b.tot-a.tot);
+  h+=`<div class="tcard"><h3>Materiali da cercare (${rows.length})</h3><p class="hint">Quanto serve a ognuno per le missioni aperte e il prossimo livello dei banchi. Totale = quanti pezzi raccogliere come squadra.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
+  <div class="sqtab"><div class="sqh"><span>Materiale</span>${T.map(p=>`<span style="color:${p.c}">${esc(p.n)}</span>`).join('')}<span>Totale</span></div>
+  ${rows.slice(0,120).map(r=>`<div class="sqtr"><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<b>${esc(r.it.n)}</b></button>${r.per.map((n,i)=>`<span class="${n?'':'mut'}">${n||'–'}</span>`).join('')}<span><b>${r.tot}</b></span></div>`).join('')||'<p class="mut">Niente da cercare.</p>'}</div></div>`}
+ else{const rows=sqSplit(T,mk);
+  h+=`<div class="tcard"><h3>Chi prende cosa${mk?' su '+esc(mapName(mk)||mk):''}</h3><p class="hint">Divisione automatica: ognuno raccoglie prima le cose che servono soprattutto a lui, quelle che servono a tutti vanno a chi ne ha meno da cercare. È un consiglio: poi dividete come volete.</p>
+  <div class="sqsplit">${T.map((p,i)=>`<div class="sqcol" style="--c:${p.c}"><h4>${esc(p.n)}</h4>${rows[i].length?`<ul>${rows[i].slice(0,12).map(r=>`<li><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<span>${esc(r.it.n)} <b>×${r.q}</b>${r.for.length>1?`<small>per ${r.for.map(x=>esc(x)).join(', ')}</small>`:''}</span></button></li>`).join('')}</ul>`:'<p class="mut">Niente di urgente.</p>'}</div>`).join('')}</div></div>`}
+ X().innerHTML=h+'</div>'};
+function sqSplit(T,mk){const load=T.map(()=>0),out=T.map(()=>[]);const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
+ const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{q:r.per.reduce((a,b)=>a+b,0),for:T.filter((p,i)=>r.per[i]).map(p=>p.n)})).sort((a,b)=>b.q-a.q);
+ rows.forEach(r=>{const need=r.per.map((n,i)=>[n,i]).filter(x=>x[0]);let i;if(need.length===1)i=need[0][1];else{i=need.map(x=>x[1]).sort((a,b)=>load[a]-load[b])[0]}load[i]+=r.q;out[i].push(r)});return out}
+async function sqAdd(c){try{const o=await sqUnpack(c);const me=(SQ.name||'Io').toLowerCase();if(o.n.toLowerCase()===me&&SQ.mates.length===0&&false)throw 0;
+ const i=SQ.mates.findIndex(p=>p.n.toLowerCase()===o.n.toLowerCase());if(i>=0)SQ.mates[i]=o;else{if(SQ.mates.length>=3)SQ.mates.shift();SQ.mates.push(o)}SQ.msg=`✓ ${esc(o.n)} ${i>=0?'aggiornato':'aggiunto'}`;sqsave()}
+ catch(e){SQ.msg='Codice non valido: fatti rimandare il codice intero (inizia con SQ1-).'}RENDER.squadra()}
+document.addEventListener('click',async ev=>{if(TAB!=='squadra')return;const t=ev.target.closest('[data-sqcopy],[data-sqshare],[data-sqadd],[data-sqdel],[data-sqmap],[data-sqsec]');if(!t)return;const d=t.dataset;
+ if('sqcopy' in d){const c=await sqPack();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=c;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  SQ.msg=ok?'✓ Copiato: incollalo nella chat della squadra.':'Non riesco a copiare: tieni premuto sul codice qui sotto.';RENDER.squadra();if(!ok){const m=$('#sqmsg');if(m)m.insertAdjacentHTML('afterend',`<textarea class="sqraw" readonly>${c}</textarea>`)}return}
+ if('sqshare' in d){const c=await sqPack();try{await navigator.share({text:'Il mio codice squadra Arc Raiders: '+c})}catch(e){}return}
+ if('sqadd' in d){const v=$('#sqin').value;if(v.trim())sqAdd(v);return}
+ if(d.sqdel){SQ.mates=SQ.mates.filter(p=>p.n!==d.sqdel);sqsave();RENDER.squadra();return}
+ if('sqmap' in d){SQ.map=d.sqmap;sqsave();RENDER.squadra();return}
+ if(d.sqsec){SQ.sec=d.sqsec;sqsave();RENDER.squadra();return}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='sqname'){SQ.name=e.target.value.trim().slice(0,24);sqsave();RENDER.squadra()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='sqin'){const v=e.target.value;if(v.trim())sqAdd(v)}});
+window.SQT={sqMine,sqPack,sqUnpack,sqAdd,sqSplit,sqTeam,SQ};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.sqrow input{font:inherit;padding:8px 10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:3px;margin-left:8px;width:200px;max-width:60%}
+.sqteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}
+.sqm{position:relative;border:1px solid var(--line2);border-left:6px solid var(--c);padding:10px 30px 10px 12px;background:var(--panel2)}
+.sqm b{display:block;font-family:"Barlow Condensed",Inter,sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.5px}.sqm small{color:var(--mut)}
+.sqm .x{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mut);cursor:pointer;font-size:15px}
+.sqsteps{padding-left:20px;margin:6px 0 0}.sqsteps li{margin:8px 0}.sqraw{width:100%;height:70px;font:12px monospace;margin-top:6px}
+.sqd{display:inline-block;padding:1px 7px;border-left:4px solid var(--c);background:var(--panel2);font-weight:700}
+.sqlist{display:grid;gap:6px}
+.sqi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.sqn{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
+.sqn img,.sqn .ph{width:40px;height:40px;flex:none;border-radius:3px;background:var(--itbg)!important;padding:3px}
+.sqn small{display:block;color:var(--mut);font-size:12px}
+.sqwho{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.sqp{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:2px;border-left:4px solid var(--c);white-space:nowrap}
+.sqp.ok{background:rgba(79,180,85,.16);color:var(--ink)}.sqp.no{background:rgba(229,65,45,.14);color:#c0301e}
+:root:not([data-theme=light]) .sqp.no{color:#ff8a7a}
+.sqtab{overflow-x:auto}.sqh,.sqtr{display:grid;grid-template-columns:minmax(180px,1fr) repeat(var(--n,4),70px);gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);text-align:center}
+.sqh{font:700 13px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}.sqh span:first-child,.sqtr .sqn{text-align:left}
+.sqsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sqcol{border-top:6px solid var(--c);background:var(--panel2);padding:10px 12px}.sqcol h4{margin:0 0 6px;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
+.sqcol ul{list-style:none;padding:0;margin:0}.sqcol li{padding:4px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.sqi{grid-template-columns:1fr}.sqwho{justify-content:flex-start}.sqh,.sqtr{grid-template-columns:minmax(140px,1fr) repeat(var(--n,4),48px)}}
+</style>`);
 
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
 const NUV='2.9.0',NUD='8 dicembre 2026';
