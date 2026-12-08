@@ -1,8 +1,8 @@
 {
- "contenuti": 8,
+ "contenuti": 9,
  "app": 1,
  "data": "2026-12-08",
- "note": "Immagini più leggere e caricamento più veloce; zoom corretto sugli schermi grandi anche in verticale.",
+ "note": "Nuova sezione «Stanze a chiave»: 83 stanze chiuse, nascoste, da forzare e a energia su 8 mappe, collegate alle chiavi.",
  "note_app": "",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",

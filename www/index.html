@@ -515,7 +515,7 @@ f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});a
 <aside class="side">
 <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
 <nav class="tabs" role="tablist" aria-label="Sezioni" id="tabs"></nav>
-<p class="foot">Dati di novembre 2026 · aggiornato l’8 dicembre 2026</p>
+<p class="foot">Dati di novembre 2026 · aggiornato l’8 dicembre 2026 (stanze a chiave)</p>
 </aside>
 <div class="mainc">
 <header class="bar"><div class="sw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cerca armi, materiali, missioni, zone…" aria-label="Cerca in tutto" autocomplete="off"></div>
@@ -764,11 +764,13 @@ function detItem(e){
   if(e.mt)h+=`<p>${esc(e.mt)}</p>`;
   if(e.c)h+=`<p>Zone di loot: <b>${e.c.map(esc).join(', ')}</b>.${e.c.includes('ARC')?' Si prende soprattutto distruggendo gli ARC.':''}${e.c.includes('Natura')?' Sono piante: le raccogli all\'aperto su tutte le mappe.':''}</p>`}
  if(e.k==='arma'&&e.z){h+=`<h3>Dove cercare il progetto</h3>`}
- if(e.kz)h+=`<h3>Cosa apre</h3><p>La zona accesa sulla mappa qui sotto.</p>`;
+ if(e.ro)h+='<!--ROOMS-->';else if(e.kz)h+=`<h3>Cosa apre</h3><p>La zona accesa sulla mappa qui sotto.</p>`;
  const cats=e.c||(e.dr&&!e.ct?['ARC']:null),ct=e.ct;
  if(!(e.k==='mat'||e.c||e.dr)&&(cats||ct))h+=`<h3>${e.k==='arma'?'Dove trovarla già pronta':'Dove trovarlo'}</h3>`;
+ if(e.ob)h+=`<div class="box"><b class="k">Come averla</b>${esc(e.ob)}</div>`;
  if(ct&&ct.length)h+=`<p>Cercalo in: <b>${ct.map(i=>esc(D.cn[i])).join(', ')}</b>.</p>`;
- if((e.z&&Object.keys(e.z).length)||cats||ct)h+=mapWidget(e.z,{id:'it',cats:e.k==='arma'?null:cats,ct});
+ const ez=e.ro?{}:e.z;
+ if((ez&&Object.keys(ez).length)||cats||ct)h+=mapWidget(ez,{id:'it',cats:e.k==='arma'?null:cats,ct});
  else if(e.k!=='arma'){h+=`<h3>Dove trovarlo</h3><div class="box">${e.rc||e.vd?'Non esce in una zona precisa: il modo sicuro è crearlo'+(e.vd?' o comprarlo':'')+' (vedi sopra).':'Non è legato a una zona: può uscire da contenitori di ogni tipo su tutte le mappe.'}${e.qr?' Te lo danno anche alcune missioni (vedi sotto).':''}</div>`}
  if(e.dr)h+=`<h3>Lo lasciano questi ARC</h3><div class="chips">${e.dr.map(id=>{const bb=D.bots.find(x=>x.id===id);return bb?`<button class="chip" data-go="b-${toH(id)}">${pic(bb.img)} ${esc(bb.n)}</button>`:''}).join('')}</div>`;
  if(e.rf)h+=`<h3>Lo ottieni anche riciclando</h3><div class="chips">${e.rf.map(([k,q])=>chip(k,q)).join('')}</div>`;
@@ -932,7 +934,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='9a0a8624e8';
+let got=0;const IMGV='4f43cda609';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
@@ -941,6 +943,18 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1320,7 +1334,7 @@ RENDER.home=function(){
  const SKIP=['home'];
  let h=`<div class="tool home">
  <div class="hhero"><form id="hask" autocomplete="off"><input id="haskq" placeholder="Chiedimi qualcosa… es. dove trovo le batterie?" aria-label="Domanda"><button type="submit">Chiedi</button></form>
- <div class="sugg">${['Dove trovo le batterie?','Qual è l\'arma migliore?','Cosa lascia la Vespa?','Cosa serve per l\'Armaiolo 3?'].map(s=>`<button class="chip" data-hask="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+ <div class="sugg">${['Dove trovo le batterie?','Qual è l\'arma migliore?','Cosa lascia la Vespa?','Stanze a chiave sulla Diga','Cosa serve per l\'Armaiolo 3?'].map(s=>`<button class="chip" data-hask="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
  <div class="hstats">
   <button class="hst" data-tab="progetti"><small>Progetti</small><b>${nb}<span>/${D.bps.length}</span></b>${bar(nb,D.bps.length)}</button>
   <button class="hst" data-tab="missioni"><small>Missioni</small><b>${nq}<span>/${D.quests.length}</span></b>${bar(nq,D.quests.length)}</button>
@@ -1423,6 +1437,117 @@ answer=function(q){const n=nrm(q);if(!n)return '';const E=entities(q),top=E[0];
   if(S.length)return `<p>Non sono sicuro di aver capito. Forse intendevi:</p><div class="chips">${S.map(([,e])=>`<button class="chip" data-ask="${esc(e.n)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div>`}
  if(top&&top.k==='i'&&/\b(pes|kg|chili)/.test(n)&&top.o.kg!=null)h=`<p>⚖️ <b>${esc(top.o.n)}</b> pesa <b>${top.o.kg} kg</b>.</p>`+h;
  return h};
+
+// ================= v26: STANZE A CHIAVE, DA FORZARE, A ENERGIA E NASCOSTE
+TABS.splice(TABS.findIndex(t=>t[0]==='mappe')+1,0,['stanze','Stanze a chiave']);
+PT.stanze=['Stanze a chiave','Stanze chiuse, nascoste e da forzare su ogni mappa: dove sono, quale chiave serve, dove trovarla e cosa c\'è dentro.'];
+ICO.stanze='<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>';
+TOOLS.push('stanze');
+const RS=Object.assign({m:'diga',t:'',sel:null},LS('arc-db-rooms',{}));const rsave=()=>SS('arc-db-rooms',{m:RS.m,t:RS.t});
+const RTY={chiave:['🔑','Con chiave','#ffd24a'],forzare:['🔨','Da forzare','#ff8a3d'],energia:['⚡','A energia','#3fd0ff'],evento:['🌩️','Evento','#c08cff'],nascosta:['🕵️','Nascosta / missione','#c08cff'],auto:['🚓','Auto di pattuglia','#46d07a']};
+const RISK=['','Rischio basso','Rischio medio','Rischio alto'];
+const ROOMS=()=>(D&&D.rooms)||[];
+const roomById=id=>ROOMS().find(r=>r.id===id);
+const _tc2=tabCount;tabCount=k=>k==='stanze'?ROOMS().length:_tc2(k);
+function roomNum(r){const L=ROOMS().filter(x=>x.m===r.m);return L.indexOf(r)+1}
+function roomPins(m,L,sel,SS){const S=SS||Math.max(16,Math.round(m.w/44));
+ const placed=[];const dodge=p=>{let x=p[0],y=p[1],i=0;while(i<6&&placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<S*1.9)){x+=S*1.9;i++}placed.push([x,y]);return[x,y]};
+ return L.map(r=>{const c=RTY[r.ty][2],n=roomNum(r),on=sel===r.id;return r.p.map(dodge).map(p=>`<g class="rpin${on?' on':''}" data-room="${esc(r.id)}" style="cursor:pointer">${on?`<circle class="pul" cx="${p[0]}" cy="${p[1]}" r="${S*1.5}" fill="none" stroke="#fff" stroke-width="5"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${S}" fill="${c}" stroke="#0a1029" stroke-width="${on?6:4}"/><text x="${p[0]}" y="${p[1]+S*.42}" text-anchor="middle" style="font:800 ${Math.round(S*1.15)}px Inter;fill:#0a1029">${n}</text><title>${esc(n+'. '+r.n)}</title></g>`).join('')}).join('')}
+function roomCrop(m,L,sel){const P=L.flatMap(r=>r.p);let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
+ const w=Math.min(m.w,Math.max(x1-x0+m.w*.3,m.w*.55)),h=w*.62,cx=(x0+x1)/2,cy=(y0+y1)/2;let X=Math.min(Math.max(cx-w/2,0),m.w-w),Y=Math.min(Math.max(cy-h/2,0),m.h-h);if(w>=m.w)X=0;
+ return `<div class="rcrop"><svg viewBox="${Math.round(X)} ${Math.round(Y)} ${Math.round(w)} ${Math.round(Math.min(h,m.h))}" role="img" aria-label="Dove si trova su ${esc(m.n)}" style="width:100%;height:auto;aspect-ratio:${Math.round(w)}/${Math.round(Math.min(h,m.h))};display:block;border-radius:14px;position:static"><image href="mappe/${m.k}.jpg" width="${m.w}" height="${m.h}"/>${roomPins(m,L,sel,Math.round(w/38))}</svg></div><p class="note">Ingrandimento di ${esc(m.n)}.</p>`}
+function roomMap(m,L,sel){return `<div class="mapbox rmap"><div class="mapin"><img src="mappe/${m.k}.jpg" alt="Mappa di ${esc(m.n)}" width="${m.w}" height="${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Stanze su ${esc(m.n)}">${roomPins(m,L,sel)}</svg></div></div>`}
+function keyChip(id){const e=IT(id);if(!e)return '';return `<button class="chip${e.r?rcl(e.r):''}" data-go="i-${toH(id)}">${pic(e.img)} ${esc(e.n)}</button>`}
+function roomCard(r,full,skip){const T=RTY[r.ty],m=D.maps.find(x=>x.k===r.m);
+ const keys=r.k.map(k=>IT(k)).filter(Boolean);
+ return `<div class="rcard${RS.sel===r.id?' sel':''}" id="room-${esc(r.id)}" data-roomcard="${esc(r.id)}"><div class="rh"><span class="rn" style="background:${T[2]}">${roomNum(r)}</span><div><b>${esc(r.n)}</b><small>${T[0]} ${esc(T[1])}${full?' · '+esc(m?m.n:''):''} · ${esc(RISK[r.ri]||'')}${r.p.length>1?' · '+r.p.length+' punti':''}</small></div></div>
+ ${keys.length?`<div class="rk"><b class="k">${r.ty==='evento'?'Ti serve':'Chiave'}</b><div class="chips">${keys.map(e=>keyChip(e.id)).join('')}</div></div>`:r.ty==='forzare'?'<div class="rk"><b class="k">Chiave</b>Nessuna: si forza.</div>':''}
+ <p><b>Dove:</b> ${esc(r.dove)}</p><p><b>Dentro:</b> ${esc(r.in)}</p>
+ ${keys.filter(e=>e.ob&&e.id!==skip).map(e=>`<p class="rob"><b>Come avere ${esc(e.n)}:</b> ${esc(e.ob)}</p>`).join('')}
+ ${r.q&&r.q.length?`<div class="chips">${r.q.map(id=>qc(id)).join('')}</div>`:''}
+ ${full?`<p><button class="f sm" data-room-open="${esc(r.id)}">📍 Vedi sulla mappa</button></p>`:''}</div>`}
+RENDER.stanze=function(){const m=D.maps.find(x=>x.k===RS.m)||D.maps[0];RS.m=m.k;
+ const all=ROOMS().filter(r=>r.m===m.k),L=all.filter(r=>!RS.t||r.ty===RS.t||(RS.t==='evento'&&r.ty==='nascosta'));
+ const types=[['','Tutte'],['chiave','🔑 Con chiave'],['forzare','🔨 Da forzare'],['energia','⚡ A energia'],['evento','🌩️ Eventi e nascoste'],['auto','🚓 Auto']].filter(([t])=>!t||all.some(r=>r.ty===t||(t==='evento'&&r.ty==='nascosta')));
+ X().innerHTML=`<div class="tool stanze">
+ <div class="mt">${D.maps.map(mm=>{const n=ROOMS().filter(r=>r.m===mm.k).length;return `<button data-rmap="${mm.k}" aria-pressed="${mm.k===m.k}" ${n?'':'disabled'}>${esc(mm.n)} (${n})</button>`}).join('')}</div>
+ <div class="mt rt">${types.map(([t,l])=>`<button data-rty="${t}" aria-pressed="${RS.t===t}">${l}</button>`).join('')}</div>
+ <div class="rgrid"><div class="rleft">${roomMap(m,L,RS.sel)}<div class="legend">${Object.entries(RTY).filter(([t])=>all.some(r=>r.ty===t)).map(([t,v])=>`<span><i style="background:${v[2]}"></i>${v[1]}</span>`).join('')}</div>
+ ${m.k.startsWith('stella')?'<p class="note">Stella Montis ha più piani: guarda sia Stella Montis A sia Stella Montis B.</p>':''}
+ <details class="box rrules"${innerWidth>1100?' open':''}><summary><b class="k" style="display:inline">Da sapere sulle stanze chiuse</b></summary><ul>${(D.rr||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>
+ <div class="rlist">${L.length?L.map(r=>roomCard(r)).join(''):'<p class="empty">Niente di questo tipo su questa mappa.</p>'}
+ <p class="note">Posizioni da MetaForge e dalla wiki della community (novembre 2026); descrizioni riassunte da più guide. Dove le guide non sono d'accordo te lo scrivo.</p></div></div></div>`};
+function openRoom(id){const r=roomById(id);if(!r)return;RS.m=r.m;RS.sel=id;if(RS.t&&RS.t!==r.ty&&!(RS.t==='evento'&&r.ty==='nascosta'))RS.t='';rsave();
+ if(TAB!=='stanze'||SEL){$('#det').classList.remove('open');go('stanze',1)}else RENDER.stanze();
+ setTimeout(()=>{const c=document.getElementById('room-'+id);if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},120)}
+window.openRoom=openRoom;window.RSTATE=RS;
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('[data-rmap]');if(a){RS.m=a.dataset.rmap;RS.sel=null;rsave();RENDER.stanze();return}
+ const t=ev.target.closest('[data-rty]');if(t){RS.t=t.dataset.rty;rsave();RENDER.stanze();return}
+ const o=ev.target.closest('[data-room-open]');if(o){openRoom(o.dataset.roomOpen);return}
+ const p=ev.target.closest('.stanze [data-room]');if(p){RS.sel=p.dataset.room;RENDER.stanze();const c=document.getElementById('room-'+RS.sel);if(c)c.scrollIntoView({block:'center',behavior:'smooth'});return}
+ const c=ev.target.closest('.stanze [data-roomcard]');if(c&&!ev.target.closest('button')){RS.sel=c.dataset.roomcard;const box=c.closest('.tool');const svg=box&&box.querySelector('.rmap svg');const m=D.maps.find(x=>x.k===RS.m);
+  if(svg&&m)svg.innerHTML=roomPins(m,ROOMS().filter(r=>r.m===m.k&&(!RS.t||r.ty===RS.t||(RS.t==='evento'&&r.ty==='nascosta'))),RS.sel);box.querySelectorAll('.rcard.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
+  const pin=svg&&svg.querySelector('.rpin.on');if(pin&&innerWidth<1101)pin.closest('.mapbox').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ const k=ev.target.closest('[data-item-room]');if(k){openRoom(k.dataset.itemRoom);return}
+});
+// scheda della chiave: cosa apre e come ottenerla
+const _di=detItem;detItem=function(e){let h=_di(e);const R=(e.ro||[]).map(roomById).filter(Boolean);if(!R.length)return h.replace('<!--ROOMS-->','');
+ const m=D.maps.find(x=>x.k===R[0].m);
+ const add=`<h3>Cosa apre</h3><p class="note">${R.length>1?R.length+' posti. ':''}Tocca «Vedi sulla mappa» per aprire la mappa grande delle stanze.</p>${roomCrop(m,R.filter(r=>r.m===m.k),R[0].id)}${R.map(r=>roomCard(r,1,e.id)).join('')}`;
+ if(h.includes('<!--ROOMS-->'))return h.replace('<!--ROOMS-->',add);
+ const i=h.lastIndexOf('</div>');return h.slice(0,i)+add+h.slice(i)};
+// scheda della mappa: elenco delle stanze
+const _dm=detMap;detMap=function(m){let h=_dm(m);const L=ROOMS().filter(r=>r.m===m.k);if(!L.length)return h;
+ const c=k=>L.filter(r=>r.ty===k).length;
+ const add=`<h3>Stanze a chiave e nascoste (${L.length})</h3><p>${c('chiave')} con chiave, ${c('forzare')} da forzare${c('energia')?', '+c('energia')+' a energia':''}${c('evento')+c('nascosta')?', '+(c('evento')+c('nascosta'))+' per eventi o missioni':''}.</p><div class="chips">${L.filter(r=>r.ty!=='forzare').map(r=>`<button class="chip" data-room-open="${esc(r.id)}">${RTY[r.ty][0]} ${esc(r.n)}</button>`).join('')}</div><p><button class="f" data-rgo="${m.k}">🔑 Apri la mappa delle stanze</button></p>`;
+ const j=h.indexOf('<ul class="zones">');if(j>0)return h.slice(0,j)+add+h.slice(j);
+ const i=h.lastIndexOf('</div>');return h.slice(0,i)+add+h.slice(i)};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rgo]');if(b){RS.m=b.dataset.rgo;RS.sel=null;rsave();$('#det').classList.remove('open');go('stanze',1)}});
+// «Chiedi»: stanze, chiavi, porte
+const RSTOP=new Set('stanza stanze chiave chiavi porta porte dove sono cosa della delle dello degli nella nelle nel sul sulla sulle con per che quale quali trovo trova usa uso usare apre aprire dentro tessera magnetica serve servono mappa come andare tutte'.split(' '));
+function roomMatch(n,mk){const T=n.split(' ').filter(w=>(w.length>=3||/^\d+$/.test(w))&&!RSTOP.has(w));if(!T.length)return null;let best=null;
+ ROOMS().forEach(r=>{if(mk.length&&!mk.some(m=>m.k===r.m))return;const mn=D.maps.find(x=>x.k===r.m).n;const hay=nrm(r.n+' '+r.k.map(k=>nm(k)+' '+((IT(k)||{}).en||'')).join(' ')+' '+r.vic+' '+mn).split(' ');
+  let h=0,core=0;T.forEach(t=>{if(hay.some(w=>w===t||(t.length>=5&&!/^\d+$/.test(t)&&(w.startsWith(t.slice(0,5))||lev(t,w)<=1)))){h++;if(!nrm(mn).includes(t))core++}});
+  const sc=h/T.length+(r.ty==='forzare'?-.2:0);if(core&&(!best||sc>best[0]))best=[sc,r,[r]];else if(core&&best&&sc===best[0])best[2].push(r)});
+ if(best&&best[0]>=.5&&best[2].length>1)return {multi:best[2]};return best&&best[0]>=.5?best[1]:null}
+function roomAns(r){const m=D.maps.find(x=>x.k===r.m);return `<p class="ah"><b>${RTY[r.ty][0]} ${esc(r.n)}</b> <span class="mut">${esc(m.n)}</span></p>${r.k.length?`<div class="chips">${r.k.map(keyChip).join('')}</div>`:''}<p><b>Dove:</b> ${esc(r.dove)}</p><p><b>Dentro:</b> ${esc(r.in)}</p>${r.k.map(IT).filter(e=>e&&e.ob).map(e=>`<p>📦 <b>Come avere ${esc(e.n)}:</b> ${esc(e.ob)}</p>`).join('')}<p><button class="chip" data-item-room="${esc(r.id)}">📍 Vedi sulla mappa</button></p>`}
+function keyAns(e){const R=(e.ro||[]).map(roomById).filter(Boolean);
+ return `<p class="ah">${keyChip(e.id)}</p>${R.length?`<p>🔑 <b>Apre:</b></p>${R.map(r=>`<p><b>${esc(r.n)}</b> (${esc(D.maps.find(x=>x.k===r.m).n)}) · ${esc(r.dove)}</p><p class="mut">Dentro: ${esc(r.in)}</p>`).join('')}`:''}${e.ob?`<p>📦 <b>Come averla:</b> ${esc(e.ob)}</p>`:''}${R.length?`<p><button class="chip" data-item-room="${esc(R[0].id)}">📍 Vedi sulla mappa</button></p>`:''}`}
+const _ans2=answer;answer=function(q){const n=nrm(q);
+ const mk=D.maps.filter(m=>{const a=nrm(m.n).replace(/^(la|il|lo) /,'');return n.includes(a)||(m.k==='diga'&&/\bdiga\b/.test(n))||(m.k==='citta'&&/\bcitta\b/.test(n))||(m.k==='varco'&&/\b(varco|cancello blu|blue gate)\b/.test(n))||(m.k==='spazioporto'&&/\bspazioporto\b/.test(n))||(m.k==='spezzamarea'&&/\b(spezzamarea|riven)\b/.test(n))||(m.k.startsWith('stella')&&/\bstella\b/.test(n))||(m.k==='pendola'&&/\bpendola\b/.test(n))});
+ const kw=/\b(stanz|porta|porte|chiav|tessera|keycard|nascost|segret|forzar|breach|cantin|bunker|chius|suite|apre|dentro|municipio|ospedale|confisch|osservatorio|auto di pattuglia)/.test(n),inside=/\bcosa c e\b|\bc e dentro\b|\bcosa trovo dentro\b/.test(n);
+ if(kw||inside){
+  const num=(n.match(/\b(\d{3})\b/)||[])[1];
+  if(num){const e=Object.values(D.items).find(e=>e.ro&&new RegExp('\\b'+num+'\\b').test(e.n));if(e)return keyAns(e)}
+  const generic=/\b(stanze|quali|tutte|elenco|lista|porte|posti|cantine)\b/.test(n)&&!/\b(municipio|ospedale|torre|archivi|deposito|sala|suite|hotel|bunker|auto)\b/.test(n);
+  if(!generic){const E=entities(q),top=E[0];const rm=roomMatch(n,mk);
+   if(top&&top.k==='i'&&top.o.ro&&top.sc>=60&&!(rm&&(rm.multi||(rm.k.length&&!rm.k.includes(top.o.id)))))return keyAns(top.o);
+   if(rm&&rm.multi)return `<p>🔑 <b>Ho trovato ${rm.multi.length} stanze:</b></p>${rm.multi.map(r=>`<p><button class="chip" data-item-room="${esc(r.id)}">${RTY[r.ty][0]} ${esc(r.n)}</button> ${r.k.map(k=>esc(nm(k))).join(', ')}</p>`).join('')}`;
+   if(rm)return roomAns(rm);
+   if(top&&top.k==='i'&&(top.o.ro||top.o.ob)&&top.sc>=40)return keyAns(top.o)}
+  if(kw){const L=ROOMS().filter(r=>(!mk.length||mk.some(m=>m.k===r.m))&&(/forzar|breach/.test(n)?r.ty==='forzare':/nascost|segret|bunker/.test(n)?['nascosta','evento'].includes(r.ty):/cantin/.test(n)?/antin/.test(r.n):r.ty!=='forzare'));
+   if(L.length){return `<p>🔑 <b>${/nascost|segret/.test(n)?'Posti nascosti':/forzar|breach/.test(n)?'Stanze da forzare':'Stanze a chiave'}${mk.length?' su '+mk.map(m=>esc(m.n)).join(' e '):''}</b> (${L.length})</p><ul>${L.slice(0,14).map(r=>`<li><b>${esc(r.n)}</b>${mk.length===1?'':' · '+esc(D.maps.find(x=>x.k===r.m).n)}${r.k.length?' · chiave: '+r.k.map(k=>esc(nm(k))).join(', '):''}</li>`).join('')}</ul>${L.length>14?'<p class="mut">…e altre nella sezione.</p>':''}<p><button class="chip" data-item-room="${esc(L[0].id)}">Apri Stanze a chiave</button></p>`}}}
+ else{const E=entities(q),top=E[0];if(top&&top.k==='i'&&top.o.ro&&top.sc>=70&&/\b(dove|usa|serve|apre|a cosa)\b/.test(n))return keyAns(top.o)}
+ return _ans2(q)};
+if(location.hash==='#stanze')TAB='stanze';
+const rst=document.createElement('style');rst.textContent=`
+.stanze .rt{margin-top:-4px}.stanze .rgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.stanze .rleft{position:sticky;top:calc(70px / var(--z,1))}
+.stanze .rmap .mapin{max-height:calc(78vh / var(--z,1));overflow:auto}
+@media(max-width:1100px){.stanze .rgrid{grid-template-columns:1fr}.stanze .rleft{position:static}.stanze .rmap .mapin{max-height:none}}
+.rcard{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:12px 14px;margin:0 0 12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.rcard.sel{border-color:var(--acc,#2340d8);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#2340d8) 30%,transparent)}
+.rcard p{margin:6px 0;line-height:1.45}.rcard .rob{font-size:.95em;opacity:.9}
+.rh{display:flex;gap:10px;align-items:center}.rh small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}.rh b{font:700 19px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.2px}
+.rn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 15px Inter;color:#0a1029;border:2px solid #0a1029}
+.rk{margin:8px 0 2px}.rk .k{display:block;margin-bottom:4px}
+.rrules ul{margin:6px 0 0;padding-left:18px}.rrules li{margin:4px 0;line-height:1.4}
+.rpin .pul{animation:rp 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes rp{from{opacity:1;transform:scale(.7)}to{opacity:0;transform:scale(1.5)}}
+#det .rmap,#det .rcrop{margin:10px 0}
+.rrules summary{cursor:pointer}
+@media(max-width:700px){.stanze .mt{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.stanze .mt button{flex:none}}
+`;document.head.appendChild(rst);
 
 })();
 
