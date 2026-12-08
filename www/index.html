@@ -520,7 +520,7 @@ f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});a
 <aside class="side">
 <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
 <nav class="tabs" role="tablist" aria-label="Sezioni" id="tabs"></nav>
-<p class="foot">Dati di novembre 2026 · aggiornato l’8 dicembre 2026 (albero abilità, «Ti serve ancora?», stanze a chiave)</p>
+<p class="foot">Dati di novembre 2026 · aggiornato l’8 dicembre 2026 (patch 2.9.0, albero abilità, «Ti serve ancora?»)</p>
 </aside>
 <div class="mainc">
 <header class="bar"><div class="sw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cerca armi, materiali, missioni, zone…" aria-label="Cerca in tutto" autocomplete="off"></div>
@@ -538,7 +538,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let PCAT='',RST=null,ZOOM=false,D=null,TAB='armi',FIL={},SEL=null,MAPSEL={},LIMIT=120,ZSEL=null;
 const NEWS=`<div class="news">
-<div class="nw hot"><b>8 dicembre · Cessate il fuoco (Ceasefire)</b><p>Torna il PvE come condizione della mappa: sempre attiva su almeno una mappa, a rotazione. Niente spinte né blocchi tra Raider, ARC più forti (più droni anche dove di solito non ci sono), loot un po' più basso: l'oggetto più raro diventa due del livello sotto (es. un'arma epica diventa due rare). Non si combina con Notturno o Tempesta elettromagnetica.</p></div>
+<div class="nw hot"><b>8 dicembre · Aggiornamento 2.9.0: Cessate il fuoco, Bufera accecante, Fiamme tremolanti parte 2</b><p><b>Cessate il fuoco</b> (Ceasefire): torna il PvE come condizione della mappa, sempre attiva su almeno una mappa a rotazione. Niente danni tra Raider, ARC più forti e numerosi, il loot più raro diventa due oggetti del livello sotto. Non si combina con Raid notturno o Tempesta elettromagnetica. Nella scelta della mappa ora vedi le condizioni della prossima ora.</p>
+<p><b>Bufera accecante</b> (Snowblind, solo Pendola Pass): freddo leggero, vento fortissimo che non consuma lo scudo, visibilità quasi zero. I Rifugi della tempesta chiusi hanno loot alto: servono le chiavi di override trovate nella neve, poi riavvii il rifugio.</p>
+<p><b>Fiamme tremolanti parte 2</b>: dopo la parte 1, favori per i rappresentanti delle contrade di Speranza radunati da Celeste. Pass ricompense fino al 28 dicembre (gratis il completo Rango; premium a 500 gettoni Raider). Dal 14 al 25 dicembre Cassio scambia un oggetto estetico nuovo al giorno in cambio di materiali.</p>
+<p><b>ARC</b>: Hydra con meno salute e corazza, un po' più di danno e non vede più nel fumo. Regina e Matriarca con più salute, ma zampe più fragili e colpi al corpo meno efficaci. Meno Lucciole (al loro posto Vespe e Calabroni), il loro fuoco a terra fa più male. Cometa ti vede prima ma ha i lati della corazza più deboli. Vaporizer con scudo più debole e lento a ricaricarsi. Shredder quasi sempre al chiuso. Supervisore, Tick e Turbina più aggressivi. Gli stordimenti di più fonti ora si sommano e gli ARC danneggiati si stordiscono più facilmente.</p>
+<p><b>Mappe</b>: a Spezzamarea arriva l'Ondata di freddo, spariscono Shredder e Sentinelle, meno ARC e uccelli, più loot al porto, all'hotel e nel puzzle dello Stacking Yard. Allo Spazioporto alcune finestre si possono sfondare a colpi.</p>
+<p><b>Equipaggiamento</b>: il Materasso d'atterraggio blocca del tutto i danni da caduta fino a 24 m. Colpi registrati meglio con Spaccascudi e Rascal sugli ARC in movimento e con la Dolabra sui Raider in teleferica. Riparata la missione «Quando tutto crolla».</p>
+<p><b>Comodità</b>: oggetti nuovi evidenziati dopo il raid, offerte giornaliere dei venditori visibili in anticipo, «Procurati risorse» anche durante le riparazioni, scheda nuova per gli stencil delle armi.</p></div>
 <div class="nw"><b>1 dicembre · Aggiornamento 2.8.0</b><p>Solo negozio: nuovi colori per il completo Rachetta.</p></div>
 <div class="nw"><b>24 novembre · 2.7.0 Fiamme tremolanti (Flickering Flames)</b><p>Nuovo progetto dei Raider in 3 fasi a Speranza (la cena di Celeste con le quattro contrade): ogni fase dà armi e modifiche. Parte 2 con ricompense estetiche. Set Nessuno nel negozio.</p></div>
 <div class="nw"><b>17 novembre · 2.6.0</b><p>Torna Ondata di gelo (Cold Snap) tra le condizioni maggiori. «Spiaggia» (Beachcombing) ora su tutte le mappe: il Rilevatore del portuale trova oggetti sepolti ovunque tranne Pendola Pass, dove serve il Rilevatore da montagna. Stiletto più leggero (7 → 6 kg). Hydra mira alle granate esca solo con alcune armi. Scavalcare non consuma più stamina. Rampino: portata reale 18 m. Avamposto aggiornabile fino al livello 4.</p></div>
@@ -816,7 +822,7 @@ function detTrader(t){
  if(t.q.length)h+=`<h3>Le sue missioni</h3><div class="chips">${t.q.map(id=>qc(id)).join('')}</div>`;
  return h+'</div>'}
 function detEvent(e){
- let h=head(null,e.n,'',['Condizione '+e.c.toLowerCase()],' ')+`<div class="db"><p style="margin-top:14px">${esc(e.d)}</p>`;
+ let h=head(null,e.n,'',[e.nw?'!Nuovo (2.9.0)':'','Condizione '+e.c.toLowerCase()],' ')+`<div class="db"><p style="margin-top:14px">${esc(e.d)}</p>`;
  if(e.bp.length)h+=`<h3>Progetti legati a questa condizione</h3><div class="chips">${e.bp.map(id=>{const b=D.bps.find(x=>x.id===id);return b?`<button class="chip" data-go="p-${toH(id)}">${pic(b.img)} ${esc(b.n)}${own[id]?' ✓':''}</button>`:''}).join('')}</div><p class="note">Con la spunta ✓ quelli che hai già.</p>`;
  return h+'<p class="note">Descrizioni dalle guide dei giocatori: gli effetti esatti possono cambiare con le patch.</p></div>'}
 function detBp(b){
@@ -829,7 +835,7 @@ function detBp(b){
  return h+'<p class="note">Appena trovi un progetto raro, mettilo nella tasca sicura ed estrai: se muori lo perdi.</p></div>'}
 function detBot(b){
  let h=head(b.img,b.n,'',[b.nw?'!Nuovo':'','!Pericolo: '+b.th,b.t]);
- h+=`<div class="db"><h3>Punto debole</h3><p>${esc(b.wk||'Dati sul punto debole non ancora confermati: punta a propulsori, giunture e parti senza corazza.')}</p><h3>Su quali mappe</h3>${b.maps.length?`<div class="chips">${b.maps.map(k=>`<button class="chip" data-go="m-${k}">${esc(D.maps.find(m=>m.k===k)?.n||k)}</button>`).join('')}</div>`:'<p>Ancora nessun dato preciso sulle mappe: è arrivato con gli ultimi aggiornamenti.</p>'}`;
+ h+=`<div class="db">${b.pn?`<div class="box upd" style="margin-top:14px"><b class="k">Cambiato con gli ultimi aggiornamenti</b>${esc(b.pn)}</div>`:''}<h3>Punto debole</h3><p>${esc(b.wk||'Dati sul punto debole non ancora confermati: punta a propulsori, giunture e parti senza corazza.')}</p><h3>Su quali mappe</h3>${b.maps.length?`<div class="chips">${b.maps.map(k=>`<button class="chip" data-go="m-${k}">${esc(D.maps.find(m=>m.k===k)?.n||k)}</button>`).join('')}</div>`:'<p>Ancora nessun dato preciso sulle mappe: è arrivato con gli ultimi aggiornamenti.</p>'}`;
  if(b.dr.length)h+=`<h3>Cosa lascia</h3><div class="chips">${b.dr.map(k=>chip(k)).join('')}</div>`;
  const m=D.maps.find(x=>x.k==='diga'),z=m.z.map((zz,i)=>zz.c.includes('ARC')?i:-1).filter(i=>i>=0);
  if(b.maps.includes('diga')&&z.length)h+=`<h3>Dove farmare ARC alla Diga</h3>${mapWidget({diga:z},{id:'bot'})}`;
@@ -939,7 +945,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='5894d4cb0f';
+let got=0;const IMGV='a221add259';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
