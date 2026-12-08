@@ -540,8 +540,8 @@ function entities(q){const n=' '+nrm(q)+' ',toks=nrm(q).split(' ').filter(w=>w.l
  const score=(names)=>{let best=0;for(const raw of names){const nm=nrm(raw);if(!nm)continue;if(n.includes(' '+nm+' '))best=Math.max(best,100+nm.length);
   const nt=nm.split(' ').filter(w=>w.length>2&&!STOP.has(w));if(!nt.length)continue;let hit=0;nt.forEach(w=>{if(toks.some(t=>t===w||(t.length>4&&w.length>4&&(t.startsWith(w.slice(0,5))||w.startsWith(t.slice(0,5))))))hit++});
   if(hit)best=Math.max(best,hit/nt.length*60+hit*8-(nt.length-hit)*3)}return best};
- for(const e of Object.values(D.items)){const sc=score([e.n,e.en]);if(sc>20)out.push({k:'i',o:e,sc:sc+(e.k==='arma'?3:0)})}
- for(const b of D.bots){const sc=score([b.n,b.id.replace(/^arc_|^new_/,'').replace(/_/g,' ')]);if(sc>20)out.push({k:'b',o:b,sc:sc+2})}
+ for(const e of Object.values(D.items)){const sc=score([e.n,e.en,...(e.al||[])]);if(sc>20)out.push({k:'i',o:e,sc:sc+(e.k==='arma'?3:0)})}
+ for(const b of D.bots){const sc=score([b.n,...(b.al||[]),b.id.replace(/^arc_|^new_/,'').replace(/_/g,' ')]);if(sc>20)out.push({k:'b',o:b,sc:sc+2})}
  for(const m of D.maps){const sc=score([m.n,m.full,{diga:'diga dam',citta:'citta sepolta buried city',varco:'varco blu blue gate',spazioporto:'spazioporto spaceport',spezzamarea:'spezzamarea riven tides',pendola:'pendola pass',stella:'stella montis',stellab:'stella montis'}[m.k]]);if(sc>20)out.push({k:'m',o:m,sc})}
  for(const q2 of D.quests){const sc=score([q2.n]);if(sc>40)out.push({k:'q',o:q2,sc:sc-10})}
  return out.sort((a,b)=>b.sc-a.sc)}
@@ -560,7 +560,7 @@ function ansItem(e,q){const g=x=>`<button class="chip" data-go="i-${toH(x)}">${p
   if(e.dr)h+=`<p>🤖 Lo lasciano: ${e.dr.map(id=>{const bb=D.bots.find(x=>x.id===id);return bb?`<button class="chip" data-go="b-${toH(id)}">${pic(bb.img)} ${esc(bb.n)}</button>`:''}).join(' ')}</p>`;
   if(e.rf)h+=`<p>♻️ Lo ottieni anche riciclando: ${e.rf.slice(0,6).map(([k,q2])=>g(k)).join(' ')}</p>`;
   if(e.qr)h+=`<p>🎁 Te lo danno anche delle missioni.</p>`;
-  if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
+  if(e.amp)h+=`<p>⚡ ${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
   if((e.z&&Object.keys(e.z).length)||e.c||e.ct)map=true}
  if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b> al ${esc(e.b||'banco')}${e.bl?' livello '+esc(e.bl):''} con: </p>${chipsOf(e.rc)}`;
  else if(want.includes('crea')&&e.nw)h+=`<p>La ricetta di questo oggetto nuovo non è ancora nei dati pubblici.</p>`;
@@ -611,7 +611,7 @@ function doAsk(q){if(ASK.log.length){const l=ASK.log.at(-1);l.h=answer(l.q)}ASK.
 const TABS=[['chiedi','Chiedi'],['novita','Novità'],['armi','Armi'],['progetti','Progetti'],['materiali','Materiali'],['oggetti','Oggetti'],['nemici','Nemici ARC'],['mappe','Mappe'],['missioni','Missioni'],['rifugio','Rifugio'],['venditori','Venditori'],['condizioni','Condizioni']];
 const MN={diga:'La Diga',citta:'Città Sepolta',varco:'Il Varco Blu',spazioporto:'Lo Spazioporto',spezzamarea:'Spezzamarea',pendola:'Pendola Pass',stella:'Stella Montis A',stellab:'Stella Montis B'};
 const fixId=id=>D.items[id]?id:id.replace(/_(ii|iii|iv)$/,'_i');
-const lvOf=id=>(id.match(/_(ii|iii|iv)$/)||[])[1];
+const lvOf=id=>D.items[id]?undefined:(id.match(/_(ii|iii|iv)$/)||[])[1];
 let doneQ={};try{doneQ=JSON.parse(localStorage.getItem('arc-db-q-v2')||'{}')}catch(e){}
 const saveQ=()=>{try{localStorage.setItem('arc-db-q-v2',JSON.stringify(doneQ))}catch(e){}};
 const TIERS=['S','A','B','C'];
@@ -648,9 +648,9 @@ function listFor(){
  if(TAB==='condizioni'){let L=D.events;if(f&&f!=='tutte')L=L.filter(e=>e.c===f);return L.map(e=>({h:'c-'+e.id,n:e.n,txt:e.c}))}
  return[]}
 function searchAll(t){t=t.toLowerCase();const out=[];
- for(const e of Object.values(D.items))if((e.n+' '+e.en).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t});
+ for(const e of Object.values(D.items))if((e.n+' '+e.en+' '+(e.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t});
  for(const b of D.bps)if(('progetto '+b.n+' '+b.en).toLowerCase().includes(t))out.push({h:'p-'+toH(b.id),n:'Progetto: '+b.n,img:b.img,have:own[b.id]});
- for(const b of D.bots)if(b.n.toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img});
+ for(const b of D.bots)if((b.n+' '+(b.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img});
  for(const q of D.quests)if(q.n.toLowerCase().includes(t))out.push({h:'q-'+toH(q.id),n:'Missione: '+q.n});
  for(const b of D.benches)if(b.n.toLowerCase().includes(t))out.push({h:'h-'+toH(b.id),n:b.n});
  for(const e of D.events)if(e.n.toLowerCase().includes(t))out.push({h:'c-'+e.id,n:e.n,txt:e.c});
@@ -664,7 +664,7 @@ function renderFilters(){
  let opts=[];
  if(TAB==='armi')opts=[['tutte','Tutte'],...TIERS.map(x=>[x,'Fascia '+x]),['–','Senza fascia']];
  if(TAB==='progetti')opts=[['miss','Mi mancano'],['have',"Ce l'ho"],['mie','Per La Diga e Città Sepolta'],['tutti','Tutti']];
- if(TAB==='missioni')opts=[['tutte','Tutte'],['todo','Da fare'],['mie','La Diga e Città Sepolta'],...D.traders.map(t=>[t.n,t.n])];
+ if(TAB==='missioni')opts=[['tutte','Tutte'],['todo','Da fare'],['mie','La Diga e Città Sepolta'],...D.traders.map(t=>[t.n,t.n]),['Stazione di ricerca','Ricerche']];
  if(TAB==='condizioni')opts=[['tutte','Tutte'],['Maggiore','Maggiori'],['Minore','Minori']];
  if(TAB==='materiali'||TAB==='oggetti'){const k=TAB==='materiali'?'mat':'ogg';const ty=[...new Set(Object.values(D.items).filter(e=>e.k===k).map(e=>e.t))].sort();opts=[['tutti','Tutti'],...ty.map(x=>[x,x])]}
  if(FIL[TAB]==null&&opts.length)FIL[TAB]=opts[0][0];
@@ -731,7 +731,7 @@ function bpBox(b){return `<div class="box"><b class="k">Progetto: dove si trova<
 function detItem(e){
  const b=e.bp&&D.bps.find(x=>x.id===e.bp);
  let h=head(e.img,e.n,e.en,[e.nw?'!Nuovo (patch 2.x)':'',e.tier?'!'+TIERTXT[e.tier]:'',e.t,e.r,e.kg!=null?e.kg+' kg':'',e.v?'Valore '+e.v.toLocaleString('it-IT'):''],null,e.r);
- h+='<div class="db">';
+ h+='<div class="db">';if(e.al)h+=`<p class="note" style="margin-top:12px">Prima sul sito si chiamava: ${e.al.map(esc).join(', ')}</p>`;
  if(e.pn)h+=`<div class="box upd" style="margin-top:14px"><b class="k">Cambiato con gli ultimi aggiornamenti</b>${esc(e.pn)}</div>`;
  if(e.nw)h+=`<p class="note" style="margin-top:14px">Arrivato con gli aggiornamenti del 2026 (Frozen Trail 2.0 e successivi). Il nome italiano è una mia traduzione: nel gioco potrebbe essere leggermente diverso, cercalo anche col nome inglese.</p>`;
  if(e.adv)h+=`<div class="box adv ${esc(e.adv[0])}" style="margin-top:14px"><b>${esc(e.adv[1])}</b></div>`;
@@ -749,6 +749,8 @@ function detItem(e){
  if(e.up){const tot={};[e.rc||{},...e.up.map(u=>u.c)].forEach(c=>Object.entries(c).forEach(([k,q])=>tot[k]=(tot[k]||0)+q));
   h+=`<h3>Potenziamenti</h3><div class="steps">${e.rc?`<div class="step"><span class="sn">I</span><div><small>Creazione</small>${chipsOf(e.rc)}</div></div>`:''}${e.up.map(u=>`<div class="step"><span class="sn">${esc(u.lv)}</span><div><small>Potenziamento a ${esc(u.lv)}</small>${chipsOf(u.c)}</div></div>`).join('')}</div>
   <div class="box tot"><b class="k">Totale per averla al livello ${esc(e.up.at(-1).lv)}</b>${chipsOf(tot)}</div>`}
+ if(e.ampl&&D.items[e.ampl])h+=`<h3>Versione amplificata</h3><p>Con un Modulo di amplificazione puoi trasformarla in un'arma leggendaria:</p><div class="chips">${chip(e.ampl)}</div>`;
+ if(e.amp){h+=`<h3>Come ottenerla</h3><p>Ti servono l'arma base e il modulo giusto:</p><div class="chips">${e.base?chip(e.base):''}${e.mod&&D.items[e.mod]?chip(e.mod):''}</div>`;h+=`<h3>Potenziamenti amplificati</h3><p class="note">Sono varianti: scegli quale montare. Alcune vanno prima sbloccate con una Ricerca della Stazione di ricerca.</p><div class="steps">${e.amp.map(u=>`<div class="step"><span class="sn">+</span><div><small>${esc(u.n)}</small>${chipsOf(u.c)}${u.rs?`<div style="margin-top:6px">Serve la ricerca: ${D.quests.find(q=>q.id===u.rs)?qc(u.rs):'<b>'+esc(u.rsn)+'</b>'}</div>`:''}</div></div>`).join('')}</div>`;if(e.rep&&Object.keys(e.rep).length)h+=`<div class="box"><b class="k">Riparazione completa</b>${chipsOf(e.rep)}</div>`}
  if(e.k==='mat'||e.c||e.dr){h+=`<h3>Dove trovarlo</h3>`;
   if(e.mt)h+=`<p>${esc(e.mt)}</p>`;
   if(e.c)h+=`<p>Zone di loot: <b>${e.c.map(esc).join(', ')}</b>.${e.c.includes('ARC')?' Si prende soprattutto distruggendo gli ARC.':''}${e.c.includes('Natura')?' Sono piante: le raccogli all\'aperto su tutte le mappe.':''}</p>`}
@@ -784,7 +786,7 @@ function detQuest(q){
  if(q.next.length)h+=`<h3>Poi sblocchi</h3><div class="chips">${q.next.map(id=>qc(id)).join('')}</div>`;
  return h+'</div>'}
 function detBench(b){
- let h=head(null,b.n,'',[b.lv.length+' livelli'],' ')+'<div class="db">';
+ let h=head(null,b.n,'',[b.lv.length+' livelli'],' ')+'<div class="db">';if(b.d)h+=`<p style="margin-top:14px">${esc(b.d)}</p>`;
  b.lv.forEach(l=>{h+=`<h3>Livello ${esc(l.lv)}</h3>${Object.keys(l.rq).length?`<div class="box"><b class="k">Per costruirlo serve</b>${chipsOf(l.rq)}</div>`:'<p class="note">Già disponibile.</p>'}${l.un.length?`<b class="k" style="display:block;margin:8px 0 6px;color:var(--mut);font-size:13px">Sblocca ${l.un.length} oggetti</b><div class="chips">${l.un.map(k=>chip(k)).join('')}</div>`:''}`});
  return h+'</div>'}
 function detProj(p){
@@ -930,6 +932,12 @@ fetch('dati.json').then(r=>r.json()).then(d=>{D=d;
 
 
 
+
+
+
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -966,7 +974,7 @@ const X=()=>$('#extra');
 function finder(id,ph,filter){return `<div class="tfind"><input id="${id}" placeholder="${esc(ph)}" autocomplete="off" data-tf="${id}"><div class="tsug" id="${id}-s"></div></div>`}
 const FILT={};
 function suggest(inp){const q=nrm(inp.value),f=FILT[inp.id]||(()=>true),box=document.getElementById(inp.id+'-s');if(!q){box.innerHTML='';return}
- const L=Object.values(D.items).filter(f).map(e=>{const a=nrm(e.n),b=nrm(e.en||'');const s=a.startsWith(q)||b.startsWith(q)?3:a.includes(q)||b.includes(q)?2:q.split(' ').every(w=>a.includes(w)||b.includes(w))?1:0;return[s,e]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).slice(0,8);
+ const L=Object.values(D.items).filter(f).map(e=>{const a=nrm(e.n),b=nrm((e.en||'')+' '+(e.al||[]).join(' '));const s=a.startsWith(q)||b.startsWith(q)?3:a.includes(q)||b.includes(q)?2:q.split(' ').every(w=>a.includes(w)||b.includes(w))?1:0;return[s,e]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).slice(0,8);
  box.innerHTML=L.length?L.map(([,e])=>`<button class="chip${e.r?rcl(e.r):''}" data-pick="${esc(inp.id)}" data-id="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}${e.en&&e.en!==e.n?` <small class="mut">${esc(e.en)}</small>`:''}</button>`).join(''):'<span class="mut">Niente con questo nome.</span>'}
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.tf)suggest(t);if(t.dataset&&t.dataset.inv){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[t.dataset.inv]=v;else delete TL.inv[t.dataset.inv];save('inv');clearTimeout(window._invT);window._invT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.inv;RENDER.spesa();if(f){const el=document.querySelector(`[data-inv="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}}},700)}
  if(t.dataset&&t.dataset.zq){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.zaino[t.dataset.zq]=v;else delete TL.zaino[t.dataset.zq];save('zaino');clearTimeout(window._zT);window._zT=setTimeout(()=>{const f=t.dataset.zq;RENDER.zaino();const el=document.querySelector(`[data-zq="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}},700)}});
