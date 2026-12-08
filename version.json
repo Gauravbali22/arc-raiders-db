@@ -1,8 +1,8 @@
 {
- "contenuti": 7,
+ "contenuti": 8,
  "app": 1,
  "data": "2026-12-08",
- "note": "Nuova Home come schermata d'apertura; «Chiedi» capisce meglio le domande.",
+ "note": "Immagini più leggere e caricamento più veloce; zoom corretto sugli schermi grandi anche in verticale.",
  "note_app": "",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
