@@ -1,8 +1,8 @@
 {
- "contenuti": 19,
+ "contenuti": 20,
  "app": 2,
  "data": "2026-12-08",
- "note": "Tasto «Indietro» con la freccia nella barra in alto.",
+ "note": "Tasto «Aggiorna da ArcTracker» nel riepilogo del tracker.",
  "note_app": "Nuova versione dell'app: testo nitido sugli schermi 2K/4K su Windows e collegamento al profilo ArcTracker.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",

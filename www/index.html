@@ -1012,6 +1012,7 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1738,7 +1739,8 @@ TKR.riepilogo=function(){const st=raidStats(),nb=D.benches.filter(b=>b.lv.length
  <button class="tcard tkst" data-tks="raid"><small>Raid nel diario</small><b>${st.n}</b><small>${st.n?`estratto ${Math.round(st.ex/st.n*100)}% · serie ${st.streak}`:'nessuno ancora'}</small></button></div>
  <div class="tgrid2"><div class="tcard"><h3>Prossime missioni disponibili</h3>${avail.length?avail.map(q=>`<div class="trow"><span class="tl"><b>${esc(q.n)}</b><small>${esc(q.tr)}${q.ob&&q.ob[0]?' · '+esc(q.ob[0]):''}</small></span><button class="f sm" data-tkq="${esc(q.id)}">✓ Fatta</button></div>`).join(''):'<p class="mut">Hai finito tutte le missioni disponibili.</p>'}</div>
  <div class="tcard"><h3>I tuoi raid</h3>${st.n?`<p>${best?`Mappa che rende di più: <b>${esc(mapN(best[0]))}</b> (${fmt(Math.round(best[1].v/best[1].n))} di valore medio a raid).`:''}</p><p>Progetti trovati nei raid: <b>${st.bp}</b>.</p>`:'<p class="mut">Segna i tuoi raid nel Diario: dopo qualche partita ti dico dove rendi di più.</p>'}<p><button class="f" data-tks="raid">+ Segna un raid</button></p></div></div>
- <p class="hint">Tutto resta salvato su questo dispositivo. Per passarlo sul telefono o al PC usa «Backup e squadra». Il collegamento con ArcTracker in «Il mio profilo» è facoltativo.</p>`};
+ <div class="tcard"><h3>Riempi in automatico da ArcTracker (facoltativo)</h3>${TL.at&&TL.at.app&&TL.at.user?`<p>Collegato.${TL.at.last?` Ultimo aggiornamento: <b>${esc(new Date(TL.at.last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</b>.`:''} Un tocco e questo tracker si riempie con progetti imparati, missioni fatte, livelli del rifugio e scorta presi dal tuo account ArcTracker.</p><p><button class="f" data-tkat>🔄 Aggiorna da ArcTracker</button></p>`:`<p>Se usi già ArcTracker, metti le due chiavi in «Il mio profilo»: poi con un tocco qui si riempiono progetti, missioni, rifugio e scorta. Il diario dei raid invece lo segni tu.</p><p><button class="f" data-go="profilo">Collega ArcTracker</button></p>`}</div>
+ <p class="hint">Tutto resta salvato su questo dispositivo. Per passarlo sul telefono o al PC usa «Backup e squadra».</p>`};
 TKR.progetti=function(){const q=nrm(TK.pq),f=TK.pf;const L=D.bps.filter(b=>(f==='tutti'||(f==='manca'?!own[b.id]:own[b.id]))&&(!q||nrm(b.n).includes(q)||nrm(b.en||'').includes(q)));
  return `<div class="tcard"><div class="tkhd"><b>${nOwn()} / ${D.bps.length} progetti</b>${tkBar(nOwn(),D.bps.length)}</div>
  <div class="tkfl">${[['manca','Mi mancano'],['ho',"Ce l'ho"],['tutti','Tutti']].map(([k,l])=>`<button class="f sm${f===k?' on':''}" data-tkpf="${k}">${l}</button>`).join('')}<input data-tkpq placeholder="Cerca progetto…" value="${esc(TK.pq)}"><button class="f sm" data-go="profilo">📷 Segna da foto</button></div>
@@ -1792,13 +1794,14 @@ async function tkCompare(c){try{const o=await tkUnpack(c);const fo=JSON.parse(o.
  const ch=L=>L.length?`<div class="chips">${L.map(b=>`<button class="chip" data-go="p-${toH(b.id)}">${pic(b.img)} ${esc(b.n)}</button>`).join('')}</div>`:'<p class="mut">Nessuno.</p>';
  TK.cmp=`<p>Lui ha <b>${D.bps.filter(b=>fo[b.id]).length}</b> progetti, tu <b>${nOwn()}</b>, in comune <b>${both}</b>. Missioni fatte da lui: <b>${D.quests.filter(q=>fq[q.id]).length}</b>.</p><h3>Lui ce l'ha, tu no (${his.length})</h3>${ch(his)}<h3>Tu ce l'hai, lui no (${mine.length})</h3>${ch(mine)}`}catch(e){TK.cmp='<p class="warn">Codice non valido.</p>'}RENDER.tracker()}
 const tkRe=()=>{const y=scrollY;RENDER.tracker();renderTabs();scrollTo(0,y)};
-document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=ev.target.closest('[data-tks],[data-tko],[data-tkpf],[data-tkq],[data-tkqt],[data-tkb],[data-tkadd],[data-tki],[data-rdm],[data-rde],[data-rdadd],[data-rdi],[data-rdbp],[data-rdbpdel],[data-rdsave],[data-rddel],[data-tkspb],[data-tkexp],[data-tkfile],[data-tkimp],[data-tkcmpb]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=ev.target.closest('[data-tks],[data-tko],[data-tkpf],[data-tkq],[data-tkqt],[data-tkb],[data-tkadd],[data-tki],[data-rdm],[data-rde],[data-rdadd],[data-rdi],[data-rdbp],[data-rdbpdel],[data-rdsave],[data-rddel],[data-tkspb],[data-tkat],[data-tkexp],[data-tkfile],[data-tkimp],[data-tkcmpb]');if(!t)return;const d=t.dataset;
  if(d.tks){TK.s=d.tks;tksave();RENDER.tracker();scrollTo(0,0);return}
  if(d.tko){if(own[d.tko])delete own[d.tko];else own[d.tko]=1;saveOwn();return tkRe()}
  if(d.tkpf){TK.pf=d.tkpf;tksave();return tkRe()}
  if(d.tkq){if(doneQ[d.tkq])delete doneQ[d.tkq];else doneQ[d.tkq]=1;saveQ();return tkRe()}
  if('tkqt' in d){TK.qt=d.tkqt;tksave();return tkRe()}
  if(d.tkb){const v=+d.v;if(v)TL.bench[d.tkb]=v;else delete TL.bench[d.tkb];save('bench');return tkRe()}
+ if('tkat' in d){go('profilo',1);setTimeout(()=>atSync(),150);return}
  if(d.tkspb){TL.spesa.push({k:'bench',id:d.tkspb,lv:+d.lv});save('spesa');TK.msg2='Aggiunto alla lista della spesa.';return tkRe()}
  if(d.tkadd){TL.inv[d.tkadd]=(TL.inv[d.tkadd]||0)+1;save('inv');TK.iq='';return tkRe()}
  if(d.tki){const v=Math.max(0,(TL.inv[d.tki]||0)+ +d.d);if(v)TL.inv[d.tki]=v;else delete TL.inv[d.tki];save('inv');return tkRe()}
