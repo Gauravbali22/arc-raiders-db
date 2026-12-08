@@ -11,7 +11,7 @@
     <Product>Arc Raiders DB</Product>
     <Company>Gaurav</Company>
     <AssemblyTitle>Arc Raiders DB</AssemblyTitle>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Nullable>disable</Nullable>
   </PropertyGroup>

@@ -17,8 +17,14 @@ namespace ArcRaidersDB
     static class Program
     {
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            if (args.Length >= 2 && args[0] == "--notifica")
+            {
+                Application.EnableVisualStyles();
+                Avvisi.MostraDaPianificazione(args[1]);
+                return;
+            }
             bool nuovo;
             using (var mutex = new Mutex(true, "ArcRaidersDB-unico", out nuovo))
             {
@@ -31,9 +37,133 @@ namespace ArcRaidersDB
         }
     }
 
+    static class Avvisi
+    {
+        static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArcRaidersDB");
+        static readonly string File_ = Path.Combine(Dir, "avvisi.json");
+        const string Cartella = "ArcRaidersDB";
+        static readonly JavaScriptSerializer J = new JavaScriptSerializer();
+
+        public static Icon AppIcon()
+        {
+            try { return new Icon(typeof(Avvisi).Assembly.GetManifestResourceStream("ArcRaidersDB.icon.ico")); } catch { return SystemIcons.Information; }
+        }
+
+        static int Schtasks(string argomenti)
+        {
+            try
+            {
+                var p = Process.Start(new ProcessStartInfo("schtasks.exe", argomenti) { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
+                p.WaitForExit(15000);
+                return p.ExitCode;
+            }
+            catch { return -1; }
+        }
+
+        static string Xml(string s) { return System.Security.SecurityElement.Escape(s ?? ""); }
+
+        /// Sostituisce gli avvisi programmati con la lista [{at,title,body}] (at = millisecondi epoch).
+        public static void Programma(string json)
+        {
+            lock (J)
+            {
+                Directory.CreateDirectory(Dir);
+                // elimina quelli vecchi
+                try
+                {
+                    if (File.Exists(File_))
+                    {
+                        var vecchi = J.Deserialize<Dictionary<string, object>>(File.ReadAllText(File_));
+                        if (vecchi != null && vecchi.ContainsKey("ids"))
+                            foreach (var id in (System.Collections.ArrayList)vecchi["ids"])
+                                Schtasks("/Delete /TN \"" + Cartella + "\\Avviso-" + id + "\" /F");
+                    }
+                }
+                catch { }
+                var lista = J.Deserialize<List<Dictionary<string, object>>>(json) ?? new List<Dictionary<string, object>>();
+                var epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                var adesso = DateTime.UtcNow.AddSeconds(30);
+                var voci = new List<Dictionary<string, object>>();
+                var ids = new List<string>();
+                int n = 0;
+                foreach (var o in lista)
+                {
+                    if (n >= 40) break;
+                    long at; try { at = Convert.ToInt64(o["at"]); } catch { continue; }
+                    var quando = epoch.AddMilliseconds(at);
+                    if (quando <= adesso) continue;
+                    string id = (++n).ToString();
+                    string title = o.ContainsKey("title") ? Convert.ToString(o["title"]) : "Arc Raiders";
+                    string body = o.ContainsKey("body") ? Convert.ToString(o["body"]) : "";
+                    voci.Add(new Dictionary<string, object> { { "id", id }, { "title", title }, { "body", body } });
+                    ids.Add(id);
+                }
+                File.WriteAllText(File_, J.Serialize(new Dictionary<string, object> { { "ids", ids }, { "voci", voci } }));
+                string exe = Application.ExecutablePath;
+                n = 0;
+                foreach (var o in lista)
+                {
+                    if (n >= ids.Count) break;
+                    long at; try { at = Convert.ToInt64(o["at"]); } catch { continue; }
+                    var quando = epoch.AddMilliseconds(at);
+                    if (quando <= adesso) continue;
+                    string id = ids[n++];
+                    string locale = quando.ToLocalTime().ToString("yyyy-MM-dd'T'HH:mm:ss");
+                    string fine = quando.ToLocalTime().AddMinutes(10).ToString("yyyy-MM-dd'T'HH:mm:ss");
+                    string xml = "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
+"<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
+"<RegistrationInfo><Description>Avviso evento Arc Raiders DB</Description></RegistrationInfo>" +
+"<Triggers><TimeTrigger><StartBoundary>" + locale + "</StartBoundary><EndBoundary>" + fine + "</EndBoundary><Enabled>true</Enabled></TimeTrigger></Triggers>" +
+"<Principals><Principal id=\"Author\"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>" +
+"<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>" +
+"<StartWhenAvailable>false</StartWhenAvailable><RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable><IdleSettings><StopOnIdleEnd>false</StopOnIdleEnd><RestartOnIdle>false</RestartOnIdle></IdleSettings>" +
+"<AllowStartOnDemand>true</AllowStartOnDemand><Enabled>true</Enabled><Hidden>false</Hidden><RunOnlyIfIdle>false</RunOnlyIfIdle><WakeToRun>false</WakeToRun>" +
+"<ExecutionTimeLimit>PT2M</ExecutionTimeLimit><DeleteExpiredTaskAfter>PT1H</DeleteExpiredTaskAfter><Priority>7</Priority></Settings>" +
+"<Actions Context=\"Author\"><Exec><Command>" + Xml(exe) + "</Command><Arguments>--notifica " + id + "</Arguments></Exec></Actions></Task>";
+                    string tmp = Path.Combine(Path.GetTempPath(), "arc-avviso-" + id + ".xml");
+                    File.WriteAllText(tmp, xml, System.Text.Encoding.Unicode);
+                    Schtasks("/Create /TN \"" + Cartella + "\\Avviso-" + id + "\" /XML \"" + tmp + "\" /F");
+                    try { File.Delete(tmp); } catch { }
+                }
+            }
+        }
+
+        /// Mostra una notifica di Windows (fumetto che diventa notifica su Windows 10/11).
+        public static void Mostra(NotifyIcon ni, string title, string body)
+        {
+            ni.Visible = true;
+            ni.ShowBalloonTip(10000, string.IsNullOrEmpty(title) ? "Arc Raiders DB" : title, string.IsNullOrEmpty(body) ? " " : body, ToolTipIcon.None);
+        }
+
+        /// Avviato dall'Utilità di pianificazione: mostra l'avviso e chiude.
+        public static void MostraDaPianificazione(string id)
+        {
+            string title = "Arc Raiders DB", body = "";
+            try
+            {
+                var d = J.Deserialize<Dictionary<string, object>>(File.ReadAllText(File_));
+                foreach (Dictionary<string, object> v in (System.Collections.ArrayList)d["voci"])
+                    if (Convert.ToString(v["id"]) == id) { title = Convert.ToString(v["title"]); body = Convert.ToString(v["body"]); }
+            }
+            catch { }
+            using (var ni = new NotifyIcon { Icon = AppIcon(), Text = "Arc Raiders DB" })
+            {
+                var ctx = new ApplicationContext();
+                ni.BalloonTipClicked += (s, e) => { try { Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = true }); } catch { } ctx.ExitThread(); };
+                ni.BalloonTipClosed += (s, e) => ctx.ExitThread();
+                var t = new System.Windows.Forms.Timer { Interval = 20000 };
+                t.Tick += (s, e) => ctx.ExitThread();
+                t.Start();
+                Mostra(ni, title, body);
+                Application.Run(ctx);
+                ni.Visible = false;
+            }
+        }
+    }
+
     public class MainForm : Form
     {
-        const int APP_VERSION = 2; // aumentare quando cambia l'app (non i dati)
+        const int APP_VERSION = 3; // aumentare quando cambia l'app (non i dati)
         const string HOST = "arcraiders.example";
         static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string Bundled = Path.Combine(AppDir, "www");
@@ -42,17 +172,18 @@ namespace ArcRaidersDB
         readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         string root;
         bool busy;
+        NotifyIcon tray;
 
         const string BridgeJs = @"(function(){if(!window.chrome||!window.chrome.webview)return;var n=0,p={};
 window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(d&&d.__arc&&p[d.id]){p[d.id](d.r);delete p[d.id];}});
 function c(m,a){return new Promise(function(res){var id=++n;p[id]=res;window.chrome.webview.postMessage({__arc:1,id:id,m:m,a:a||[]});});}
-window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);}};})();";
+window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);},scheduleNotifications:function(j){return c('schedule',[typeof j==='string'?j:JSON.stringify(j)]);},notify:function(t,b){return c('notify',[t||'',b||'']);}};})();";
 
         public MainForm()
         {
             Text = "Arc Raiders DB";
             try { Icon = new Icon(typeof(MainForm).Assembly.GetManifestResourceStream("ArcRaidersDB.icon.ico")); } catch { }
-            BackColor = ColorTranslator.FromHtml("#ebe8e1");
+            BackColor = ColorTranslator.FromHtml("#17111c");
             MinimumSize = new Size(380, 500);
             Size = new Size(1400, 900);
             StartPosition = FormStartPosition.CenterScreen;
@@ -61,6 +192,7 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
             web.DefaultBackgroundColor = BackColor;
             Controls.Add(web);
             Load += async (s, e) => await Avvia();
+            FormClosed += (s, e) => { if (tray != null) { tray.Visible = false; tray.Dispose(); } };
         }
 
         static int ReadVer(string dir)
@@ -170,6 +302,18 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                     string r = HttpGet(u, h);
                     BeginInvoke((Action)(() => Rispondi(id, r)));
                 });
+            }
+            else if (m == "schedule" && a != null && a.Count >= 1)
+            {
+                string j = a[0] as string;
+                Task.Run(() => { try { Avvisi.Programma(j); } catch { } });
+                Rispondi(id, "ok");
+            }
+            else if (m == "notify" && a != null && a.Count >= 2)
+            {
+                if (tray == null) { tray = new NotifyIcon { Icon = Avvisi.AppIcon(), Text = "Arc Raiders DB" }; tray.BalloonTipClicked += (s2, e2) => { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); }; }
+                Avvisi.Mostra(tray, a[0] as string, a[1] as string);
+                Rispondi(id, "ok");
             }
             else if (m == "update" && a != null && a.Count >= 3)
             {

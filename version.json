@@ -1,9 +1,9 @@
 {
- "contenuti": 22,
- "app": 2,
+ "contenuti": 23,
+ "app": 3,
  "data": "2026-12-08",
- "note": "Avvisi degli eventi migliorati: anche all'inizio, con suono e banner; prossimi avvisi in Home.",
- "note_app": "Nuova versione dell'app: testo nitido sugli schermi 2K/4K su Windows e collegamento al profilo ArcTracker.",
+ "note": "Nuovo stile «Arc Raiders» di base.",
+ "note_app": "App 1.2: avvisi degli eventi anche ad app chiusa (notifiche del telefono e di Windows), nuovi colori e icona Arc Raiders.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
  "file": [
