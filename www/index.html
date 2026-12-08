@@ -1016,6 +1016,9 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -1744,6 +1747,36 @@ setTimeout(()=>{if(D)loadEvents().then(()=>{if(SEL&&SEL.startsWith('m-')){const 
 .mevtag{position:absolute;left:8px;right:8px;bottom:58px;z-index:2;background:rgba(10,14,30,.82);color:#fff;font:700 11.5px/1.25 Inter,sans-serif;padding:5px 7px;border-radius:7px;pointer-events:none;text-align:left}.mevtag.now{background:#e2352b}
 `;document.head.appendChild(st6)}
 
+// ---------- v36 AVVISI: inizio evento, suono, prossimi avvisi (Home + Eventi)
+const AL={start:LS('arc-db-evstart',true),snd:LS('arc-db-evsnd',true)};
+const alApp=()=>{for(const a of [window.ArcApp,window.arcApp])if(a&&(a.scheduleNotifications||a.notify))return a;return null};
+const alHM=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const alFavLbl=f=>{const [c,m]=f.split('|');return evName(c)+(m?' · '+mapName(m):' · tutte le mappe')};
+const alUp=()=>{const now=Date.now();return EV.list.filter(x=>x.e>now&&TL.evfav.some(f=>f===x.c||f===x.c+'|'+x.m))};
+function alBeep(){if(!AL.snd)return;try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.22,.44].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i===2?1180:880;g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.18);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.2)});setTimeout(()=>c.close(),1200)}catch(e){}}
+notify=function(title,body){alBeep();let sys=false;try{const a=alApp();if(a&&a.notify){a.notify(title,body);sys=true}else if('Notification' in window&&Notification.permission==='granted'){new Notification(title,{body});sys=true}}catch(e){}
+ const d=document.createElement('div');d.className='toast altoast';d.innerHTML=`<button class="alx" aria-label="Chiudi">✕</button><b>🔔 ${esc(title)}</b><br>${esc(body)}`;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),sys?12000:60000)};
+armAlerts=function(){TIMERS.forEach(clearTimeout);TIMERS=[];const now=Date.now(),lead=TL.lead*60e3;const L=[];
+ alUp().forEach(x=>{const where=`Su ${mapName(x.m)} alle ${alHM(x.s)}`;if(x.s-lead>now)L.push({at:x.s-lead,title:`${evName(x.c)} tra ${TL.lead} min`,body:where});if(AL.start&&x.s>now)L.push({at:x.s,title:`${evName(x.c)} è iniziato`,body:`Adesso su ${mapName(x.m)}, finisce alle ${alHM(x.e)}`})});
+ const a=alApp();if(a&&a.scheduleNotifications){try{a.scheduleNotifications(a===window.ArcApp?JSON.stringify(L):L);return}catch(e){}}
+ L.forEach(n=>{const w=n.at-now;if(w>0&&w<2**31-1)TIMERS.push(setTimeout(()=>notify(n.title,n.body),w))})};
+function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
+function alBox(home){const fav=TL.evfav.length,lst=fav?alList(home?3:6):'';const bg=alApp()?'✅ L’app ti avvisa anche quando è chiusa.':'Gli avvisi arrivano finché il sito o l’app restano aperti (anche in secondo piano).';
+ return `<div class="tcard albox"><h3>🔔 ${home?'I tuoi prossimi avvisi':'Come ti avviso'} <span class="nub inl">NUOVO</span></h3>
+ ${home?'':`<div class="filters"><button class="f sm" data-alstart aria-pressed="${AL.start}">${AL.start?'✓':'○'} Anche quando inizia</button><button class="f sm" data-alsnd aria-pressed="${AL.snd}">${AL.snd?'🔊 Suono':'🔇 Senza suono'}</button><button class="f sm" data-ev-test>Prova</button></div>`}
+ ${fav?(lst?`<ul class="hl alul">${lst}</ul>`:'<p class="mut">Gli eventi che segui non sono in programma nelle prossime ore.</p>'):`<p class="mut">Non segui ancora nessun evento. Tocca 🔕 su un evento${home?' (qui sopra o nella scheda di una mappa)':''} e ti avviso ${TL.lead} min prima${AL.start?' e quando parte':''}.</p>`}
+ ${home?(fav?`<button class="f" data-tab="eventi">Gestisci avvisi</button>`:''):`<p class="hint">${bg}</p>`}</div>`}
+const _alEv=RENDER.eventi;RENDER.eventi=function(){_alEv();const x=X();const t=x.querySelector('.tool');if(!t)return;
+ x.querySelectorAll('.chip').forEach(ch=>{const b=ch.querySelector('[data-ev-fav]');if(b&&b.dataset.evFav)ch.firstChild.textContent='🔔 '+alFavLbl(b.dataset.evFav)+' '});
+ const c1=t.querySelector('.tcard');c1?c1.insertAdjacentHTML('afterend',alBox(false)):t.insertAdjacentHTML('afterbegin',alBox(false))};
+const _alHome=RENDER.home;RENDER.home=function(){_alHome();const x=X();const cards=[...x.querySelectorAll('.tcard')];const ev=cards.find(c=>/Eventi/.test((c.querySelector('h3')||{}).textContent||''));if(ev)ev.insertAdjacentHTML('afterend',alBox(true))};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-alstart],[data-alsnd],[data-mevopen]');if(!t)return;e.preventDefault();
+ if('alstart' in t.dataset){AL.start=!AL.start;SS('arc-db-evstart',AL.start);armAlerts();RENDER.eventi()}
+ else if('alsnd' in t.dataset){AL.snd=!AL.snd;SS('arc-db-evsnd',AL.snd);RENDER.eventi();if(AL.snd)alBeep()}
+ else{const k=MAPEN[t.dataset.mevopen]||t.dataset.mevopen;const m=D.maps.find(z=>z.k===k||z.k==='stella'&&k==='stellab');if(m)location.hash='#m-'+m.k}},true);
+window.ALT={AL,alBox,alFavLbl,alList};
+document.head.insertAdjacentHTML('beforeend',`<style>.altoast{cursor:pointer;padding-right:34px;animation:alin .3s ease}.altoast .alx{position:absolute;top:6px;right:8px;background:none;border:0;color:inherit;font-size:15px;cursor:pointer}@keyframes alin{from{transform:translateY(20px);opacity:0}}.albox .alrow{margin:4px 0}.albox .alrow b{display:inline-block;min-width:52px}.alul{margin:6px 0 10px}.albox a{color:inherit;font-weight:700;text-decoration:none}.albox a:hover{text-decoration:underline}</style>`);
+
 // ================= v33: «IL MIO TRACKER» INTEGRATO (niente ArcTracker obbligatorio)
 TABS.splice(TABS.findIndex(t=>t[0]==='spesa'),0,['tracker','Il mio tracker']);
 GRP.tracker='Strumenti';delete GRP.spesa;
@@ -1895,7 +1928,7 @@ function nuSet(){if(NUH||!D)return NUH;NUH=new Map();
  D.maps.forEach(m=>{if(m.nu)NUH.set('m-'+m.k,['mappa',m.n])});
  D.events.forEach(e=>{if(e.nu)NUH.set('c-'+e.id,['condizione',e.n])});
  return NUH}
-const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita']);
+const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita','eventi']);
 function nuTabs(){NUTABS.forEach(k=>{const b=document.querySelector(`#tabs [data-tab="${k}"]`);if(b&&!b.querySelector('.nub'))b.insertAdjacentHTML('beforeend','<span class="nub inl tabnu">NUOVO</span>')})}
 function nuDeco(root){nuTabs();const S=nuSet();if(!S||!S.size)return;
  (root||document).querySelectorAll('[data-go]').forEach(el=>{if(!S.has(el.dataset.go)||el.classList.contains('isnu')||el.closest('.nucard,.tabs'))return;el.classList.add('isnu');
