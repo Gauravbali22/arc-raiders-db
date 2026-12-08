@@ -1,8 +1,8 @@
 {
- "contenuti": 26,
+ "contenuti": 27,
  "app": 3,
  "data": "2026-12-08",
- "note": "Nuovo Calcolatore del rifugio.",
+ "note": "Nuove guide alle stanze difficili, con foto e video.",
  "note_app": "App 1.2: avvisi degli eventi anche ad app chiusa (notifiche del telefono e di Windows), nuovi colori e icona Arc Raiders.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
@@ -17,6 +17,7 @@
   "fonts/inter-latin-500-normal.woff2",
   "fonts/inter-latin-600-normal.woff2",
   "fonts/inter-latin-700-normal.woff2",
+  "guide-foto.json",
   "immagini-1.json",
   "immagini-2.json",
   "immagini-3.json",
