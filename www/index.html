@@ -725,6 +725,8 @@ img{image-rendering:auto}
 :root[data-theme=light]:not([data-pal=arc]):not([data-pal=blu]){--acc2:color-mix(in srgb,var(--acc) 55%,#000)}
 :root[data-theme=light]:not([data-pal=arc]) .app .side .tabs button[aria-selected=true]{color:var(--acc2)!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
 :root[data-pal=arc][data-theme=light] .hhero .chip{color:#0e1117!important;background:#efe6d3!important;border:1px solid #c9b998!important}
+:root[data-pal=arc][data-gn=side] #eschint{display:none!important}
+:root[data-pal=arc] #det .nub,:root[data-pal=arc] .rnub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
@@ -904,7 +906,7 @@ function searchAll0(t){t=t.toLowerCase();const out=[];
  for(const e of D.events)if(e.n.toLowerCase().includes(t))out.push({h:'c-'+e.id,n:e.n,txt:e.c});
  for(const v of D.traders)if(v.n.toLowerCase().includes(t))out.push({h:'v-'+toH(v.n.replace(/ /g,'')),n:v.n,img:v.img});
  for(const m of D.maps){if(m.n.toLowerCase().includes(t))out.push({h:'m-'+m.k,n:m.n,mapimg:m.k});
-  m.z.forEach((z,i)=>{if(z.n.toLowerCase().includes(t))out.push({h:'m-'+m.k,n:z.n+' ('+m.n+')',mapimg:m.k})})}
+  m.z.forEach((z,i)=>{if((z.n+' '+(z.en||'')).toLowerCase().includes(t))out.push({h:'m-'+m.k,n:z.n+' ('+m.n+')',mapimg:m.k,_hay:z.n+' '+(z.en||'')+' '+m.n})})}
  return out}
 function renderFilters(){
  const t=$('#q').value.trim(),F=$('#filters'),X=$('#extra');X.innerHTML='';
@@ -1173,7 +1175,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='e737d5482f';
+let got=0;const IMGV='16d434e490';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
@@ -1182,6 +1184,7 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
 
 
 
