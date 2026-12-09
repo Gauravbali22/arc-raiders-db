@@ -1,8 +1,8 @@
 {
- "contenuti": 30,
+ "contenuti": 31,
  "app": 3,
  "data": "2026-12-08",
- "note": "Menu laterale a sinistra su PC, di nuovo fino in fondo.",
+ "note": "Interfaccia più pulita; menu a sinistra ridimensionabile trascinando il bordo.",
  "note_app": "App 1.3 per Windows: mostra sempre l'ultima versione scaricata, niente più pagine vecchie.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",

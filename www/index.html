@@ -676,6 +676,45 @@ img{image-rendering:auto}
 :root[data-pal=arc][data-gn=side] #tabs button{display:flex;align-items:center;gap:10px;position:relative}
 }
 #gsub button{position:relative}
+/*v44 PULITO: meno colori, meno badge, più spazio*/
+:root[data-pal=arc] .side::after,:root[data-pal=arc] .bar::after{display:none!important}
+:root[data-pal=arc] .bar{border-bottom:1px solid var(--line)!important}
+:root[data-pal=arc] .page h1::after{width:56px!important;height:3px!important}
+:root[data-pal=arc] .side .tabnu{font-size:0!important;width:7px;height:7px;padding:0!important;border-radius:50%!important;background:#ffd21a!important;box-shadow:none!important;margin-left:6px;flex:none}
+:root[data-pal=arc] .side .tabs .n{opacity:.55;font-size:12px}
+:root[data-pal=arc] .side .lbl{opacity:.6;margin-top:10px}
+:root[data-pal=arc] .side .tabs button{padding-top:8px!important;padding-bottom:8px!important}
+:root[data-pal=arc]:not([data-theme=light]) .tcard>h3:first-child,:root[data-pal=arc][data-theme=light] .tcard>h3:first-child{background:transparent!important;color:var(--ink)!important;margin:0 0 12px!important;padding:0 0 8px!important;border-bottom:1px solid var(--line)!important}
+:root[data-pal=arc] .tcard h3{border-bottom:1px solid var(--line)}
+:root[data-pal=arc] .tcard{padding:20px!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-pal=arc] .page{padding-left:clamp(20px,3vw,48px)!important;padding-right:clamp(20px,3vw,48px)!important}
+:root[data-pal=arc] .hhero{background:var(--panel)!important;padding-top:20px!important}
+:root[data-pal=arc] .hhero::before,:root[data-pal=arc] .hhero::after{display:none!important}
+:root[data-pal=arc] .t.isnu{outline:0!important;border-color:var(--line)!important;box-shadow:none!important}
+:root[data-pal=arc] .t .nub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important;font-size:9.5px!important;padding:3px 6px!important;border-radius:3px!important}
+:root[data-pal=arc] .t .nub{font-size:0!important}
+:root[data-pal=arc] .t .nub::after{content:"NUOVO";font-size:9.5px;font-weight:800;letter-spacing:.06em}
+:root[data-pal=arc] .t .rl{background:transparent!important;font-size:10.5px!important;opacity:.9}
+:root[data-pal=arc] #grid{gap:16px!important}
+:root[data-pal=arc] .chip,:root[data-pal=arc] .filters button{box-shadow:none!important}
+/*maniglia per allargare il menu*/
+#sidegrip{display:none}
+@media(min-width:701px){:root[data-gn=side] #sidegrip,:root:not([data-pal=arc]) #sidegrip{display:block;position:fixed;top:0;bottom:0;width:8px;cursor:col-resize;z-index:30;background:transparent}
+#sidegrip:hover,#sidegrip.on{background:linear-gradient(90deg,transparent 3px,#ffd21a 3px 5px,transparent 5px)}
+:root[data-pal=arc][data-gn=side] .app{grid-template-columns:var(--sidew,240px) minmax(0,1fr)!important}}
+@media(min-width:1101px){:root:not([data-pal=arc]) .app{grid-template-columns:var(--sidew,232px) minmax(0,1fr)}}
+:root.sidedrag,:root.sidedrag *{cursor:col-resize!important;user-select:none!important}
+:root[data-pal=arc] .t img,:root[data-pal=arc] .t .ph{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--rc,#6b7280) 22%,transparent),transparent 60%),#121722!important;box-shadow:inset 0 -2px 0 var(--rc,#6b7280)!important}
+:root[data-pal=arc][data-theme=light] .t img,:root[data-pal=arc][data-theme=light] .t .ph{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--rc,#6b7280) 25%,transparent),transparent 60%),#20232b!important}
+:root[data-pal=arc] .t .nub{top:34px!important;left:auto!important;right:16px!important}
+:root[data-pal=arc] .chip.isnu,:root[data-pal=arc] .rcard.isnu,:root[data-pal=arc] .isnu:not(.t){border-color:rgba(255,210,26,.45)!important;box-shadow:none!important;outline:0!important}
+:root[data-pal=arc] .chip.isnu{border-width:1px!important}
+:root[data-pal=arc] .chip.nuc{border-color:var(--line2)!important}
+:root[data-pal=arc] .nucard{border:1px solid var(--line)!important}
+:root[data-pal=arc] .nubar{border:1px solid rgba(255,210,26,.35)!important;background:rgba(255,210,26,.06)!important}
+:root[data-pal=arc] .nubar b{color:#ffd21a!important}
+:root[data-pal=arc] .side .tabs button .nub.tabnu{background:#ffd21a!important;font-size:0!important;width:7px!important;height:7px!important;padding:0!important;border-radius:50%!important}
+:root[data-pal=arc] .nub.inl:not(.tabnu){background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
@@ -1127,6 +1166,7 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
 
 
 
@@ -2536,6 +2576,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 :root[data-pal=arc] #eschint kbd{background:#3a404f;color:#fff;border-radius:4px;padding:2px 7px;font:700 14px Inter,sans-serif}
 }
 </style>`);
+/* v44: menu a sinistra ridimensionabile (min 190, max 380), salvato */
+(function(){const R=document.documentElement,MIN=190,MAX=380;let w=+localStorage.getItem('arc-db-sidew')||0;
+function z(){return parseFloat(R.style.zoom)||1}
+function apply(){if(w){w=Math.max(MIN,Math.min(MAX,w));R.style.setProperty('--sidew',w+'px')}else R.style.removeProperty('--sidew');pos()}
+const g=document.createElement('div');g.id='sidegrip';g.title='Trascina per allargare o stringere il menu (doppio clic: larghezza normale)';document.body.appendChild(g);function pos(){const s=document.querySelector('.side');if(s)g.style.left=(parseFloat(getComputedStyle(s).width)-4)+'px'}
+g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);g.classList.add('on');R.classList.add('sidedrag');
+const s=document.querySelector('.side');const mv=ev=>{const r=s.getBoundingClientRect(),cur=parseFloat(getComputedStyle(s).width);if(r.right>0){w=Math.round(cur*(ev.clientX-r.left)/(r.right-r.left));apply()}};
+const up=()=>{g.classList.remove('on');R.classList.remove('sidedrag');g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);localStorage.setItem('arc-db-sidew',w)};
+g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)});
+g.addEventListener('dblclick',()=>{w=0;localStorage.removeItem('arc-db-sidew');apply()});
+addEventListener('resize',()=>setTimeout(pos,150));setTimeout(apply,0);setTimeout(pos,600)})();
 
 })();
 
