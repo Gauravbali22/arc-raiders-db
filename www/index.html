@@ -663,14 +663,23 @@ img{image-rendering:auto}
 @media(max-width:700px){:root[data-pal=arc] .hhero{padding-top:34px!important;background:var(--rbd) right 8px top 4px/40px 28px no-repeat,#0e1117!important}}
 /*v42.1 layout*/
 .app{grid-template-rows:auto 1fr;align-content:start}
-@media(min-width:1101px){.app{grid-template-rows:none}.app .side{height:auto!important;align-self:stretch;max-height:none}}
+@media(min-width:1101px){.app{grid-template-rows:none}.app .side{position:sticky;top:0;align-self:start;height:max(var(--vhp,0px),calc(100vh / var(--z,1)))!important;max-height:none}}
 :root[data-pal=arc] .app .side{align-content:flex-start;min-height:0!important;align-self:start}
-@media(min-width:701px){:root[data-pal=arc] .app{grid-template-rows:auto 1fr!important}}
+@media(min-width:701px){:root[data-pal=arc][data-gn=top] .app{grid-template-rows:auto 1fr!important}
+:root[data-pal=arc][data-gn=side] .app{grid-template-columns:240px minmax(0,1fr)!important;grid-template-rows:none!important}
+:root[data-pal=arc][data-gn=side] .app .side{position:sticky!important;top:0;align-self:start!important;height:max(var(--vhp,0px),calc(100vh / var(--z,1)))!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;overflow-y:auto!important;overflow-x:hidden!important;padding:18px 12px!important;gap:14px!important;border-right:1px solid #1f2533!important;border-bottom:0!important}
+:root[data-pal=arc][data-gn=side] .side #tabs{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;overflow:visible!important}
+:root[data-pal=arc][data-gn=side] .side #tabs button{white-space:normal}
+:root[data-pal=arc][data-gn=side] .side .foot{display:block}
+:root[data-pal=arc][data-gn=side] #eschint{left:258px}
+:root[data-pal=arc][data-gn=side] #tabs .nub{flex:none;margin-left:auto}
+:root[data-pal=arc][data-gn=side] #tabs button{display:flex;align-items:center;gap:10px;position:relative}
+}
 #gsub button{position:relative}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
-const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}}
+const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}R.style.setProperty('--vhp',(H/(+v||1))+'px')}
 f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});addEventListener('orientationchange',()=>setTimeout(f,150))})()</script></head><body><div id="scrim" data-back></div>
 <div class="app">
 <aside class="side">
@@ -1118,6 +1127,7 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
 
 
 
@@ -2480,6 +2490,7 @@ const fms=document.createElement('style');fms.textContent=`
 @media(max-width:700px){#fmv .fmt{font-size:18px}#fmv .fmb button{padding:0 10px}#fmv .fmb [data-fm=fit]{display:none}#fmv .fmbot .mt{flex-wrap:nowrap;overflow-x:auto}#fmv .fmbot .mt button{flex:none}#fmv .fmh{display:none}}
 `;document.head.appendChild(fms);
 
+document.documentElement.dataset.gn=(localStorage.getItem('arc-db-gn')||'side');
 // ================= v42: MENU IN ALTO COME NEL GIOCO (gruppi a pillola + sottomenu), tasto ESC Indietro
 const GNL={'Inizio':'Home','Assistente':'Chiedi','Aggiornamenti':'Novità'};
 function gnGroups(){const G=[];let cur=null;TABS.forEach(([k,l])=>{if(GRP[k]||!cur){cur={n:GRP[k]||'',tabs:[]};G.push(cur)}cur.tabs.push([k,l])});G.forEach(g=>{g.lbl=g.tabs.length===1?g.tabs[0][1]:(GNL[g.n]||g.n)});return G}
@@ -2500,26 +2511,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gng]');if(
 document.head.insertAdjacentHTML('beforeend',`<style>
 #gnav,#gsub,#eschint{display:none}
 @media(min-width:701px){
-:root[data-pal=arc] .app{grid-template-columns:minmax(0,1fr)!important}
-:root[data-pal=arc] .app .side{position:sticky!important;top:0;z-index:20;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px!important;border:0!important;overflow:visible!important}
-:root[data-pal=arc] .side::after{display:none}
-:root[data-pal=arc] .side #tabs,:root[data-pal=arc] .side .foot{display:none!important}
-:root[data-pal=arc] .side .brand{margin:0!important;padding:0!important}
-:root[data-pal=arc] .side .brand small{display:none}
-:root[data-pal=arc] #gnav{display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center}
-:root[data-pal=arc] #gnav button{position:relative;background:none;border:0;color:#d9dbe3;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;cursor:pointer}
-:root[data-pal=arc] #gnav button:hover{color:#fff;background:rgba(255,255,255,.06)}
-:root[data-pal=arc] #gnav button.on{color:#fff;box-shadow:inset 0 0 0 2px #f1ece0}
-:root[data-pal=arc] #gnav .gnd{position:absolute;left:50%;bottom:-7px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd21a;box-shadow:0 0 0 2px #07090c,0 0 8px #ffd21a}
-:root[data-pal=arc] #gsub{display:flex;flex-basis:100%;flex-wrap:wrap;gap:6px;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,.08)}
-:root[data-pal=arc] #gsub[hidden]{display:none}
-:root[data-pal=arc] #gsub button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9ccd6;font:600 14.5px "Barlow Condensed",Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:5px 14px;border-radius:999px;cursor:pointer}
-:root[data-pal=arc] #gsub button:hover{color:#fff;border-color:rgba(255,255,255,.3)}
-:root[data-pal=arc] #gsub button.on{color:#fff;background:transparent;border:2px solid #f1ece0;padding:4px 13px}
-:root[data-pal=arc] #gsub svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
-:root[data-pal=arc] #gsub .n{color:#8f97a8;font-size:13px}
-:root[data-pal=arc] #gsub .nub{font-size:10px;padding:1px 5px}
-:root[data-pal=arc] .bar{position:static!important}
+:root[data-pal=arc][data-gn=top] .app{grid-template-columns:minmax(0,1fr)!important}
+:root[data-pal=arc][data-gn=top] .app .side{position:sticky!important;top:0;z-index:20;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px!important;border:0!important;overflow:visible!important}
+:root[data-pal=arc][data-gn=top] .side::after{display:none}
+:root[data-pal=arc][data-gn=top] .side #tabs,:root[data-pal=arc][data-gn=top] .side .foot{display:none!important}
+:root[data-pal=arc][data-gn=top] .side .brand{margin:0!important;padding:0!important}
+:root[data-pal=arc][data-gn=top] .side .brand small{display:none}
+:root[data-pal=arc][data-gn=top] #gnav{display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center}
+:root[data-pal=arc][data-gn=top] #gnav button{position:relative;background:none;border:0;color:#d9dbe3;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;cursor:pointer}
+:root[data-pal=arc][data-gn=top] #gnav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+:root[data-pal=arc][data-gn=top] #gnav button.on{color:#fff;box-shadow:inset 0 0 0 2px #f1ece0}
+:root[data-pal=arc][data-gn=top] #gnav .gnd{position:absolute;left:50%;bottom:-7px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd21a;box-shadow:0 0 0 2px #07090c,0 0 8px #ffd21a}
+:root[data-pal=arc][data-gn=top] #gsub{display:flex;flex-basis:100%;flex-wrap:wrap;gap:6px;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,.08)}
+:root[data-pal=arc][data-gn=top] #gsub[hidden]{display:none}
+:root[data-pal=arc][data-gn=top] #gsub button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9ccd6;font:600 14.5px "Barlow Condensed",Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:5px 14px;border-radius:999px;cursor:pointer}
+:root[data-pal=arc][data-gn=top] #gsub button:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+:root[data-pal=arc][data-gn=top] #gsub button.on{color:#fff;background:transparent;border:2px solid #f1ece0;padding:4px 13px}
+:root[data-pal=arc][data-gn=top] #gsub svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+:root[data-pal=arc][data-gn=top] #gsub .n{color:#8f97a8;font-size:13px}
+:root[data-pal=arc][data-gn=top] #gsub .nub{font-size:10px;padding:1px 5px}
+:root[data-pal=arc][data-gn=top] .bar{position:static!important}
 :root[data-pal=arc] #eschint{display:flex;position:fixed;left:18px;bottom:16px;z-index:25;align-items:center;gap:8px;background:rgba(7,9,12,.85);color:#e8e9ee;border:0;border-radius:999px;padding:6px 14px 6px 6px;font:600 15px "Barlow Condensed",Inter,sans-serif;letter-spacing:1px;cursor:pointer}
 :root[data-pal=arc] #eschint[hidden]{display:none}
 :root[data-pal=arc] #eschint kbd{background:#3a404f;color:#fff;border-radius:4px;padding:2px 7px;font:700 14px Inter,sans-serif}
