@@ -589,7 +589,7 @@ img{image-rendering:auto}
 @media(max-width:700px){:root[data-pal=arc] .tabs{border-top:4px solid transparent;border-image:var(--rb) 1}:root[data-pal=arc] .t span.nm{font-size:15px}}
 :root[data-pal=arc] .hhero button[type=submit]{background:#ffd21a!important;color:#0e1117!important;border-radius:3px!important;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px}
 :root[data-pal=arc] .hhero input{border-radius:3px!important;background:#f6f0e3!important;color:#0e1117!important}
-:root[data-pal=arc] .hhero .chip{background:rgba(246,240,227,.08)!important;color:#f1e8d6!important;border:1px solid rgba(241,232,214,.3)!important}
+:root[data-pal=arc]:not([data-theme=light]) .hhero .chip{background:rgba(246,240,227,.08)!important;color:#f1e8d6!important;border:1px solid rgba(241,232,214,.3)!important}
 :root[data-pal=arc] .hhero{background:var(--rbd) right -60px top 0/230px 100% no-repeat,#0e1117!important;padding-right:200px!important;border:1px solid #283042}
 :root[data-pal=arc] .hst,:root[data-pal=arc] .htile{border-radius:3px!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);border-color:var(--line2)!important;background:var(--panel)!important}
 :root[data-pal=arc] .hbar{border-radius:0!important}
@@ -715,11 +715,21 @@ img{image-rendering:auto}
 :root[data-pal=arc] .nubar b{color:#ffd21a!important}
 :root[data-pal=arc] .side .tabs button .nub.tabnu{background:#ffd21a!important;font-size:0!important;width:7px!important;height:7px!important;padding:0!important;border-radius:50%!important}
 :root[data-pal=arc] .nub.inl:not(.tabnu){background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important}
+/*v45 collaudo*/
+:root[data-pal=arc][data-theme=light]{--acc2:#8a4a07}
+:root[data-pal=arc] .hhero{padding-right:22px!important}
+:root[data-pal=arc][data-gn=side] #eschint{left:calc(var(--sidew,240px) + 18px)!important}
+:root[data-pal=arc] .wrap,:root[data-pal=arc] .main{padding-bottom:64px}
+.palpop{max-height:calc(100dvh - 90px);overflow-y:auto}
+.tabs .tabnu{flex:none}
+:root[data-theme=light]:not([data-pal=arc]):not([data-pal=blu]){--acc2:color-mix(in srgb,var(--acc) 55%,#000)}
+:root[data-theme=light]:not([data-pal=arc]) .app .side .tabs button[aria-selected=true]{color:var(--acc2)!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
+:root[data-pal=arc][data-theme=light] .hhero .chip{color:#0e1117!important;background:#efe6d3!important;border:1px solid #c9b998!important}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
 const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}R.style.setProperty('--vhp',(H/(+v||1))+'px')}
-f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});addEventListener('orientationchange',()=>setTimeout(f,150))})()</script></head><body><div id="scrim" data-back></div>
+f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});addEventListener('orientationchange',()=>setTimeout(f,150))})()</script><link rel="icon" href="data:,"></head><body><div id="scrim" data-back></div>
 <div class="app">
 <aside class="side">
 <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
@@ -794,15 +804,16 @@ function ansItem(e,q){const g=x=>`<button class="chip" data-go="i-${toH(x)}">${p
   if(e.qr)h+=`<p>🎁 Te lo danno anche delle missioni.</p>`;
   if(e.amp)h+=`<p>⚡ ${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh&&e.nw&&e.d)h+=`<p>${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
   if((e.z&&Object.keys(e.z).length)||e.c||e.ct)map=true}
- if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b> al ${esc(e.b||'banco')}${e.bl?' livello '+esc(e.bl):''} con: </p>${chipsOf(e.rc)}`;
+ if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b>: ${esc(e.b||'al banco')}${e.bl?', livello '+esc(e.bl):''}. Serve: </p>${chipsOf(e.rc)}`;
  else if(want.includes('crea')&&e.nw)h+=`<p>La ricetta di questo oggetto nuovo non è ancora nei dati pubblici.</p>`;
  else if(want.includes('crea'))h+=`<p>Non si può creare: va trovato in raid${e.vd?' o comprato':''}.</p>`;
  if(want.includes('up')&&e.up){const tot={};[e.rc||{},...e.up.map(u=>u.c)].forEach(c=>Object.entries(c).forEach(([k,q2])=>tot[k]=(tot[k]||0)+q2));h+=`<p>⬆️ Per portarla al livello ${esc(e.up.at(-1).lv)} ti serve in totale:</p>${chipsOf(tot)}`}
  if(want.includes('uso')||all){if(e.us)h+=`<p>🔧 Serve per creare ${e.us.length} cose:</p><div class="chips">${e.us.slice(0,10).map(g).join('')}</div>`;
   if(e.hb||e.pj)h+=`<p>🏠 Serve anche per il rifugio${e.hb?': '+e.hb.map(([b2,l,n])=>`${n}× ${esc(b2)} liv. ${l}`).join(', '):''}.</p>`;
   if(e.qn)h+=`<p>📜 Lo chiedono ${e.qn.length} missioni: ${e.qn.slice(0,4).map(([id,n])=>qc(id,n)).join(' ')}</p>`;
-  if(want.includes('uso')&&!e.us&&!e.hb&&!e.pj&&!e.qn)h+=e.nw?`<p>È un oggetto nuovo: gli usi precisi non sono ancora nei dati pubblici. Di solito i materiali di superficie servono per creare oggetti e per i progetti del rifugio, quindi tienilo finché non ne sai di più.</p>`:`<p>Non serve per creare nulla: ${e.ri?'riciclalo':'vendilo'}.</p>`}
+  if(want.includes('uso')&&!want.includes('crea')&&e.k!=='arma'&&!e.us&&!e.hb&&!e.pj&&!e.qn)h+=e.nw?`<p>È un oggetto nuovo: gli usi precisi non sono ancora nei dati pubblici. Di solito i materiali di superficie servono per creare oggetti e per i progetti del rifugio, quindi tienilo finché non ne sai di più.</p>`:`<p>Non serve per creare nulla: ${e.ri?'riciclalo':'vendilo'}.</p>`}
  if((want.includes('ric')||all)&&e.ri)h+=`<p>♻️ <b>Riciclandolo</b> ottieni:</p>${chipsOf(e.ri)}`;
+ else if(want.includes('ric')&&/per (avere|ottenere|fare)/.test(nrm(q))&&e.rf&&e.rf.length)h+=`<p>♻️ Lo ottieni riciclando:</p>${chipsOf(Object.fromEntries(e.rf.slice(0,14).map(r=>[r[0],r[1]])))}`;
  else if(want.includes('ric'))h+=`<p>Non si ricicla.</p>`;
  if(want.includes('ven')||all){if(e.v)h+=`<p>💰 Vale <b>${e.v.toLocaleString('it-IT')}</b> monete.</p>`;if(e.vd)h+=`<p>🛒 Lo vende: ${e.vd.map(v=>esc(v.tr)+' ('+Object.entries(v.c||{}).map(([k,q2])=>k==='coins'?q2.toLocaleString('it-IT')+' monete':q2+'× '+(D.items[k]?.n||k)).join(', ')+')').join(', ')}.</p>`}
  if(e.k==='arma'&&all&&e.why)h+=`<p>🎯 ${esc(e.why)}</p>`;
@@ -829,17 +840,17 @@ function answer(q){const n=nrm(q);
  if(top.k==='i')h=ansItem(top.o,q);else if(top.k==='b')h=ansBot(top.o,q);else if(top.k==='m')h=ansMap(top.o,q);
  else if(top.k==='q'){const x=top.o;h=`<p class="ah"><button class="chip big" data-go="q-${toH(x.id)}"><b>${esc(x.n)}</b></button></p><p>${esc(x.d||'')}</p>`}
  const others=E.slice(1,6).filter(x=>x.sc>=top.sc*0.6);
- if(others.length)h+=`<p class="mut" style="margin-top:12px">Forse cercavi anche:</p><div class="chips">${others.map(x=>{const o=x.o;const hh=x.k==='i'?'i-'+toH(o.id):x.k==='b'?'b-'+toH(o.id):x.k==='m'?'m-'+o.k:'q-'+toH(o.id);return `<button class="chip" data-ask="${esc(o.n)}">${pic(o.img)} ${esc(o.n)}</button>`}).join('')}</div>`;
+ if(others.length)h+=`<p class="mut" style="margin-top:12px">Forse cercavi anche:</p><div class="chips">${others.map(x=>{const o=x.o;return `<button class="chip" data-ask="${esc(o.n)}">${pic(o.img)} ${esc(o.n)}</button>`}).join('')}</div>`;
  return h}
 const ASKSUG=['Dove trovo i componenti meccanici?','Cosa mi serve per creare il Vulcano?','Qual è l\'arma migliore?','Punto debole della Regina?','Quali progetti mi mancano alla Diga?','Cosa lascia il Bastion?','Il trapano manuale a cosa serve?','Conviene riciclare la paperella di gomma?','Cosa c\'è di nuovo nel gioco?','Città Sepolta'];
 function renderAsk(){const X=$('#extra');
  X.innerHTML=`<div class="ask"><form id="askf" autocomplete="off"><input id="askq" placeholder="Chiedimi qualcosa… es. dove trovo le batterie?" aria-label="La tua domanda"><button type="submit">Chiedi</button></form>
  <p class="hint">Rispondo usando i dati di questo sito, senza internet e senza intelligenza artificiale esterna: funziona per tutti, anche per i tuoi amici. Scrivi in modo semplice, col nome dell'oggetto.</p>
  ${ASK.log.length?'':`<div class="sugg">${ASKSUG.map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
- <div class="alog">${ASK.log.map((m,i)=>`<div class="aq">${esc(m.q)}</div><div class="aa">${i===ASK.log.length-1?answer(m.q):m.h}</div>`).reverse().join('')}</div>
+ <div class="alog">${ASK.log.map((m,i)=>`<div class="aq">${esc(m.q)}</div><div class="aa">${i===ASK.log.length-1?(()=>{try{return answer(m.q)}catch(_){return '<p>Non sono riuscito a rispondere: prova a scriverla in un altro modo.</p>'}})():m.h}</div>`).reverse().join('')}</div>
  ${ASK.log.length?`<div class="sugg" style="margin-top:14px"><span class="mut">Altre domande:</span> ${ASKSUG.slice(0,6).map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>`;
  $('#askf').onsubmit=ev=>{ev.preventDefault();const v=$('#askq').value.trim();if(v)doAsk(v)};}
-function doAsk(q){if(ASK.log.length){const l=ASK.log.at(-1);l.h=answer(l.q)}ASK.log.push({q});if(ASK.log.length>8)ASK.log.shift();MAPSEL.ask=null;if(TAB!=='chiedi'){TAB='chiedi';renderTabs()}renderAsk();$('#grid').innerHTML='';const a=document.querySelector('.alog');a&&a.scrollIntoView({block:'start',behavior:'smooth'});}
+function doAsk(q){if(ASK.log.length){const l=ASK.log.at(-1);try{l.h=answer(l.q)}catch(_){l.h='<p>Non sono riuscito a rispondere a questa domanda.</p>'}}ASK.log.push({q});if(ASK.log.length>8)ASK.log.shift();MAPSEL.ask=null;if(TAB!=='chiedi'){TAB='chiedi';renderTabs()}renderAsk();$('#grid').innerHTML='';const a=document.querySelector('.alog');a&&a.scrollIntoView({block:'start',behavior:'smooth'});}
 const TABS=[['chiedi','Chiedi'],['novita','Novità'],['armi','Armi'],['progetti','Progetti'],['materiali','Materiali'],['oggetti','Oggetti'],['nemici','Nemici ARC'],['mappe','Mappe'],['missioni','Missioni'],['rifugio','Rifugio'],['venditori','Venditori'],['condizioni','Condizioni']];
 const MN={diga:'La Diga',citta:'Città Sepolta',varco:'Il Varco Blu',spazioporto:'Lo Spazioporto',spezzamarea:'Spezzamarea',pendola:'Pendola Pass',stella:'Stella Montis A',stellab:'Stella Montis B'};
 const fixId=id=>D.items[id]?id:id.replace(/_(ii|iii|iv)$/,'_i');
@@ -879,10 +890,15 @@ function listFor(){
  if(TAB==='venditori')return D.traders.map(t=>({h:'v-'+toH(t.n.replace(/ /g,'')),n:t.n,img:t.img}));
  if(TAB==='condizioni'){let L=D.events;if(f&&f!=='tutte')L=L.filter(e=>e.c===f);return L.map(e=>({h:'c-'+e.id,n:e.n,txt:e.c}))}
  return[]}
-function searchAll(t){t=t.toLowerCase();const out=[];
- for(const e of Object.values(D.items))if((e.n+' '+e.en+' '+(e.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t});
- for(const b of D.bps)if(('progetto '+b.n+' '+b.en).toLowerCase().includes(t))out.push({h:'p-'+toH(b.id),n:'Progetto: '+b.n,img:b.img,have:own[b.id]});
- for(const b of D.bots)if((b.n+' '+(b.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img});
+function searchAll(t){const q=nrm(t);if(!q)return[];const st=w=>w.length>4?w.replace(/[aeio]$/,''):w;const qt=q.split(' ').map(st);
+ const R=searchAll0('');const sc=x=>{const nn=nrm(x.n.replace(/^(Progetto|Missione): /,'')).replace(/^(la|il|lo|le|gli|i|l) /,'');const hay=nrm(x._hay||x.n);if(nn===q||nn===q.replace(/^(la|il|lo|le|gli|i|l) /,''))return 100;if(nn.startsWith(q))return 70;if(qt.every(w=>nn.includes(w)))return 50-Math.min(20,nn.length/4);if(qt.every(w=>hay.includes(w)))return 20;return 0};
+ let out=R.map(x=>[sc(x),x]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);
+ if(!out.length&&typeof entities==='function'){try{const seen=new Set();for(const e of entities(t)){const o=e.o;const h=e.k==='i'?'i-'+toH(o.id):e.k==='b'?'b-'+toH(o.id):e.k==='m'?'m-'+o.k:e.k==='q'?'q-'+toH(o.id):null;if(!h||seen.has(h)||e.sc<1)continue;seen.add(h);const f=R.find(x=>x.h===h);if(f)out.push(f)}}catch(_){}}
+ const u=new Set();return out.filter(x=>!u.has(x.h+x.n)&&u.add(x.h+x.n))}
+function searchAll0(t){t=t.toLowerCase();const out=[];
+ for(const e of Object.values(D.items))if((e.n+' '+e.en+' '+(e.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t,_hay:e.n+' '+e.en+' '+(e.al||[]).join(' ')+' '+(e.t||'')});
+ for(const b of D.bps)if(('progetto '+b.n+' '+b.en).toLowerCase().includes(t))out.push({h:'p-'+toH(b.id),n:'Progetto: '+b.n,img:b.img,have:own[b.id],_hay:'progetto '+b.n+' '+b.en});
+ for(const b of D.bots)if((b.n+' '+(b.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img,_hay:b.n+' '+(b.al||[]).join(' ')});
  for(const q of D.quests)if(q.n.toLowerCase().includes(t))out.push({h:'q-'+toH(q.id),n:'Missione: '+q.n});
  for(const b of D.benches)if(b.n.toLowerCase().includes(t))out.push({h:'h-'+toH(b.id),n:b.n});
  for(const e of D.events)if(e.n.toLowerCase().includes(t))out.push({h:'c-'+e.id,n:e.n,txt:e.c});
@@ -892,7 +908,7 @@ function searchAll(t){t=t.toLowerCase();const out=[];
  return out}
 function renderFilters(){
  const t=$('#q').value.trim(),F=$('#filters'),X=$('#extra');X.innerHTML='';
- if(t){F.innerHTML=`<p class="hint">Risultati per «${esc(t)}» in tutte le sezioni.</p>`;return}
+ if(t){F.innerHTML='';return}
  let opts=[];
  if(TAB==='armi')opts=[['tutte','Tutte'],...TIERS.map(x=>[x,'Fascia '+x]),['–','Senza fascia']];
  if(TAB==='progetti')opts=[['miss','Mi mancano'],['have',"Ce l'ho"],['mie','Per La Diga e Città Sepolta'],['tutti','Tutti']];
@@ -1090,7 +1106,7 @@ let FIRST=true;
 function route(){
  if(!D)return;const h=location.hash.slice(1);const prev=LASTH;LASTH=h;if(FIRST){FIRST=false;renderAll()}
  const tab=TABS.find(t=>t[0]===h);
- if(tab){if(h===TAB&&!$('#q').value.trim()&&$('#grid').children.length){showDetail('');$('#det').classList.remove('open');return}
+ if(tab){if(h===TAB&&$('#q').value.trim()){showDetail('');$('#det').classList.remove('open');return}if(h===TAB&&!$('#q').value.trim()&&$('#grid').children.length){showDetail('');$('#det').classList.remove('open');return}
   if(prev&&TABS.find(t=>t[0]===prev))SCR[prev]=scrollY;TAB=h;LIMIT=120;$('#q').value='';renderAll();showDetail('');const y=SCR[h]||0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));return}
  if(/^[ipbmqhjvc]-/.test(h)){const t={i:null,p:'progetti',b:'nemici',m:'mappe',q:'missioni',h:'rifugio',j:'rifugio',v:'venditori',c:'condizioni'}[h[0]];
   if(h[0]==='i'){const e=D.items[fromH(h.slice(2))];if(e&&!$('#q').value.trim()){const nt={arma:'armi',mat:'materiali',ogg:'oggetti'}[e.k];if(nt!==TAB){TAB=nt;renderAll()}}}
@@ -1140,7 +1156,7 @@ const PALS=[['arc','Arc Raiders','carta crema, nero e strisce, come il gioco',['
 ['rosso','Ghiaccio e rosso ARC','icone su carta chiara',['#0d0d0f','#e4e2dd','#ef4444']],
 ['sabbia','Militare e sabbia','icone su cerchio oliva',['#11130e','#3c4430','#d6b47a']]];
 function setPal(k){if(k)document.documentElement.dataset.pal=k;else delete document.documentElement.dataset.pal}
-let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal4')||'arc'}catch(e){pal='arc'}}
+let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal4');if(pal===null)pal='arc'}catch(e){pal='arc'}}
 setPal(pal);
 $('#pal').addEventListener('click',ev=>{ev.stopPropagation();let p=document.querySelector('.palpop');if(p){p.remove();return}
  p=document.createElement('div');p.className='palpop';
@@ -1157,7 +1173,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='f5dde11737';
+let got=0;const IMGV='e737d5482f';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
@@ -1166,6 +1182,7 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
 
 
 
@@ -1276,8 +1293,8 @@ const FILT={};
 function suggest(inp){const q=nrm(inp.value),f=FILT[inp.id]||(()=>true),box=document.getElementById(inp.id+'-s');if(!q){box.innerHTML='';return}
  const L=Object.values(D.items).filter(f).map(e=>{const a=nrm(e.n),b=nrm((e.en||'')+' '+(e.al||[]).join(' '));const s=a.startsWith(q)||b.startsWith(q)?3:a.includes(q)||b.includes(q)?2:q.split(' ').every(w=>a.includes(w)||b.includes(w))?1:0;return[s,e]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).slice(0,8);
  box.innerHTML=L.length?L.map(([,e])=>`<button class="chip${e.r?rcl(e.r):''}" data-pick="${esc(inp.id)}" data-id="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}${e.en&&e.en!==e.n?` <small class="mut">${esc(e.en)}</small>`:''}</button>`).join(''):'<span class="mut">Niente con questo nome.</span>'}
-document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.tf)suggest(t);if(t.dataset&&t.dataset.inv){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[t.dataset.inv]=v;else delete TL.inv[t.dataset.inv];save('inv');clearTimeout(window._invT);window._invT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.inv;RENDER.spesa();if(f){const el=document.querySelector(`[data-inv="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}}},700)}
- if(t.dataset&&t.dataset.zq){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.zaino[t.dataset.zq]=v;else delete TL.zaino[t.dataset.zq];save('zaino');clearTimeout(window._zT);window._zT=setTimeout(()=>{const f=t.dataset.zq;RENDER.zaino();const el=document.querySelector(`[data-zq="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}},700)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.tf)suggest(t);if(t.dataset&&t.dataset.inv){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[t.dataset.inv]=v;else delete TL.inv[t.dataset.inv];save('inv');clearTimeout(window._invT);window._invT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.inv;RENDER.spesa();if(f){const el=document.querySelector(`[data-inv="${f}"]`);if(el){el.focus();try{el.setSelectionRange(99,99)}catch(_){}}}},700)}
+ if(t.dataset&&t.dataset.zq){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.zaino[t.dataset.zq]=v;else delete TL.zaino[t.dataset.zq];save('zaino');clearTimeout(window._zT);window._zT=setTimeout(()=>{const f=t.dataset.zq;RENDER.zaino();const el=document.querySelector(`[data-zq="${f}"]`);if(el){el.focus();try{el.setSelectionRange(99,99)}catch(_){}}},700)}});
 
 // ---------- 1) LISTA DELLA SPESA
 FILT['sp-f']=e=>(e.rc&&Object.keys(e.rc).length)||(e.up&&e.up.length);
@@ -1323,7 +1340,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pick],[d
   if(d.pick==='z-f'){TL.zaino[d.id]=(TL.zaino[d.id]||0)+1;save('zaino');RENDER.zaino();renderTabs();document.getElementById('z-f').focus();return}
   if(d.pick==='rd-f'){if(!TL.raid.t.includes(d.id))TL.raid.t.push(d.id);save('raid');RENDER.raid();return}}
  if(d.spAdd){const e=IT(d.id);const tt=d.spAdd==='craft'?{k:'craft',id:d.id,q:+d.q}:{k:'up',id:d.id,from:curLv(e),to:+d.to};TL.spesa.push(tt);save('spesa');RENDER.spesa();renderTabs();return}
- if(d.spBench){TL.spesa.push({k:'bench',id:d.spBench,lv:+d.lv});save('spesa');RENDER.spesa();renderTabs();return}
+ if(d.spBench){if(!TL.spesa.some(x=>x.k==='bench'&&x.id===d.spBench&&x.lv===+d.lv))TL.spesa.push({k:'bench',id:d.spBench,lv:+d.lv});save('spesa');RENDER.spesa();renderTabs();return}
  if(d.spDel){TL.spesa.splice(+d.spDel,1);save('spesa');RENDER.spesa();renderTabs();return}
  if(d.spOff){const x=TL.spesa[+d.spOff];x.off=!x.off;save('spesa');RENDER.spesa();return}
  if('spClear' in d){if(window._spc){TL.spesa=[];save('spesa');window._spc=false;renderTabs()}else{window._spc=true;setTimeout(()=>{window._spc=false},4000)}RENDER.spesa();return}
@@ -1335,7 +1352,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pick],[d
  if(d.rdDel){TL.raid.t=TL.raid.t.filter(x=>x!==d.rdDel);save('raid');RENDER.raid();return}
  if(d.rdCat){const c='cat:'+d.rdCat;TL.raid.t=TL.raid.t.includes(c)?TL.raid.t.filter(x=>x!==c):[...TL.raid.t,c];save('raid');RENDER.raid();return}
  if('rdSpesa' in d){const tot=totals();TL.raid.t=[...new Set([...TL.raid.t,...Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k])])];save('raid');RENDER.raid();return}
- if(d.evFav){const i=TL.evfav.indexOf(d.evFav);if(i>=0)TL.evfav.splice(i,1);else TL.evfav.push(d.evFav);save('evfav');armAlerts();RENDER.eventi();return}
+ if(d.evFav){const i=TL.evfav.indexOf(d.evFav);if(i>=0)TL.evfav.splice(i,1);else{TL.evfav.push(d.evFav);if(typeof askNotif==='function')try{askNotif()}catch(_){}}save('evfav');armAlerts();RENDER.eventi();return}
  if(d.evLead){TL.lead=+d.evLead;save('lead');armAlerts();RENDER.eventi();return}
  if('evNotif' in d){askNotif().then(()=>RENDER.eventi());return}
  if('evTest' in d){notify('Prova avviso','Così ti arriverà il promemoria degli eventi.');return}
@@ -1545,7 +1562,7 @@ const st=document.createElement('style');st.textContent=`
 #rarleg[hidden]{display:none!important}
 .tool{display:grid;gap:14px;max-width:1240px}.tcard{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:16px}.tcard h3{margin:0 0 10px;font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tfind{position:relative}.tfind input,.atf input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line2,#ccc);padding:0 14px;font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}.tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tsug .chip small{opacity:.6;margin-left:4px}
-.f.sm{min-height:30px;padding:0 10px;font-size:12.5px}.f[aria-pressed=true]{background:var(--acc,#2340d8);color:#fff;border-color:transparent}
+.f.sm{min-height:30px;padding:0 10px;font-size:12.5px}.f[aria-pressed=true]{background:var(--acc,#2340d8);color:var(--onacc,#fff);border-color:transparent}
 .tlist{display:grid;gap:8px}.trow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px}.trow.off{opacity:.5}.trow img,.trow .ph,.mrow img,.mrow .ph{width:46px!important;height:46px!important;flex:none;border-radius:8px;padding:3px!important}.trow .tl{flex:1;min-width:0}.trow small,.mrow small{display:block;color:var(--mut,#666);font-size:12.5px;line-height:1.35;margin-top:2px}
 .tmat{display:grid;gap:8px}.mrow{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;border-left:4px solid #e63c32}.mrow.ok{border-left-color:#18a957;opacity:.75}.mrow .mt{flex:1;min-width:0}.mrow .need{font-weight:700;color:var(--acc,#2340d8);white-space:nowrap}.mi{border:0;background:none;padding:0;cursor:pointer}
 .qty{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut,#666);gap:2px}.qty input{width:64px;min-height:38px;text-align:center;border-radius:8px;border:1.5px solid var(--line2,#ccc);font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}
@@ -1715,8 +1732,8 @@ const roomById=id=>ROOMS().find(r=>r.id===id);
 const _tc2=tabCount;tabCount=k=>k==='stanze'?ROOMS().length:_tc2(k);
 function roomNum(r){const L=ROOMS().filter(x=>x.m===r.m);return L.indexOf(r)+1}
 function roomPins(m,L,sel,SS){const S=SS||Math.max(16,Math.round(m.w/44));
- const placed=[];const dodge=p=>{let x=p[0],y=p[1],i=0;while(i<6&&placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<S*1.9)){x+=S*1.9;i++}placed.push([x,y]);return[x,y]};
- return L.map(r=>{const c=RTY[r.ty][2],n=roomNum(r),on=sel===r.id;return r.p.map(dodge).map(p=>`<g class="rpin${on?' on':''}" data-room="${esc(r.id)}" style="cursor:pointer">${on?`<circle class="pul" cx="${p[0]}" cy="${p[1]}" r="${S*1.5}" fill="none" stroke="#fff" stroke-width="5"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${S}" fill="${c}" stroke="#0a1029" stroke-width="${on?6:4}"/><text x="${p[0]}" y="${p[1]+S*.42}" text-anchor="middle" style="font:800 ${Math.round(S*1.15)}px Inter;fill:#0a1029">${n}</text><title>${esc(n+'. '+r.n)}</title></g>`).join('')}).join('')}
+ const placed=[];const H=m.h||m.w;const cl=(x,y)=>[Math.max(S,Math.min(m.w-S,x)),Math.max(S,Math.min(H-S,y))];const free=(x,y)=>!placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<S*1.9);const dodge=p=>{let [x,y]=cl(p[0],p[1]);if(!free(x,y)){let best=null;for(const d of [1.9,2.4])for(let k=0;k<12&&!best;k++){const a=k*Math.PI/6-Math.PI/2;const c=cl(x+Math.cos(a)*S*d,y+Math.sin(a)*S*d);if(free(c[0],c[1]))best=c}if(best){placed.push(best);return[best[0],best[1],x,y]}}placed.push([x,y]);return[x,y]};
+ return L.map(r=>{const c=RTY[r.ty][2],n=roomNum(r),on=sel===r.id;return r.p.map(dodge).map(p=>`<g class="rpin${on?' on':''}" data-room="${esc(r.id)}" style="cursor:pointer">${p.length>2?`<line x1="${p[2]}" y1="${p[3]}" x2="${p[0]}" y2="${p[1]}" stroke="#fff" stroke-width="3" opacity=".8"/><circle cx="${p[2]}" cy="${p[3]}" r="${S*.3}" fill="#fff"/>`:''}${on?`<circle class="pul" cx="${p[0]}" cy="${p[1]}" r="${S*1.5}" fill="none" stroke="#fff" stroke-width="5"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${S}" fill="${c}" stroke="#0a1029" stroke-width="${on?6:4}"/><text x="${p[0]}" y="${p[1]+S*.42}" text-anchor="middle" style="font:800 ${Math.round(S*1.15)}px Inter;fill:#0a1029">${n}</text><title>${esc(n+'. '+r.n)}</title></g>`).join('')}).join('')}
 function roomCrop(m,L,sel){const P=L.flatMap(r=>r.p);let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
  const w=Math.min(m.w,Math.max(x1-x0+m.w*.3,m.w*.55)),h=w*.62,cx=(x0+x1)/2,cy=(y0+y1)/2;let X=Math.min(Math.max(cx-w/2,0),m.w-w),Y=Math.min(Math.max(cy-h/2,0),m.h-h);if(w>=m.w)X=0;
  return `<div class="rcrop"><svg viewBox="${Math.round(X)} ${Math.round(Y)} ${Math.round(w)} ${Math.round(Math.min(h,m.h))}" role="img" aria-label="Dove si trova su ${esc(m.n)}" style="width:100%;height:auto;aspect-ratio:${Math.round(w)}/${Math.round(Math.min(h,m.h))};display:block;border-radius:14px;position:static"><image href="mappe/${m.k}.jpg" width="${m.w}" height="${m.h}"/>${roomPins(m,L,sel,Math.round(w/38))}</svg></div><p class="note">Ingrandimento di ${esc(m.n)}.</p>`}
@@ -1749,6 +1766,7 @@ document.addEventListener('click',ev=>{
  const a=ev.target.closest('[data-rmap]');if(a){RS.m=a.dataset.rmap;RS.sel=null;rsave();RENDER.stanze();return}
  const t=ev.target.closest('[data-rty]');if(t){RS.t=t.dataset.rty;rsave();RENDER.stanze();return}
  const o=ev.target.closest('[data-room-open]');if(o){openRoom(o.dataset.roomOpen);return}
+ const fp=ev.target.closest('#fmv [data-room]');if(fp&&TAB==='stanze'){RS.sel=fp.dataset.room;if(typeof fmClose==='function')fmClose();RENDER.stanze();setTimeout(()=>{const c=document.getElementById('room-'+RS.sel);if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},250);return}
  const p=ev.target.closest('.stanze [data-room]');if(p){RS.sel=p.dataset.room;RENDER.stanze();const c=document.getElementById('room-'+RS.sel);if(c)c.scrollIntoView({block:'center',behavior:'smooth'});return}
  const c=ev.target.closest('.stanze [data-roomcard]');if(c&&!ev.target.closest('button')){RS.sel=c.dataset.roomcard;const box=c.closest('.tool');const svg=box&&box.querySelector('.rmap svg');const m=D.maps.find(x=>x.k===RS.m);
   if(svg&&m)svg.innerHTML=roomPins(m,ROOMS().filter(r=>r.m===m.k&&(!RS.t||r.ty===RS.t||(RS.t==='evento'&&r.ty==='nascosta'))),RS.sel);box.querySelectorAll('.rcard.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
@@ -1824,7 +1842,7 @@ const GVID={diga_torre:[['jN_q3QZRl2Y','Dam Control Tower Key – guida'],['SxK0
  varco_confische:[['z4idmaJM-Oo','Confiscation Room Key – guida'],['5DeLIpU4Zoc','Confiscation Room in 70 secondi']],varco_cancello:[['R22yUZCemJg','Locked Gate – guida'],['5M6alJnExeE','Codice Pilgrim’s Peak (evento Locked Gate)']],
  sm_archivi:[['dW14_gWRAJ4','Classified Records Keycard – guida'],['FPnDI2uKIfk','Dove usare la Classified Records Keycard']],sm_deposito:[['58fhFZx7mzc','Secure Storage + Classified Records'],['6Al1fJjcFE8','Tutte le chiavi di Spezzamarea']],
  st_checkpoint:[['orPX2T98R7M','Security Checkpoint Key – guida'],['VJ_cmr_lxv4','Security Checkpoint: dov’è la porta']],pp_imperatore:[['OzkTiwFLUvg','Come entrare nell’Imperatore caduto'],['71LB5QgnBJw','Missione «Belly of the Beast»']]};
-const GS=Object.assign({sel:''},LS('arc-db-guide',{}));let GF=null,GFload=null;
+const GS=Object.assign({},LS('arc-db-guide',{}),{sel:''});let GF=null,GFload=null;
 function gfLoad(){if(GF||GFload)return GFload;GFload=fetch('guide-foto.json?v='+IMGV).then(r=>r.json()).then(j=>{GF=j;if(TAB==='guide')RENDER.guide()}).catch(()=>{GFload=null});return GFload}
 const gRoom=id=>D.rooms.find(r=>r.id===id);
 function gExit(r){const m=D.maps.find(x=>x.k===r.m);if(!m||!m.x||!m.x.length||!r.p||!r.p.length)return null;const [px,py]=r.p[0];let b=null;m.x.forEach(e=>{const d=Math.hypot(e[0]-px,e[1]-py);if(!b||d<b[1])b=[e,d]});return b&&b[0][2]}
@@ -1911,9 +1929,9 @@ function skDetail(){const s=SKI[SKS.sel];if(!s)return `<div class="skdet mut">To
  return `<div class="skdet" style="--c:${SKB[s.b][1]}"><div><b>${esc(s.n)}</b> <small class="mut">${esc(s.en)} · ${SKB[s.b][0]}</small></div><p>${esc(s.d)}</p>
  <div class="skctl"><button class="f" data-skd="-1" ${v?'':'disabled'}>−</button><b>${v} / ${s.m}</b><button class="f" data-skd="1" ${wa?'disabled':''}>+</button>${s.id==='security_breach'?' <button class="f sm" data-go="stanze">Vedi gli armadietti sulle mappe</button>':''}</div>
  ${s.p.length?`<p class="hint">Si sblocca con: ${s.p.map(p=>esc(SKI[p].n)).join(' oppure ')}.${s.g?` Gruppo a scelta: puoi prenderne ${s.pk===1?'una sola':s.pk}, servono ${s.nd.join(' e poi ')} punti nel ramo.`:''}</p>`:'<p class="hint">Abilità di partenza del ramo.</p>'}
- ${v<s.m&&wa?`<p class="warn">${esc(wa)}</p>`:''}${SKS.msg?`<p class="warn">${esc(SKS.msg)}</p>`:''}</div>`}
+ ${v<s.m&&wa?`<p class="warn">${esc(wa)}</p>`:''}${SKS.msg&&!(v<s.m&&wa===SKS.msg)?`<p class="warn">${esc(SKS.msg)}</p>`:''}</div>`}
 RENDER.abilita=function(){const tot=skTot(SKR),code=skEnc(SKR);
- let h=`<div class="tcard skwrap"><div class="sktop"><div class="skpts"><b>${tot}</b> / <input type="number" min="1" max="99" value="${SKS.cap}" data-skcap aria-label="Punti disponibili"> punti usati<br><small class="mut">76 punti dai livelli, fino a 15 in più dalle Spedizioni: scrivi quanti ne hai tu.</small></div>
+ let h=`<div class="tcard skwrap"><div class="sktop"><div class="skpts"><b>${tot}</b> / <input type="number" min="1" max="99" value="${SKS.cap}" data-skcap aria-label="Punti disponibili"> punti usati${tot>SKS.cap?` <b class="warn" style="display:inline;padding:2px 6px">⚠️ ${tot-SKS.cap} oltre il limite</b>`:''}<br><small class="mut">76 punti dai livelli, fino a 15 in più dalle Spedizioni: scrivi quanti ne hai tu.</small></div>
  <div class="skbtn"><button class="f sm" data-skclear>${window._skc?'Sicuro? Tocca di nuovo':'Azzera'}</button></div></div>
  ${skDetail()}<div class="sktrees">${[0,1,2].map(skTree).join('')}</div></div>
  <div class="tgrid2"><div class="tcard"><h3>Build pronte</h3><p class="hint">Idee di partenza, poi cambiale come vuoi. Rispettano i punti che hai scritto sopra.</p>${SKP.map((p,i)=>`<div class="trow"><span class="tl"><b>${esc(p[0])}</b><small>${esc(p[1])}</small></span><button class="f sm" data-skpre="${i}">Usa</button></div>`).join('')}</div>
@@ -1934,10 +1952,10 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-sk],[dat
  else if(d.skdel){SKS.saved.splice(+d.skdel,1);sksave()}
  else if('skcopy' in d){const c=skEnc(SKR);const ok=()=>{window._skcp=true;setTimeout(()=>{window._skcp=false;if(TAB==='abilita')RENDER.abilita()},2500);RENDER.abilita()};
   try{navigator.clipboard.writeText(c).then(ok,()=>{const i=document.querySelector('[data-skcode]');i.select();document.execCommand('copy');ok()})}catch(e){ok()}return}
- else if('skimp' in d){const i=document.querySelector('[data-skin]');const r=skDec(i&&i.value);if(!r){SKS.imsg='Codice non valido: deve iniziare con AB1- e avere 48 cifre.'}else{const ok=skOk(r);SKR=r;SKS.cur=skEnc(r);SKS.imsg=ok?'':'Build caricata, ma alcune regole non tornano (forse è di una versione diversa dell\'albero).';sksave();scrollTo({top:0,behavior:'smooth'})}}
+ else if('skimp' in d){const i=document.querySelector('[data-skin]');const r=skDec(i&&i.value);if(r&&skTot(r)>99){SKS.imsg='Codice non valido: ha più punti di quanti se ne possono avere.'}else if(!r){SKS.imsg='Codice non valido: deve iniziare con AB1- e avere 48 cifre.'}else{const ok=skOk(r);SKR=r;SKS.cur=skEnc(r);SKS.imsg=ok?'':'Build caricata, ma alcune regole non tornano (forse è di una versione diversa dell\'albero).';sksave();scrollTo({top:0,behavior:'smooth'})}}
  const y=scrollY;RENDER.abilita();scrollTo(0,y);renderTabs()});
 document.addEventListener('contextmenu',ev=>{const t=ev.target.closest('[data-sk]');if(!t||TAB!=='abilita')return;ev.preventDefault();SKS.sel=t.dataset.sk;skSet(t.dataset.sk,-1);const y=scrollY;RENDER.abilita();scrollTo(0,y);renderTabs()});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&'skcap' in t.dataset){SKS.cap=Math.max(1,Math.min(99,parseInt(t.value)||76));sksave();RENDER.abilita()}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&'skcap' in t.dataset){{const v=parseInt(t.value);SKS.cap=Math.max(1,Math.min(99,isNaN(v)?76:v))};sksave();RENDER.abilita()}
  if(t.dataset&&t.dataset.bnl){const v=+t.value;if(v)TL.bench[t.dataset.bnl]=v;else delete TL.bench[t.dataset.bnl];save('bench');if(TAB==='profilo')RENDER.profilo()}});
 const _tc3=tabCount;tabCount=k=>k==='abilita'?(skTot(SKR)||''):_tc3(k);
 {const m=(location.hash+location.search).match(/[#?&]ab=([0-9A-Za-z-]+)/);if(m){const r=skDec(m[1]);if(r){SKR=r;SKS.cur=skEnc(r);sksave()}history.replaceState(null,'',location.pathname+'#abilita')}if(location.hash==='#abilita')TAB='abilita';}
@@ -2008,8 +2026,8 @@ function baScore(w,st,rg,slot){if(w.amp||!w.t||w.t==='Arma')return -99;let s=(BT
 function baPick(st,rg){const W=Object.values(D.items).filter(x=>x.k==='arma');const p1=W.map(w=>[w,baScore(w,st,rg,0)]).sort((a,b)=>b[1]-a[1]);const main=p1[0][0];
  const rg2=rg==='vicino'?'media':rg==='lontano'?'vicino':(st==='arc'?'lontano':'vicino');
  const p2=W.filter(w=>w.id!==main.id&&w.t!==main.t).map(w=>[w,baScore(w,st,rg2,0)+(st==='arc'&&w.t==='Speciale'?4:0)]).sort((a,b)=>b[1]-a[1]);
- return {main,alt:p1.slice(1,4).filter(x=>x[1]>-20).map(x=>x[0]),sec:p2[0]&&p2[0][0],rg2}}
-function baMods(w){const nm=w.n.toLowerCase();return Object.values(D.items).filter(x=>x.t==='Modifica arma'&&/Compatibile con:/i.test(x.d||'')&&(x.d.split(/Compatibile con:/i)[1]||'').toLowerCase().split(/[,.]/).some(s=>s.trim()&&nm.startsWith(s.trim()))).sort((a,b)=>(b.n.match(/III|II|I$/)||[''])[0].length-(a.n.match(/III|II|I$/)||[''])[0].length)}
+ const sec=p2[0]&&p2[0][0];return {main,alt:p1.slice(1,6).filter(x=>x[1]>-20&&x[0]!==sec).slice(0,3).map(x=>x[0]),sec,rg2}}
+function baMods(w){const nms=[w.n,(w.en||'').replace(/ I+$/,''),...(w.al||[])].map(x=>String(x||'').toLowerCase()).filter(Boolean);return Object.values(D.items).filter(x=>x.t==='Modifica arma'&&/Compatibile con:/i.test(x.d||'')&&(x.d.split(/Compatibile con:/i)[1]||'').toLowerCase().split(/[,.]/).some(s=>{s=s.trim().replace(/^tempestas$/,'tempest');return s&&nms.some(nm=>nm.startsWith(s))})).sort((a,b)=>(b.n.match(/III|II|I$/)||[''])[0].length-(a.n.match(/III|II|I$/)||[''])[0].length)}
 function baBest(mods){const g={};mods.forEach(m=>{const k=m.n.replace(/\s+(I{1,3})$/,'');const lv=(m.n.match(/\s(I{1,3})$/)||['',''])[1].length;if(!g[k]||lv>g[k].lv)g[k]={m,lv}});return Object.values(g).map(x=>x.m)}
 const BSK={pvp:1,furtivo:0,arc:1,supporto:2};
 const BGEAR={pvp:['heavy_shield','combat_mk3_aggressive','Scudo pesante e potenziamento da combattimento: reggi gli scontri lunghi.'],furtivo:['light_shield','looting_mk3_survivor','Scudo leggero per restare veloce e un potenziamento da saccheggio per portare più roba.'],arc:['medium_shield','tactical_mk3_defensive','Scudo medio: equilibrio tra protezione e peso contro gli attacchi degli ARC.'],supporto:['medium_shield','tactical_mk3_revival','Scudo medio e potenziamento tattico per rianimare e curare i compagni.']};
@@ -2072,7 +2090,7 @@ function mevBox(k){const now=Date.now();const L=EV.list.filter(x=>evOn(x,k)&&x.e
  const bell=x=>{const key=x.c+'|'+x.m,on=TL.evfav.includes(key)||TL.evfav.includes(x.c);return `<button class="f sm mevbell${on?' on':''}" data-mevfav="${esc(key)}" title="${on?'Avviso attivo':'Avvisami quando arriva su questa mappa'}">${on?'🔔':'🔕'}</button>`};
  const info=x=>{const i=D.events.find(e=>e.id===slug(x.c));return i};
  const row=(x,live)=>{const i=info(x);return `<div class="mevr${live?' live':''}"><div class="mevt">${live?'<b class="liveb">IN CORSO</b>':`<b>${hm2(x.s)}</b><small>${dayLbl(x.s)}</small>`}</div><div class="mevb"><b>${i?`<a href="#c-${esc(i.id)}" data-go="c-${esc(i.id)}">${esc(evName(x.c))}</a>`:esc(evName(x.c))}</b>${i&&i.c==='Maggiore'?' <span class="tag">maggiore</span>':''}<small>${live?`finisce tra <span data-cd="${x.e}">${cdTxt(x.e-now)}</span> (alle ${hm2(x.e)})`:`inizia tra <span data-cd="${x.s}">${cdTxt(x.s-now)}</span> · dura ${cdTxt(x.e-x.s)}`}</small>${mevWhere(x,k)}</div>${bell(x)}</div>`};
- return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa <span class="nub inl">NUOVO</span></b>${cur.length?cur.map(x=>row(x,1)).join(''):'<p class="mut" style="margin:4px 0">Adesso nessuna condizione speciale.</p>'}${nx.length?`<div class="mevnx">In arrivo</div>${nx.map(x=>row(x,0)).join('')}`:''}<p class="hint" style="margin:6px 0 0">Orari ufficiali Embark, ora italiana. 🔕 = tocca per avere un avviso quando arriva su questa mappa. <a href="#eventi" data-go="eventi">Tutti gli eventi</a></p></div>`}
+ return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa <span class="nub inl">NUOVO</span></b>${cur.length?cur.map(x=>row(x,1)).join(''):'<p class="mut" style="margin:4px 0">Adesso nessuna condizione speciale.</p>'}${nx.length?`<div class="mevnx">In arrivo</div>${nx.map(x=>row(x,0)).join('')}`:''}<p class="hint" style="margin:6px 0 0">Orari ufficiali Embark, con l’ora del tuo dispositivo. 🔕 = tocca per avere un avviso quando arriva su questa mappa. <a href="#eventi" data-go="eventi">Tutti gli eventi</a></p></div>`}
 const _dmEv=detMap;detMap=function(m){let h=_dmEv(m);const i=h.indexOf('<div class="db">');const b=mevBox(m.k);return i>=0?h.slice(0,i+16)+b+h.slice(i+16):h+b};
 function mevCards(){if(!EV.list.length)return;const now=Date.now();document.querySelectorAll('#grid [data-go^="m-"],.mapcards [data-go^="m-"]').forEach(el=>{const k=el.dataset.go.slice(2);const cur=EV.list.filter(x=>evOn(x,k)&&x.s<=now&&x.e>now);const nx=EV.list.find(x=>evOn(x,k)&&x.s>now);
  const txt=cur.length?`⚡ Ora: ${cur.map(x=>evName(x.c)).join(', ')}`:nx?`⏱ ${evName(nx.c)} tra ${cdTxt(nx.s-now)}`:'';let s=el.querySelector('.mevtag');if(!txt){if(s)s.remove();return}
@@ -2105,7 +2123,7 @@ armAlerts=function(){TIMERS.forEach(clearTimeout);TIMERS=[];const now=Date.now()
  alUp().forEach(x=>{const where=`Su ${mapName(x.m)} alle ${alHM(x.s)}`;if(x.s-lead>now)L.push({at:x.s-lead,title:`${evName(x.c)} tra ${TL.lead} min`,body:where});if(AL.start&&x.s>now)L.push({at:x.s,title:`${evName(x.c)} è iniziato`,body:`Adesso su ${mapName(x.m)}, finisce alle ${alHM(x.e)}`})});
  L.sort((x,y)=>x.at-y.at);const a=alApp();if(a&&a.scheduleNotifications){try{const r=a.scheduleNotifications(a===window.ArcApp?JSON.stringify(L.slice(0,40)):L.slice(0,40));return}catch(e){}}
  L.forEach(n=>{const w=n.at-now;if(w>0&&w<2**31-1)TIMERS.push(setTimeout(()=>notify(n.title,n.body),w))})};
-function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
+function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':(new Date(x.s).toDateString()!==new Date().toDateString()?'domani ':'')+alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
 function alBox(home){const fav=TL.evfav.length,lst=fav?alList(home?3:6):'';const bg=alApp()?'✅ L’app ti avvisa anche quando è chiusa.':'Gli avvisi arrivano finché il sito o l’app restano aperti (anche in secondo piano).';
  return `<div class="tcard albox"><h3>🔔 ${home?'I tuoi prossimi avvisi':'Come ti avviso'} <span class="nub inl">NUOVO</span></h3>
  ${home?'':`<div class="filters"><button class="f sm" data-alstart aria-pressed="${AL.start}">${AL.start?'✓':'○'} Anche quando inizia</button><button class="f sm" data-alsnd aria-pressed="${AL.snd}">${AL.snd?'🔊 Suono':'🔇 Senza suono'}</button><button class="f sm" data-ev-test>Prova</button></div>`}
@@ -2153,7 +2171,7 @@ TKR.riepilogo=function(){const st=raidStats(),nb=D.benches.filter(b=>b.lv.length
  <button class="tcard tkst" data-tks="progetti"><small>Progetti imparati</small><b>${nOwn()}<span>/${D.bps.length}</span></b>${tkBar(nOwn(),D.bps.length)}</button>
  <button class="tcard tkst" data-tks="missioni"><small>Missioni fatte</small><b>${nQ()}<span>/${D.quests.length}</span></b>${tkBar(nQ(),D.quests.length)}</button>
  <button class="tcard tkst" data-tks="rifugio"><small>Livelli del rifugio</small><b>${bl}<span>/${bm}</span></b>${tkBar(bl,bm)}</button>
- <button class="tcard tkst" data-tks="scorta"><small>Valore della scorta</small><b>${fmt(invVal())}</b><small>${Object.keys(TL.inv).length} oggetti segnati</small></button>
+ <button class="tcard tkst" data-tks="scorta"><small>Valore della scorta</small><b>${fmt(invVal())}</b><small>${Object.keys(TL.inv).length===1?'1 oggetto segnato':Object.keys(TL.inv).length+' oggetti segnati'}</small></button>
  <button class="tcard tkst" data-tks="raid"><small>Raid nel diario</small><b>${st.n}</b><small>${st.n?`estratto ${Math.round(st.ex/st.n*100)}% · serie ${st.streak}`:'nessuno ancora'}</small></button></div>
  <div class="tgrid2"><div class="tcard"><h3>Prossime missioni disponibili</h3>${avail.length?avail.map(q=>`<div class="trow"><span class="tl"><b>${esc(q.n)}</b><small>${esc(q.tr)}${q.ob&&q.ob[0]?' · '+esc(q.ob[0]):''}</small></span><button class="f sm" data-tkq="${esc(q.id)}">✓ Fatta</button></div>`).join(''):'<p class="mut">Hai finito tutte le missioni disponibili.</p>'}</div>
  <div class="tcard"><h3>I tuoi raid</h3>${st.n?`<p>${best?`Mappa che rende di più: <b>${esc(mapN(best[0]))}</b> (${fmt(Math.round(best[1].v/best[1].n))} di valore medio a raid).`:''}</p><p>Progetti trovati nei raid: <b>${st.bp}</b>.</p>`:'<p class="mut">Segna i tuoi raid nel Diario: dopo qualche partita ti dico dove rendi di più.</p>'}<p><button class="f" data-tks="raid">+ Segna un raid</button></p></div></div>
@@ -2172,7 +2190,7 @@ TKR.missioni=function(){const T=[...new Set(D.quests.map(q=>q.tr))];const t=TK.q
 TKR.rifugio=function(){const m2=TK.msg2;TK.msg2='';return `<div class="tcard">${m2?`<p class="warn" style="color:#2fae5a">${m2}</p>`:''}<p class="hint">Tocca il livello a cui sei. Le schede degli oggetti useranno questi livelli per dirti se un materiale ti serve ancora.</p>
  ${D.benches.filter(b=>b.lv.length).map(b=>{const cur=TL.bench[b.id]||0,nx=b.lv.find(l=>l.lv===cur+1);return `<div class="tkbench"><div><b>${esc(b.n)}</b>${nx&&nx.rq?`<small>Per il livello ${nx.lv}: ${Object.entries(nx.rq).map(([k,q])=>`${q}× ${esc(nm(k))}${(TL.inv[k]||0)>=q?' ✓':''}`).join(', ')}</small>`:'<small>Al massimo ✓</small>'}</div><div class="tkseg">${[0,...b.lv.map(l=>l.lv)].map(v=>`<button class="${v===cur?'on':''}" data-tkb="${esc(b.id)}" data-v="${v}">${v||'—'}</button>`).join('')}</div>${nx?`<button class="f sm" data-tkspb="${esc(b.id)}" data-lv="${nx.lv}" title="Aggiungi alla lista della spesa">🛒 Lista</button>`:''}</div>`}).join('')}</div>`};
 TKR.scorta=function(){const R=tkSearch(TK.iq);const L=Object.entries(TL.inv).map(([k,q])=>[IT(k),q]).filter(x=>x[0]).sort((a,b)=>a[0].n.localeCompare(b[0].n));
- return `<div class="tcard"><div class="tkhd"><b>Scorta: ${L.length} oggetti · valore ${fmt(invVal())}</b></div><p class="hint">Segna quanti ne hai nella scorta. Lista della spesa, «Ti serve ancora?» e banchi del rifugio usano questi numeri.</p>
+ return `<div class="tcard"><div class="tkhd"><b>Scorta: ${L.length===1?'1 oggetto':L.length+' oggetti'} · valore ${fmt(invVal())}</b></div><p class="hint">Segna quanti ne hai nella scorta. Lista della spesa, «Ti serve ancora?» e banchi del rifugio usano questi numeri.</p>
  <div class="tkfl"><input data-tkiq placeholder="Aggiungi un oggetto: scrivi il nome…" value="${esc(TK.iq)}"></div>${R.length?`<div class="chips">${R.map(e=>`<button class="chip${e.r?rcl(e.r):''}" data-tkadd="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div>`:''}
  <div class="tlist">${L.map(([e,q])=>`<div class="trow">${pic(e.img)}<span class="tl"><b>${esc(e.n)}</b><small>${fmt((e.v||0)*q)} di valore</small></span><span class="tkqty"><button class="f sm" data-tki="${esc(e.id)}" data-d="-1">−</button><input type="number" min="0" data-tkinv="${esc(e.id)}" value="${q}"><button class="f sm" data-tki="${esc(e.id)}" data-d="1">+</button></span></div>`).join('')||'<p class="mut">Ancora vuota.</p>'}</div></div>`};
 TKR.raid=function(){const st=raidStats(),R=tkSearch(TK.rq);const lootV=Object.entries(RD.loot).reduce((a,[k,q])=>a+((IT(k)||{}).v||0)*q,0);
@@ -2192,7 +2210,7 @@ TKR.raid=function(){const st=raidStats(),R=tkSearch(TK.rq);const lootV=Object.en
  <div class="tcard"><h3>Statistiche</h3>${st.n?`<p><b>${st.n}</b> raid · estratto <b>${Math.round(st.ex/st.n*100)}%</b> · serie attuale <b>${st.streak}</b> · progetti trovati <b>${st.bp}</b></p>
  <table class="fx tkt"><tr><td><b>Mappa</b></td><td><b>Raid</b></td><td><b>Estratto</b></td><td><b>Valore medio</b></td></tr>${Object.entries(st.pm).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<tr><td>${esc(mapN(k))}</td><td>${o.n}</td><td>${Math.round(o.ex/o.n*100)}%</td><td>${fmt(Math.round(o.v/o.n))}</td></tr>`).join('')}</table>
  ${Object.keys(st.tot).length?`<p class="hint">Cosa hai trovato di più:</p><div class="chips">${Object.entries(st.tot).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,q])=>`<button class="chip" data-go="i-${toH(k)}"><b>${q}×</b> ${esc(nm(k))}</button>`).join('')}</div>`:''}`:'<p class="mut">Ancora nessun raid segnato.</p>'}</div></div>
- <div class="tcard"><h3>Diario</h3>${RAIDS.length?`<div class="tlist">${RAIDS.slice().reverse().slice(0,60).map(r=>{const i=RAIDS.indexOf(r),d=new Date(r.t);const it=Object.values(r.loot||{}).reduce((a,q)=>a+q,0);return `<div class="trow"><span class="tl"><b>${r.e?'✅':'💀'} ${esc(mapN(r.m))}${r.c?' · '+esc((D.events.find(e=>e.id===r.c)||{}).n||r.c):''}</b><small>${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · ${it} oggetti${(r.bp||[]).length?' · '+r.bp.length+' progetti':''}${r.n?' · '+esc(r.n):''}</small></span><button class="f sm" data-rddel="${i}" aria-label="Elimina">✕</button></div>`}).join('')}</div>`:'<p class="mut">Vuoto.</p>'}</div>`;
+ <div class="tcard"><h3>Diario</h3>${RAIDS.length?`<div class="tlist">${RAIDS.slice().reverse().slice(0,60).map(r=>{const i=RAIDS.indexOf(r),d=new Date(r.t);const it=Object.values(r.loot||{}).reduce((a,q)=>a+q,0);return `<div class="trow"><span class="tl"><b>${r.e?'✅':'💀'} ${esc(mapN(r.m))}${r.c?' · '+esc((D.events.find(e=>e.id===r.c)||{}).n||r.c):''}</b><small>${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · ${it===1?'1 oggetto':it+' oggetti'}${(r.bp||[]).length?' · '+r.bp.length+(r.bp.length===1?' progetto':' progetti'):''}${r.n?' · '+esc(r.n):''}</small></span><button class="f sm" data-rddel="${i}" aria-label="Elimina">✕</button></div>`}).join('')}</div>`:'<p class="mut">Vuoto.</p>'}</div>`;
  return h};
 TKR.backup=function(){return `<div class="tgrid2"><div class="tcard"><h3>Passa i progressi a un altro dispositivo</h3><p class="hint">Copia il codice sul PC e incollalo sul telefono (o il contrario): ci sono progetti, missioni, rifugio, scorta, diario dei raid, lista della spesa, albero abilità e preferenze.</p>
  <p><button class="f" data-tkexp>📋 Crea e copia il codice</button></p>${TK.code?`<textarea class="tkcode" readonly onclick="this.select()">${esc(TK.code)}</textarea>`:''}
@@ -2220,7 +2238,7 @@ document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=e
  if('tkqt' in d){TK.qt=d.tkqt;tksave();return tkRe()}
  if(d.tkb){const v=+d.v;if(v)TL.bench[d.tkb]=v;else delete TL.bench[d.tkb];save('bench');return tkRe()}
  if('tkat' in d){go('profilo',1);setTimeout(()=>atSync(),150);return}
- if(d.tkspb){TL.spesa.push({k:'bench',id:d.tkspb,lv:+d.lv});save('spesa');TK.msg2='Aggiunto alla lista della spesa.';return tkRe()}
+ if(d.tkspb){if(!TL.spesa.some(x=>x.k==='bench'&&x.id===d.tkspb&&x.lv===+d.lv))TL.spesa.push({k:'bench',id:d.tkspb,lv:+d.lv});save('spesa');TK.msg2='Aggiunto alla lista della spesa.';return tkRe()}
  if(d.tkadd){TL.inv[d.tkadd]=(TL.inv[d.tkadd]||0)+1;save('inv');TK.iq='';return tkRe()}
  if(d.tki){const v=Math.max(0,(TL.inv[d.tki]||0)+ +d.d);if(v)TL.inv[d.tki]=v;else delete TL.inv[d.tki];save('inv');return tkRe()}
  if(d.rdm){RD.m=d.rdm;rdsv();return tkRe()}
@@ -2237,7 +2255,7 @@ document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=e
  if('tkimp' in d){const v=(document.querySelector('[data-tkin]')||{}).value;if(!v){TK.msg='Incolla prima il codice.';return tkRe()}if(!window._tki){window._tki=v;setTimeout(()=>{window._tki=null},5000);RENDER.tracker();const i=document.querySelector('[data-tkin]');if(i)i.value=v;return}const c=window._tki;window._tki=null;return tkImport(c)}
  if('tkcmpb' in d){return tkCompare((document.querySelector('[data-tkcmp]')||{}).value)}
 });
-document.addEventListener('input',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};const keep=k=>{clearTimeout(window._tkT);window._tkT=setTimeout(()=>{RENDER.tracker();const el=document.querySelector(`[${k}]`);if(el){el.focus();el.setSelectionRange(99,99)}},350)};
+document.addEventListener('input',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};const keep=k=>{clearTimeout(window._tkT);window._tkT=setTimeout(()=>{RENDER.tracker();const el=document.querySelector(`[${k}]`);if(el){el.focus();try{el.setSelectionRange(99,99)}catch(_){}}},350)};
  if('tkpq' in d){TK.pq=t.value;keep('data-tkpq')}if('tkiq' in d){TK.iq=t.value;keep('data-tkiq')}if('tkrq' in d){TK.rq=t.value;keep('data-tkrq')}if('rdn' in d){RD.n=t.value;rdsv()}});
 document.addEventListener('change',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};if('rdc' in d){RD.c=t.value;rdsv()}if('rdinv' in d){RD.inv=t.checked;rdsv()}
  if('tkinv' in d){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[d.tkinv]=v;else delete TL.inv[d.tkinv];save('inv');tkRe()}
@@ -2271,12 +2289,13 @@ PT.squadra=['Squadra','Tu e i tuoi compagni vedete chi cerca cosa: progetti manc
 ICO.squadra='<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 14.2c2.9-.4 5.5 1.4 5.5 4.3"/>';
 TOOLS.push('squadra');
 if(window.NUTABS&&!NUTABS.includes('squadra'))NUTABS.push('squadra');
-const SQ=Object.assign({name:'',mates:[],map:'',sec:'progetti'},LS('arc-db-squad',{}));const sqsave=()=>SS('arc-db-squad',{name:SQ.name,mates:SQ.mates,map:SQ.map,sec:SQ.sec});
+const SQ=Object.assign({name:'',mates:[],map:'',sec:'progetti'},LS('arc-db-squad',{}));const sqsave=()=>SS('arc-db-squad',{id:SQ.id,name:SQ.name,mates:SQ.mates,map:SQ.map,sec:SQ.sec});
 const SQC=['#f6c329','#22a3cc','#e5412d','#4fb455'];
 function sqMine(){const m={};
  D.quests.filter(qAvail).forEach(q=>Object.entries(q.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)}));
  D.benches.forEach(b=>{const cur=TL.bench[b.id]||0;const l=b.lv.find(x=>x.lv===cur+1);if(l)Object.entries(l.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)})});
- return {n:SQ.name||'Io',t:Date.now(),v:1,o:D.bps.filter(b=>own[b.id]).map(b=>b.id),m}}
+ Object.keys(m).forEach(k=>{m[k]=Math.max(0,m[k]-((TL.inv||{})[k]||0));if(!m[k])delete m[k]});if(!SQ.id){SQ.id=Math.random().toString(36).slice(2,10);sqsave()}
+ return {id:SQ.id,n:SQ.name||'Io',t:Date.now(),v:1,o:D.bps.filter(b=>own[b.id]).map(b=>b.id),m}}
 async function sqPack(){const txt=new TextEncoder().encode(JSON.stringify(sqMine()));
  if(window.CompressionStream){try{const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return 'SQ1-'+btoa(s)}catch(e){}}
  let s='';for(let i=0;i<txt.length;i+=8192)s+=String.fromCharCode(...txt.subarray(i,i+8192));return 'SQ0-'+btoa(s)}
@@ -2286,7 +2305,7 @@ async function sqUnpack(c){c=String(c||'').trim().replace(/\s+/g,'');const m=c.m
 function sqTeam(){const me=sqMine();me.me=1;return [me,...SQ.mates.slice(0,3)].map((p,i)=>Object.assign({},p,{c:SQC[i%4],own:new Set(p.o)}))}
 const sqDot=p=>`<span class="sqd" style="--c:${p.c}">${esc(p.n)}</span>`;
 const sqAge=t=>{const h=Math.round((Date.now()-t)/36e5);return h<1?'adesso':h<24?h+' h fa':Math.round(h/24)+' g fa'};
-const onMap=(x,k)=>!k||!!(x&&x.z&&(x.z[k]||(k==='stella'&&x.z.stellab)));
+const onMap=(x,k)=>!k||!!(x&&(!x.z||!Object.keys(x.z).length||x.z[k]||(k==='stella'&&x.z.stellab)||(k==='stellab'&&x.z.stella)));
 RENDER.squadra=function(){const T=sqTeam(),mk=SQ.map;let h='<div class="tool">';
  h+=`<div class="tcard sqcard"><h3>👥 La tua squadra <span class="nub inl">NUOVO</span></h3>
  <div class="sqrow"><label>Il tuo nome <input id="sqname" maxlength="24" value="${esc(SQ.name)}" placeholder="es. Gaurav"></label></div>
@@ -2298,22 +2317,22 @@ RENDER.squadra=function(){const T=sqTeam(),mk=SQ.map;let h='<div class="tool">';
  h+=`<div class="filters sqmap"><span class="mut" style="align-self:center">Giochiamo su:</span><button class="f sm" data-sqmap="" aria-pressed="${!mk}">Tutte le mappe</button>${D.maps.filter(m=>m.k!=='stellab').map(m=>`<button class="f sm" data-sqmap="${m.k}" aria-pressed="${mk===m.k}">${esc(m.n.replace(/ A$/,''))}</button>`).join('')}</div>`;
  h+=`<div class="filters"><button class="f" data-sqsec="progetti" aria-pressed="${SQ.sec==='progetti'}">📘 Progetti</button><button class="f" data-sqsec="materiali" aria-pressed="${SQ.sec==='materiali'}">🧰 Materiali</button><button class="f" data-sqsec="chi" aria-pressed="${SQ.sec==='chi'}">🎯 Chi prende cosa</button></div>`;
  if(SQ.sec==='progetti'){const rows=D.bps.map(b=>({b,need:T.filter(p=>!p.own.has(b.id))})).filter(r=>r.need.length&&onMap(r.b,mk)).sort((a,b)=>b.need.length-a.need.length||a.b.n.localeCompare(b.b.n));
-  h+=`<div class="tcard"><h3>Progetti che mancano (${rows.length})</h3><p class="hint">Se in raid trovi un progetto che a te non serve, lascialo a chi ce l'ha in rosso. Prima quelli che mancano a più persone.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
+  h+=`<div class="tcard"><h3>Progetti che mancano (${rows.length})</h3><p class="hint">Se in raid trovi un progetto che a te non serve, lascialo a chi ce l'ha in rosso. Prima quelli che mancano a più persone.${mk?' Solo quelli che si trovano su '+esc((typeof mapN==='function'?mapN(mk):mk)||mk)+'.':''}</p>
   <div class="sqlist">${rows.slice(0,150).map(r=>`<div class="sqi"><button class="sqn" data-go="p-${toH(r.b.id)}">${pic(r.b.img)}<span><b>${esc(r.b.n)}</b><small>${esc(r.b.m||'')}</small></span></button><div class="sqwho">${T.map(p=>`<span class="sqp ${p.own.has(r.b.id)?'ok':'no'}" style="--c:${p.c}" title="${esc(p.n)}">${p.own.has(r.b.id)?'✓':'✗'} ${esc(p.n)}</span>`).join('')}</div></div>`).join('')||'<p class="mut">Nessuno: avete tutto!</p>'}</div></div>`}
  else if(SQ.sec==='materiali'){const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
   const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{tot:r.per.reduce((a,b)=>a+b,0),cnt:r.per.filter(Boolean).length})).sort((a,b)=>b.cnt-a.cnt||b.tot-a.tot);
-  h+=`<div class="tcard"><h3>Materiali da cercare (${rows.length})</h3><p class="hint">Quanto serve a ognuno per le missioni aperte e il prossimo livello dei banchi. Totale = quanti pezzi raccogliere come squadra.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
-  <div class="sqtab"><div class="sqh"><span>Materiale</span>${T.map(p=>`<span style="color:${p.c}">${esc(p.n)}</span>`).join('')}<span>Totale</span></div>
+  h+=`<div class="tcard"><h3>Materiali da cercare (${rows.length})</h3><p class="hint">Quanto serve a ognuno per le missioni aperte e il prossimo livello dei banchi. Totale = quanti pezzi raccogliere come squadra.${mk?' Solo quelli che si trovano su '+esc((typeof mapN==='function'?mapN(mk):mk)||mk)+'.':''}</p>
+  <div class="sqtab" style="--n:${T.length+1}"><div class="sqh"><span>Materiale</span>${T.map(p=>`<span style="color:${p.c}">${esc(p.n)}</span>`).join('')}<span>Totale</span></div>
   ${rows.slice(0,120).map(r=>`<div class="sqtr"><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<b>${esc(r.it.n)}</b></button>${r.per.map((n,i)=>`<span class="${n?'':'mut'}">${n||'–'}</span>`).join('')}<span><b>${r.tot}</b></span></div>`).join('')||'<p class="mut">Niente da cercare.</p>'}</div></div>`}
  else{const rows=sqSplit(T,mk);
-  h+=`<div class="tcard"><h3>Chi prende cosa${mk?' su '+esc(mapName(mk)||mk):''}</h3><p class="hint">Divisione automatica: ognuno raccoglie prima le cose che servono soprattutto a lui, quelle che servono a tutti vanno a chi ne ha meno da cercare. È un consiglio: poi dividete come volete.</p>
+  h+=`<div class="tcard"><h3>Chi prende cosa${mk?' su '+esc((typeof mapN==='function'?mapN(mk):mk)||mk):''}</h3><p class="hint">Divisione automatica: ognuno raccoglie prima le cose che servono soprattutto a lui, quelle che servono a tutti vanno a chi ne ha meno da cercare. È un consiglio: poi dividete come volete.</p>
   <div class="sqsplit">${T.map((p,i)=>`<div class="sqcol" style="--c:${p.c}"><h4>${esc(p.n)}</h4>${rows[i].length?`<ul>${rows[i].slice(0,12).map(r=>`<li><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<span>${esc(r.it.n)} <b>×${r.q}</b>${r.for.length>1?`<small>per ${r.for.map(x=>esc(x)).join(', ')}</small>`:''}</span></button></li>`).join('')}</ul>`:'<p class="mut">Niente di urgente.</p>'}</div>`).join('')}</div></div>`}
  X().innerHTML=h+'</div>'};
 function sqSplit(T,mk){const load=T.map(()=>0),out=T.map(()=>[]);const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
  const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{q:r.per.reduce((a,b)=>a+b,0),for:T.filter((p,i)=>r.per[i]).map(p=>p.n)})).sort((a,b)=>b.q-a.q);
  rows.forEach(r=>{const need=r.per.map((n,i)=>[n,i]).filter(x=>x[0]);let i;if(need.length===1)i=need[0][1];else{i=need.map(x=>x[1]).sort((a,b)=>load[a]-load[b])[0]}load[i]+=r.q;out[i].push(r)});return out}
-async function sqAdd(c){try{const o=await sqUnpack(c);const me=(SQ.name||'Io').toLowerCase();if(o.n.toLowerCase()===me&&SQ.mates.length===0&&false)throw 0;
- const i=SQ.mates.findIndex(p=>p.n.toLowerCase()===o.n.toLowerCase());if(i>=0)SQ.mates[i]=o;else{if(SQ.mates.length>=3)SQ.mates.shift();SQ.mates.push(o)}SQ.msg=`✓ ${esc(o.n)} ${i>=0?'aggiornato':'aggiunto'}`;sqsave()}
+async function sqAdd(c){try{const o=await sqUnpack(c);const me=(SQ.name||'Io').toLowerCase();if(o.id&&o.id===SQ.id){SQ.msg='Questo è il tuo codice: incolla quello di un compagno.';RENDER.squadra();return}
+ const i=SQ.mates.findIndex(p=>(o.id&&p.id)?p.id===o.id:p.n.toLowerCase()===o.n.toLowerCase());let out='';if(i>=0)SQ.mates[i]=o;else{if(SQ.mates.length>=3)out=SQ.mates.shift().n;SQ.mates.push(o)}SQ.msg=`✓ ${esc(o.n)} ${i>=0?'aggiornato':'aggiunto'}`+(out?` (tolto ${esc(out)}: al massimo 3 compagni)`:'');sqsave()}
  catch(e){SQ.msg='Codice non valido: fatti rimandare il codice intero (inizia con SQ1-).'}RENDER.squadra()}
 document.addEventListener('click',async ev=>{if(TAB!=='squadra')return;const t=ev.target.closest('[data-sqcopy],[data-sqshare],[data-sqadd],[data-sqdel],[data-sqmap],[data-sqsec]');if(!t)return;const d=t.dataset;
  if('sqcopy' in d){const c=await sqPack();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
@@ -2381,13 +2400,13 @@ function crBench(b){const l=crNext(b),cur=crCur(b),max=b.lv[b.lv.length-1].lv;le
  <span class="crlv"><button class="f sm" data-crlv="${b.id}" data-d="-1" ${cur>crBase(b)?'':'disabled'}>−</button> liv. <b>${cur}</b>/${max} <button class="f sm" data-crlv="${b.id}" data-d="1" ${cur<max?'':'disabled'}>+</button></span></div>
  ${l?`<div class="crbar"><i style="width:${pc}%"></i></div><small>Per il livello ${l.lv}: ${Object.entries(l.rq||{}).map(([k,q])=>{const h=crHave(k);return `<span class="${h>=q?'crok':''}">${Math.min(h,q)}/${q} ${esc((IT(k)||{}).n||nm(k))}</span>`}).join(' · ')||'niente'}${l.un&&l.un.length?` · sblocca ${l.un.length} ricette`:''}</small>`:'<small class="crok">✓ Al massimo</small>'}</div>`}
 RENDER.calcrif=function(){const N=crNeeds().filter(x=>x.miss>0).sort((a,b)=>crScore(b)-crScore(a));const done=crNeeds().filter(x=>x.miss===0);
- const ready=crB().filter(b=>{const l=crNext(b);return l&&l.rq&&Object.entries(l.rq).every(([k,q])=>crHave(k)>=q)});
+ const ready=crB().filter(crOn).filter(b=>{const l=crNext(b);return l&&l.rq&&Object.entries(l.rq).every(([k,q])=>crHave(k)>=q)});
  const close=crB().filter(crOn).map(b=>{const l=crNext(b);if(!l||!l.rq)return null;let m=0;Object.entries(l.rq).forEach(([k,q])=>m+=Math.max(0,q-crHave(k)));return [b,m,l]}).filter(x=>x&&x[1]>0).sort((a,b)=>a[1]-b[1]);
  let h=`<div class="tool"><div class="tcard"><h3>🏠 I tuoi banchi <span class="nub inl">NUOVO</span></h3><p class="hint">Tocca − e + per segnare il livello di ogni banco (è lo stesso del tracker). Togli la spunta ai banchi che non ti interessano adesso.</p>
  <div class="filters"><button class="f sm" data-crinv="1" aria-pressed="${CR.inv}">Conta la mia scorta</button><button class="f sm" data-crinv="0" aria-pressed="${!CR.inv}">Non contarla</button><button class="f sm" data-go="tracker">Segna la scorta nel tracker</button></div>
  <div class="crgrid">${crB().map(crBench).join('')}</div></div>`;
  if(ready.length)h+=`<div class="tcard crready"><h3>✅ Puoi già migliorare</h3><p>${ready.map(b=>`<b>${esc(b.n)}</b> al livello ${crNext(b).lv}`).join(' · ')}: vai al rifugio e fallo!</p></div>`;
- if(close.length)h+=`<div class="tcard"><h3>🎯 Il più vicino</h3><p><b>${esc(close[0][0].n)}</b> al livello ${close[0][2].lv}: ti mancano ${close[0][1]} pezzi in tutto.${close[1]?` Poi <b>${esc(close[1][0].n)}</b> (${close[1][1]} pezzi).`:''}</p></div>`;
+ if(close.length)h+=`<div class="tcard"><h3>🎯 Il più vicino</h3><p><b>${esc(close[0][0].n)}</b> al livello ${close[0][2].lv}: ${close[0][1]===1?'ti manca 1 pezzo':'ti mancano '+close[0][1]+' pezzi'} in tutto.${close[1]?` Poi <b>${esc(close[1][0].n)}</b> (${close[1][1]} pezzi).`:''}</p></div>`;
  h+=`<div class="tcard"><h3>⛏️ Cosa farmare prima (${N.length})</h3><p class="hint">In cima le cose che servono a più banchi e le più rare. Tocca un materiale per la scheda completa con mappa.</p>
  ${N.length?`<div class="crlist">${N.slice(0,40).map((x,i)=>`<div class="crrow"><span class="crn">${i+1}</span><button class="sqn" data-go="i-${toH(x.id)}">${pic(x.it&&x.it.img)}<span><b>${esc((x.it||{}).n||nm(x.id))}</b><small>mancano <b>${x.miss}</b>${x.have?` (ne hai ${x.have})`:''} · per ${x.by.map(([b,lv,q])=>`${esc(b.n)} ${lv} (${q})`).join(', ')}</small></span></button><div class="crw">${crWhere(x.it)}</div></div>`).join('')}</div>`:'<p class="mut">Niente da farmare per i banchi scelti. 🎉</p>'}
  ${done.length?`<p class="hint">Già a posto: ${done.map(x=>esc((x.it||{}).n||nm(x.id))).join(', ')}.</p>`:''}
@@ -2593,5 +2612,5 @@ addEventListener('resize',()=>setTimeout(pos,150));setTimeout(apply,0);setTimeou
 /*TOOLS-END*/
 }
 </script>
-<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script src="aggiorna.js"></script>
+<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script>addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(document.querySelector('#det.open,#fmv.open,.palpop:not([hidden])'))return;setTimeout(()=>{if(document.querySelector('#det.open'))return;const b=document.getElementById('backbtn');if(b&&b.offsetParent)b.click()},0)})</script><script src="aggiorna.js"></script>
 </body></html>
