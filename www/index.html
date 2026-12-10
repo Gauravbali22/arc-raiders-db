@@ -1264,6 +1264,10 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -2710,6 +2714,50 @@ RENDER.home=function(){
 @media(max-width:1100px){.hp .hsc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.hp .hgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.hp .hhero .sugg{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.hp .hhero .chip{flex:none}.rwl{grid-template-columns:1fr}.hp .hsc{grid-template-columns:repeat(2,minmax(0,1fr))}.rbad{width:64px}}`;document.head.appendChild(st)}
+
+// ================= v50: LINGUA INGLESE (selettore IT/EN)
+const LANG=(()=>{try{return localStorage.getItem('arc-db-lang')||'it'}catch(e){return 'it'}})();
+window.ARCLANG=LANG;
+{const ins=()=>{const top=[...document.querySelectorAll('button')].find(b=>/^(Colori|Colors)$/i.test(b.textContent.trim()));if(!top||document.getElementById('langbtn'))return;
+ top.insertAdjacentHTML('beforebegin',`<button id="langbtn" class="${top.className}" title="${LANG==='en'?'Lingua: inglese. Tocca per l\'italiano':'Language: Italian. Tap for English'}">${LANG==='en'?'🌐 Italiano':'🌐 English'}</button>`);
+ document.getElementById('langbtn').onclick=()=>{try{localStorage.setItem('arc-db-lang',LANG==='en'?'it':'en')}catch(e){}location.reload()}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ins);else setTimeout(ins,0);setTimeout(ins,1500)}
+if(LANG==='en'){document.documentElement.lang='en';
+ let TM=null;const done=new WeakMap(),adone=new WeakMap();
+ const MON={gennaio:'January',febbraio:'February',marzo:'March',aprile:'April',maggio:'May',giugno:'June',luglio:'July',agosto:'August',settembre:'September',ottobre:'October',novembre:'November',dicembre:'December'};
+ const DAY={lun:'Mon',mar:'Tue',mer:'Wed',gio:'Thu',ven:'Fri',sab:'Sat',dom:'Sun'};
+ const NO={};const T=s=>{if(/^[\d\s.,:/+×%()-]*$/.test(s))return s;const r=tr(s);if(r==null)throw NO;return r};
+ const P=[
+  [/^Serve per (\d+)$/,m=>'Used for '+m[1]],[/^(\d+) livell[oi]$/,m=>m[1]+(m[1]==='1'?' level':' levels')],[/^(\d+) fas[ei]$/,m=>m[1]+(m[1]==='1'?' phase':' phases')],[/^(\d+) zone$/,m=>m[1]+' zones'],
+  [/^Livello (\d+)$/,m=>'Level '+m[1]],[/^fino alle (.+)$/,m=>'until '+m[1]],[/^alle (\d.+)$/,m=>'at '+m[1]],[/^prossimo alle (.+)$/,m=>'next at '+m[1]],[/^Mostra altri (\d+)$/,m=>'Show '+m[1]+' more'],
+  [/^(\d+) \/ (\d+) completate$/,m=>`${m[1]} / ${m[2]} completed`],[/^(\d+) \/ (\d+) segnati$/,m=>`${m[1]} / ${m[2]} marked`],[/^(\d+)\/(\d+) (.+)$/,m=>`${m[1]}/${m[2]} ${T(m[3])}`],
+  [/^(\d+)× (.+)$/,m=>`${m[1]}× ${T(m[2])}`],[/^dal livello (\d+)$/,m=>'from level '+m[1]],[/^max (\d+) al giorno$/,m=>'max '+m[1]+' per day'],[/^Per il livello (\d+):$/,m=>'For level '+m[1]+':'],
+  [/^(.+) liv\. (\d+)$/,m=>`${T(m[1])} lvl ${m[2]}`],[/^Creala: (.+) livello (\d+)$/,m=>`Craft it: ${T(m[1])} level ${m[2]}`],[/^Poi lo crei: (.+) livello (\d+)$/,m=>`Then craft it: ${T(m[1])} level ${m[2]}`],[/^(.+) livello (\d+)$/,m=>`${T(m[1])} level ${m[2]}`],
+  [/^per (.+)$/,m=>'for '+T(m[1])],[/^⚡ Ora: (.+)$/,m=>'⚡ Now: '+T(m[1])],[/^(.+) tra (\d+) min$/,m=>`${T(m[1])} in ${m[2]} min`],[/^In inglese: .+$/,m=>''],[/^Progetto: (.+)$/,m=>'Blueprint: '+T(m[1])],
+  [/^Valore (\d+)$/,m=>'Value '+m[1]],[/^sblocca (\d+) ricette$/,m=>'unlocks '+m[1]+' recipes'],[/^(lun|mar|mer|gio|ven|sab|dom) (\d+)$/,m=>DAY[m[1]]+' '+m[2]],
+  [/^(\d+) cose nuove o cambiate$/,m=>m[1]+' new or changed things'],[/^(\d+) (gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre) (\d{4})$/,m=>`${MON[m[2]]} ${m[1]}, ${m[3]}`],
+  [/^Aggiornamento (.+)$/,m=>'Update '+m[1]],[/^Zone segnate su (.+)$/,m=>'Zones marked on '+T(m[1])],[/^Stanze su (.+)$/,m=>'Rooms on '+T(m[1])],[/^Come avere (.+):$/,m=>`How to get ${T(m[1])}:`],
+  [/^Pericolo (.+)$/,m=>'Threat '+T(m[1]).toLowerCase()],[/^pericolo (.+)$/,m=>'threat '+T(m[1]).toLowerCase()],[/^Qualsiasi mappa con (.+)$/,m=>'Any map with '+T(m[1])],[/^Qualsiasi mappa di notte$/,m=>'Any map at night'],
+  [/^Cerca i (\d+) materiali che mi mancano ›$/,m=>`Find the ${m[1]} materials I'm missing ›`],[/^(.+) di notte$/,m=>T(m[1])+' at night'],[/^(.+) con (.+)$/,m=>{const a=tr(m[1]),b=tr(m[2]);return a!=null&&b!=null?a+' with '+b:null}],
+  [/^(\d+) oggetti segnati$/,m=>m[1]+' items marked'],[/^(\d+) punti$/,m=>m[1]+' points'],[/^(\d+) kg$/,m=>m[1]+' kg'],[/^(.+) \((\d+)\)$/,m=>{const a=tr(m[1]);return a==null?null:`${a} (${m[2]})`}],
+  [/^🛒 da (.+)$/,m=>'🛒 from '+m[1]],[/^Da (.+)$/,m=>{const a=tr(m[1]);return a==null?null:'From '+a}],[/^· dura (.+)$/,m=>'· lasts '+m[1]],[/^Scegline (\d+) · da (.+) punti$/,m=>`Pick ${m[1]} · from ${m[2].replace(' e ',' and ')} points`]];
+ function tr(s){if(!TM)return null;const t=s.trim();if(!t)return null;if(TM.has(t))return TM.get(t);
+  for(const [re,f] of P){const m=t.match(re);if(m){let r=null;try{r=f(m)}catch(e){if(e!==NO)throw e}if(r!=null)return r}}
+  const pm=t.match(/^([^A-Za-zÀ-ÿ0-9«(]+)(.+)$/);if(pm){const r=tr(pm[2]);if(r!=null)return pm[1]+r}
+  const em=t.match(/^(.+?)([\s.:,;›…]+)$/);if(em&&em[2].trim()){const r=TM.get(em[1]);if(r!=null)return r+em[2]}
+  for(const sep of [' · ',', ',': ',' – ',' e ']){if(t.includes(sep)){let ok=1;const ps=t.split(sep).map(p=>{if(!p.trim()||/^[\d\s.,:/+×%()-]*$/.test(p))return p;const r=tr(p);if(r==null){ok=0;return p}return r});if(ok)return ps.join(sep===' e '?' and ':sep)}}
+  return null}
+ window.arcTr=tr;
+ const sk=n=>{const p=n.parentElement;return !p||p.closest('script,style,textarea,[contenteditable],.notr')};
+ function run(root){if(!TM||!root)return;
+  if(root.nodeType===3){doNode(root);return}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())doNode(n);
+  (root.querySelectorAll?[root,...root.querySelectorAll('[placeholder],[title],[aria-label]')]:[]).forEach(e=>{if(!e.getAttribute)return;['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);const k=adone.get(e)||{};if(v&&k[a]!==v){const r=tr(v);if(r!=null){k[a]=r;adone.set(e,k);e.setAttribute(a,r)}else{k[a]=v;adone.set(e,k)}}})})}
+ function doNode(n){if(sk(n))return;const v=n.nodeValue;if(!v||!/[A-Za-zÀ-ÿ]/.test(v)||done.get(n)===v)return;const r=tr(v);if(r!=null){const lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];const nv=r?lead+r+trail:'';done.set(n,nv);n.nodeValue=nv}else done.set(n,v)}
+ let q=new Set(),sch=0;const flush=()=>{sch=0;const L=[...q];q.clear();L.forEach(x=>{if(x.isConnected)run(x)})};
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')q.add(m.target);else m.addedNodes.forEach(a=>q.add(a));if(m.type==='attributes')q.add(m.target)}if(!sch){sch=1;requestAnimationFrame(flush)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+ fetch('lingua-en.json?v='+(typeof IMGV!=='undefined'?IMGV:Date.now())).then(r=>r.json()).then(j=>{TM=new Map(Object.entries(j));run(document.body);document.title='Arc Raiders DB'}).catch(()=>{});
+}
 
 })();
 

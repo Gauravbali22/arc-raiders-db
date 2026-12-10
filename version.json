@@ -1,8 +1,8 @@
 {
- "contenuti": 36,
+ "contenuti": 37,
  "app": 3,
  "data": "2026-12-08",
- "note": "Home più pulita, menu riordinato; Missioni, Rifugio e Condizioni in elenchi a righe.",
+ "note": "Lingua inglese: tasto «English» in alto.",
  "note_app": "App 1.3 per Windows: mostra sempre l'ultima versione scaricata, niente più pagine vecchie.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
@@ -25,6 +25,7 @@
   "immagini-4.json",
   "immagini-5.json",
   "index.html",
+  "lingua-en.json",
   "mappe/citta.jpg",
   "mappe/diga.jpg",
   "mappe/pendola.jpg",
@@ -35,5 +36,7 @@
   "mappe/varco.jpg"
  ],
  "app_windows": 4,
- "app_android": 3
+ "app_android": 3,
+ "note_en": "English language: «English» button at the top.",
+ "note_app_en": "App 1.3 for Windows: always shows the latest downloaded version, no more old pages."
 }
