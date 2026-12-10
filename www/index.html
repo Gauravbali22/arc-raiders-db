@@ -1260,6 +1260,7 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -2506,8 +2507,13 @@ new_frigate:{d:5,pt:['Si combatte durante l’evento Fregata ARC, con le sue tor
 new_turbine:{d:2,pt:['Dati sul punto debole ancora incompleti.'],ar:['Armi a media distanza'],tc:['Resta vicina al suo punto: non inseguirla lontano.'],no:[]}
 };
 const ARCD=['','Facile','Facile','Medio','Difficile','Molto difficile'];
+let AF=null,AFload=null;
+function afHtml(id){const f=AF&&AF[id];if(!f)return `<p class="afno">Per questo ARC non ho una foto intera dove segnare i punti: segui la descrizione qui sotto.</p>`;
+ return `<figure class="afig"><img src="${f.i}" alt="Punti dove sparare" loading="lazy"><figcaption><b>Dove sparare</b><ol>${f.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></figcaption></figure>`}
+function afLoad(){if(AF||AFload)return AFload;AFload=fetch('arc-foto.json?v='+IMGV).then(r=>r.json()).then(j=>{AF=j;document.querySelectorAll('.afslot').forEach(e=>{e.outerHTML=afHtml(e.dataset.af)})}).catch(()=>{AFload=null;document.querySelectorAll('.afslot').forEach(e=>{e.textContent='Foto non caricata: riprova più tardi.'})});return AFload}
+function afSlot(id){if(AF)return afHtml(id);afLoad();return `<div class="afslot" data-af="${esc(id)}">Carico la foto con i punti…</div>`}
 function arcGuide(b,full){const g=ARCG[b.id];if(!g)return '';const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
- return `<div class="ag"><div class="agh"><b>🎯 Come ucciderlo</b><span class="agd" data-d="${g.d}">${'●'.repeat(g.d)}${'○'.repeat(5-g.d)} ${ARCD[g.d]}</span></div>
+ return `<div class="ag"><div class="agh"><b>🎯 Come ucciderlo</b><span class="agd" data-d="${g.d}">${'●'.repeat(g.d)}${'○'.repeat(5-g.d)} ${ARCD[g.d]}</span></div>${afSlot(b.id)}
  <div class="agg"><div><h4>Punti deboli</h4><ul>${li(g.pt)}</ul></div><div><h4>Armi e munizioni</h4><ul>${li(g.ar)}</ul></div></div>
  <h4>Tattica</h4><ol>${li(g.tc)}</ol>${g.no.length?`<h4>Attenzione</h4><ul class="agno">${li(g.no)}</ul>`:''}</div>`}
 const _detBotG=detBot;detBot=function(b){const h=_detBotG(b);const g=arcGuide(b);if(!g)return h;const i=h.indexOf('<h3>Su quali mappe</h3>');return i>0?h.slice(0,i)+g+h.slice(i):h.replace(/<\/div>$/,g+'</div>')};
@@ -2518,7 +2524,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.ag{margin-top:14px;border:
 .ag h4{margin:12px 0 4px;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.ag ul,.ag ol{margin:0;padding-left:20px}.ag li{margin:3px 0}.agno li::marker{color:#ff6b5a}
 .agg{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}@media(max-width:700px){.agg{grid-template-columns:1fr}}
 .aglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}@media(max-width:700px){.aglist{grid-template-columns:1fr}}
-.agt{display:flex;gap:12px;align-items:center;cursor:pointer}.agt img,.agt .ph{width:56px;height:56px;border-radius:8px;object-fit:contain;background:#121722}.agt b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}.agt small{color:var(--mut)}.agc .ag{border:0;padding:0;background:none}.agc{position:relative}.agc .nub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important;top:-9px!important;left:14px!important}</style>`);
+.agt{display:flex;gap:12px;align-items:center;cursor:pointer}.agt img,.agt .ph{width:56px;height:56px;border-radius:8px;object-fit:contain;background:#121722}.agt b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}.agt small{color:var(--mut)}.agc .ag{border:0;padding:0;background:none}.agc{position:relative}.afig{margin:8px 0 12px;display:grid;grid-template-columns:minmax(0,3fr) minmax(170px,2fr);gap:14px;align-items:start}.afig img{width:100%;border-radius:8px;display:block;background:#0a0d16}.afig figcaption b{display:block;font:700 15px "Barlow Condensed",Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#ffd21a;margin-bottom:4px}.afig ol{margin:0;padding:0;list-style:none;counter-reset:af}.afig li{counter-increment:af;display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:14px}.afig li::before{content:counter(af);flex:none;width:20px;height:20px;border-radius:50%;background:#ffd21a;color:#0e1117;font:700 12px/20px Inter,sans-serif;text-align:center}.afno,.afslot{font-size:13px;color:var(--mut);margin:6px 0 10px}#det .afig{grid-template-columns:1fr}@media(max-width:700px){.afig{grid-template-columns:1fr}}.agc .nub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important;top:-9px!important;left:14px!important}</style>`);
 
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
 const NUV='2.9.0',NUD='8 dicembre 2026';
