@@ -1258,6 +1258,8 @@ fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{
 
 
 
+
+
 /*TOOLS-START*/
 // ================= STRUMENTI (v21): lista della spesa, piano del raid, eventi, zaino, profilo
 (function(){
@@ -2437,6 +2439,87 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-width:700px){.crrow{grid-template-columns:26px 1fr}.crw{grid-column:2}}
 </style>`);
 
+// ================= v47: VALORI DI VENDITA + COME UCCIDERE GLI ARC
+TABS.splice(TABS.findIndex(t=>t[0]==='zaino')+1,0,['vendita','Valori di vendita']);
+PT.vendita=['Valori di vendita','Tutto in ordine di prezzo di vendita: armi, materiali e oggetti. Guarda anche il valore per kg, utile quando lo zaino è pieno.'];
+ICO.vendita='<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>';
+TOOLS.push('vendita');if(window.NUTABS&&!NUTABS.includes('vendita'))NUTABS.push('vendita');
+TABS.splice(TABS.findIndex(t=>t[0]==='nemici')+1,0,['arcguida','Come uccidere gli ARC']);
+PT.arcguida=['Come uccidere gli ARC','Per ogni ARC: punti deboli, armi e munizioni giuste, tattica passo per passo e cosa evitare. Dal più pericoloso al più facile.'];
+ICO.arcguida='<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>';
+TOOLS.push('arcguida');if(window.NUTABS&&!NUTABS.includes('arcguida'))NUTABS.push('arcguida');
+{const _tc=tabCount;tabCount=k=>k==='arcguida'?D.bots.length:k==='vendita'?Object.values(D.items).filter(x=>+x.v>0).length:_tc(k)}
+
+/* ---------- Valori di vendita ---------- */
+const VV=Object.assign({k:'arma',s:'v',q:'',n:60},LS('arc-db-vendita',{}));const vvsave=()=>SS('arc-db-vendita',{k:VV.k,s:VV.s});
+const VK=[['arma','Armi'],['mat','Materiali'],['ogg','Oggetti'],['','Tutto']];
+const VADV={tieni:['Tieni','#2fd35a'],ricicla:['Ricicla','#3fe3ff'],vendi:['Vendi','#ffd21a']};
+RENDER.vendita=function(){const q=nrm(VV.q);
+ let L=Object.values(D.items).filter(x=>+x.v>0&&(!VV.k||x.k===VV.k)&&(!q||nrm(x.n+' '+x.en+' '+(x.t||'')).includes(q)));
+ const kg=x=>+x.kg>0?+x.v/ +x.kg:+x.v;L.sort((a,b)=>VV.s==='kg'?kg(b)-kg(a):(+b.v)-(+a.v)||a.n.localeCompare(b.n));
+ const tot=L.length;L=L.slice(0,VV.n);
+ let h=`<div class="tool"><div class="tcard"><h3>💰 Classifica per prezzo di vendita <span class="nub inl">NUOVO</span></h3>
+ <div class="chips vvk">${VK.map(([k,l])=>`<button class="f" data-vvk="${k}" aria-pressed="${VV.k===k}">${l}</button>`).join('')}</div>
+ <div class="chips vvk" style="margin-top:8px"><span class="mut">Ordina per:</span> <button class="f sm" data-vvs="v" aria-pressed="${VV.s==='v'}">Prezzo</button><button class="f sm" data-vvs="kg" aria-pressed="${VV.s==='kg'}">Prezzo per kg</button>
+ <input class="vvq" data-vvq value="${esc(VV.q)}" placeholder="Filtra per nome…" aria-label="Filtra"></div>
+ <p class="hint">Prezzo di vendita ai mercanti (valore base, per le armi è il livello I). «Per kg» ti dice cosa rende di più per ogni kg di zaino. ${VV.k==='arma'?'':'Il consiglio a destra tiene conto di missioni, rifugio e progetti.'}</p>
+ <div class="vvlist">${L.map((x,i)=>{const a=x.adv&&VADV[x.adv[0]];return `<button class="vvrow" data-go="i-${toH(x.id)}"><span class="vvn">${i+1}</span>${pic(x.img)}<span class="vvt"><b>${esc(x.n)}</b><small>${esc(x.t||'')}${x.r?' · '+esc(x.r):''}${x.tier?' · fascia '+esc(x.tier):''}</small></span><span class="vvv"><b>${fmt(x.v)}</b><small>${+x.kg>0?fmt(Math.round(kg(x)))+'/kg · '+String(x.kg).replace('.',',')+' kg':'peso 0'}</small></span>${a?`<span class="vva" style="--c:${a[1]}" title="${esc(x.adv[1])}">${a[0]}</span>`:'<span></span>'}</button>`}).join('')}</div>
+ ${tot>VV.n?`<p style="text-align:center;margin-top:12px"><button class="f" data-vvmore>Mostra altri (${tot-VV.n})</button></p>`:''}</div></div>
+ <style>.vvlist{display:grid;gap:6px;margin-top:12px}.vvrow{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto 70px;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink);cursor:pointer}
+ .vvrow{position:relative}.vvrow .nub{display:none!important}.vvrow:hover{border-color:var(--line2)}.vvrow img,.vvrow .ph{width:44px;height:44px;border-radius:6px;object-fit:contain;background:#121722}.vvn{color:var(--mut);font-weight:700;text-align:right}.vvt b{display:block}.vvt small,.vvv small{color:var(--mut);font-size:12px}.vvv{text-align:right}.vvv b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;color:#ffd21a}
+ :root[data-theme=light] .vvv b{color:#8a4a07}.vva{justify-self:end;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:3px 8px}
+ .vvq{margin-left:auto;min-width:180px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+ @media(max-width:700px){.vvrow{grid-template-columns:22px 36px minmax(0,1fr) auto;gap:8px}.vva{display:none}.vvrow img,.vvrow .ph{width:36px;height:36px}.vvq{margin-left:0;flex:1}}</style>`;
+ $('#extra').innerHTML=h;$('#grid').innerHTML=''};
+document.addEventListener('click',ev=>{if(TAB!=='vendita')return;const t=ev.target.closest('[data-vvk],[data-vvs],[data-vvmore]');if(!t)return;const d=t.dataset;
+ if('vvk' in d){VV.k=d.vvk;VV.n=60}else if(d.vvs){VV.s=d.vvs}else if('vvmore' in d){VV.n+=100}vvsave();RENDER.vendita()});
+document.addEventListener('input',ev=>{const t=ev.target;if(TAB!=='vendita'||!t.dataset||!('vvq' in t.dataset))return;VV.q=t.value;clearTimeout(window._vvT);window._vvT=setTimeout(()=>{RENDER.vendita();const e=document.querySelector('[data-vvq]');if(e){e.focus();try{e.setSelectionRange(99,99)}catch(_){}}},250)});
+
+/* ---------- Come uccidere gli ARC ---------- */
+// fonti: allthings.how, gamingbolt.com, pcgamer.com (dic 2026) + note delle patch. d = difficoltà 1-5
+const ARCG={
+arc_tick:{d:1,pt:['Nessuna corazza: muore con qualsiasi colpo, anche corpo a corpo.'],ar:['Qualsiasi arma','Un colpo corpo a corpo'],tc:['Si nasconde al buio, nei posti chiusi: ascolta il ticchettio delle zampe.','Uccidilo prima che ti salti addosso.','Se si attacca, premi il tasto indicato per staccarlo e poi finiscilo.'],no:['Attaccato ti toglie scudo e vita finché non lo stacchi.']},
+arc_pop:{d:2,pt:['Pochissima vita: basta colpirlo.'],ar:['Munizioni pesanti (un colpo)','Fucile a pompa da vicino'],tc:['Sparagli da lontano, prima che si avvicini.','Spesso arrivano in gruppo: sali su un punto rialzato.','Dietro una porta: apri e rotola subito indietro.'],no:['Quando lampeggia rosso e bippa più veloce sta per esplodere: allontanati.']},
+arc_turret:{d:2,pt:['Senza corazza: qualsiasi munizione va bene.'],ar:['Qualsiasi arma'],tc:['Cercala sui soffitti, negli atri e nei vani ascensore prima di entrare.','Puoi passare di nascosto evitando il raggio blu di scansione.','Altrimenti spara da dietro una copertura tra una raffica e l’altra.'],no:['Se entri nel raggio blu ti vede subito.']},
+arc_wasp:{d:2,pt:['4 propulsori con poca corazza: distruggine 1 o 2 e cade.'],ar:['Fucile di precisione da lontano','Fucile a pompa da vicino'],tc:['Resta vicino a una copertura, aspetta la fine della raffica e colpisci.','Alterna tra i propulsori: con uno rotto vola storto.','Se cade a terra può ancora sparare: finiscilo.'],no:['Corre verso chi spara e gira in gruppo, spesso con un Calabrone.']},
+arc_hornet:{d:3,pt:['Propulsori posteriori senza corazza.','Quelli davanti sono corazzati: servono munizioni pesanti.'],ar:['Fucile a pompa da vicino','Munizioni pesanti per i propulsori davanti'],tc:['Uccidilo per primo, da lontano.','Giragli intorno o aspetta che si volti per colpire i propulsori dietro.','Taser: quando i 3 laser gialli si uniscono e diventano rossi, rotola di lato.'],no:['Il taser carico ti stordisce e toglie tanto scudo.','Non rotolare di continuo: si adatta.']},
+arc_snitch:{d:2,pt:['I 3 propulsori intorno al corpo, o le piastre più deboli sotto la pancia.'],ar:['Arma pesante a lunga distanza (es. Ferro: un propulsore con un colpo)'],tc:['Meglio non farti vedere.','Se lo combatti, abbattilo prima che finisca la chiamata.'],no:['Non spara, ma sente da lontano e chiama Vespe e Calabroni.']},
+arc_spotter:{d:2,pt:['Propulsori senza corazza.'],ar:['Non sprecare munizioni: pensa al Bombardiere.'],tc:['Uccidi il Bombardiere: senza di lui gli Spotter se ne vanno.','Per scappare usa fumogeni o oggetti che confondono.'],no:['Ti segna col laser anche attraverso i muri e da lontano.','Se lo abbatti, ne arriva un altro.']},
+arc_surveyor:{d:2,pt:['Il nucleo, scoperto quando si ferma e spara il raggio blu verso il cielo.'],ar:['Fucile di precisione o munizioni pesanti da lontano','Driver di calabrone per stordirlo'],tc:['Colpiscilo mentre si muove per togliere la corazza.','Raccogli i pezzi che cadono: possono avere loot.','Quando si ferma, colpisci il nucleo.'],no:['Appena lo colpisci scappa, ed è molto veloce.']},
+arc_fireball:{d:3,pt:['Il nucleo, scoperto quando apre le piastre davanti per usare il lanciafiamme.'],ar:['Munizioni medie o pesanti (le leggere non passano la corazza)'],tc:['Aspetta che si apra e spara al nucleo.','Attacca da lontano o da una copertura dove non può girarti intorno.','Il suo Inceneritore Sfera infuocata è ottimo contro i Leaper.'],no:['Il muro di fuoco al chiuso è pericolosissimo.']},
+arc_sentinel:{d:3,pt:['La tanica gialla in basso sul retro: colpita, muore subito.'],ar:['Arma precisa a media/lunga distanza'],tc:['Interrompi la linea di vista per fargli perdere la mira.','Esci dalla copertura subito dopo il suo colpo e spara alla tanica.'],no:['Ti segue con un laser rosso e spara colpi pesanti da torri e tetti: la distanza non ti protegge.']},
+arc_rocketeer:{d:4,pt:['I propulsori (corazzati).','Il nucleo rosso, visibile quando ricarica.','Il punto debole triangolare in alto, se sei più in alto di lui.'],ar:['Munizioni pesanti o che perforano la corazza','Granate stordenti, poi incendiarie o adesive'],tc:['Stai al massimo della distanza con una copertura vicina.','Distruggi un propulsore, poi un secondo: con due rotti esplode e cade.','Al chiuso entra ed esci dalla copertura.'],no:['I razzi ad area ti uccidono in circa 2 colpi se sei allo scoperto.','Le munizioni normali lo graffiano appena.']},
+arc_leaper:{d:4,pt:['Zampe e piastra della faccia, dopo che atterra da un salto.','Il fuoco funziona molto bene.'],ar:['Armi pesanti','Granata incendiaria (anche come trappola, con una Mina Jolt)','Inceneritore Sfera infuocata sull’occhio centrale'],tc:['Aspetta che atterri: mentre si riprende sparagli e lo fai barcollare.','Attiralo dentro un edificio dove non entra, o su terreno con dislivelli.','Togli le piastre delle zampe o usa le granate.'],no:['Salta oltre le coperture e colpisce il terreno con un’onda d’urto.','Col fuoco attento a non bruciarti da solo.']},
+arc_bombardier:{d:4,pt:['Le ginocchia gialle, poi il cilindro sul retro subito dopo che ha sparato.'],ar:['Showstopper per bloccarlo, poi Granate detonatrici attaccate e fatte esplodere insieme','Fucile a pompa da vicino'],tc:['Combatti sotto un tetto: blocca i suoi colpi di mortaio.','Uccidi prima gli Spotter: senza di loro mira peggio.','Attacca subito dopo che ha sparato.'],no:['Il mortaio da lontano passa da porte e finestre e prevede dove vai.']},
+arc_bastion:{d:5,pt:['La tanica gialla sul retro (distruggila per scoprire il punto debole).','Le giunture gialle delle zampe: colpendole barcolla.'],ar:['Arma a raffica veloce sulla tanica (es. Torrente)','Fucile a pompa da vicino','Da solo: 5-6 Granate detonatrici'],tc:['In squadra: uno lo attira e lo fa girare, gli altri sparano alla tanica.','Colpisci le zampe posteriori per farlo piegare e scoprire il nucleo.','Attacca durante le pause di ricarica. Da solo, metti una granata ogni volta che cambia bersaglio.'],no:['Tanta corazza e una mitragliatrice che stende una squadra in pochi secondi.','Il rumore attira altri giocatori e ARC; spesso ha Vespe e Calabroni di scorta.']},
+arc_shredder:{d:4,pt:['La barra «occhio» sulla testa e il nucleo arancione tra le piastre.','Il propulsore principale sotto e quelli laterali (lo sbilanciano).'],ar:['Armi pesanti','Fucile a pompa','Granate o fuoco da distanza sicura'],tc:['Quando diventa rosso e stride, mettiti al riparo per la raffica da 4.','Poi esci e colpisci i propulsori.'],no:['Schegge a 360° mortali negli spazi stretti.','Dalla 2.9.0 lo trovi quasi sempre al chiuso.']},
+arc_the_queen:{d:5,pt:['Le giunture gialle delle zampe.','La faccia, e il nucleo quando spara il laser.'],ar:['Lanciatori pesanti (es. Spaccascudi)'],tc:['Elimina subito gli ARC piccoli che chiama.','Resta lontano e sotto coperture con un tetto.','Colpisci i punti deboli nelle pause tra un attacco e l’altro.','Spesso conviene evitarla e saccheggiare il Raccoglitore.'],no:['Artiglieria, laser, onda EMP e colpi al suolo che ti buttano a terra.','Non andare corpo a corpo.']},
+arc_matriarch:{d:5,pt:['Prima lo scudo, poi ginocchia e corazza della faccia per scoprire il nucleo luminoso.','Le zone rosse sulla corona.'],ar:['Armi pesanti e lanciatori, tutta la squadra insieme'],tc:['Combatti dall’alto o al chiuso per smorzare armi e rinforzi.','Non sparare mentre ha lo scudo di energia: aspetta.','Elimina prima la scorta (anche Lanciarazzi), poi avvicinati.'],no:['Missili a ricerca, mortai a gas, flashbang e rinforzi continui. Più dura della Regina.']},
+new_bully:{d:4,pt:['Le giunture delle zampe: falle esplodere e diventa lentissimo.','Quando usa il fucile a pompa apre la corazza della testa.'],ar:['Munizioni pesanti sulle giunture'],tc:['Tieni la distanza e spara alle zampe.','Quando apre la testa per sparare, colpiscila.'],no:['Da vicino il suo fucile a pompa è devastante.']},
+new_comet:{d:2,pt:['Quando si carica apre il guscio e mostra il nucleo.'],ar:['Colpo preciso al centro','2-3 Granate cercatrici'],tc:['Colpisci il nucleo appena si apre, prima che esploda.'],no:['Se arriva vicino esplode.']},
+new_firefly:{d:2,pt:['Il serbatoio giallo senza corazza, scoperto quando tira fuori il lanciafiamme.','Distruggere più propulsori lo fa cadere.'],ar:['Arma precisa a media distanza'],tc:['Aspetta il lanciafiamme e mira al serbatoio.'],no:['Fiamme a breve distanza: non farti raggiungere.']},
+new_skulker:{d:3,pt:['I propulsori: con due distrutti resta fermo.'],ar:['Spaccascudi','Granate cercatrici'],tc:['Da lontano mira male: tieni la distanza.','Distruggi i propulsori e poi finiscilo.'],no:['Si avvicina di nascosto: guardati intorno.']},
+new_vaporizer:{d:4,pt:['Rotori e nucleo sotto la pancia: spara sotto per far saltare il pannello.'],ar:['Armi pesanti da dietro una copertura'],tc:['Combatti sempre da dietro una copertura solida.','Quando alza lo scudo aspetta, poi riattacca.'],no:['Il laser lascia pozze di fuoco a terra.']},
+new_hydra:{d:5,pt:['Il retro non ha corazza e mostra i punti deboli gialli.'],ar:['Armi pesanti, in squadra'],tc:['Nasconditi durante la raffica (anche dietro lo scafo della Fregata).','Giragli dietro e colpisci i punti gialli.'],no:['Raffiche multiple molto forti.']},
+new_arc_assessor:{d:4,pt:['Non va ucciso: è una piattaforma con 3 contenitori da aprire.'],ar:['Preparati agli ARC che arrivano (anche Vaporizer)'],tc:['Compare con Controllo ravvicinato: cerca i raggi rossi.','Sali sulle gambe e apri i contenitori (aspetta che sia del tutto aperto).','Può dare il progetto della Dolabra e la Matrice dell’Assessore.'],no:['Aprirlo fa scattare l’allarme: arrivano ARC e gli altri giocatori sanno dove sei.']},
+new_frigate:{d:5,pt:['Si combatte durante l’evento Fregata ARC, con le sue torrette (Hydra).'],ar:['Armi pesanti e tutta la squadra'],tc:['Segui il rumore e i razzi di segnalazione.','Usa lo scafo come copertura e distruggi le torrette.'],no:['Distrugge ogni resistenza: porte chiuse e botole disattivate.']},
+new_turbine:{d:2,pt:['Dati sul punto debole ancora incompleti.'],ar:['Armi a media distanza'],tc:['Resta vicina al suo punto: non inseguirla lontano.'],no:[]}
+};
+const ARCD=['','Facile','Facile','Medio','Difficile','Molto difficile'];
+function arcGuide(b,full){const g=ARCG[b.id];if(!g)return '';const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+ return `<div class="ag"><div class="agh"><b>🎯 Come ucciderlo</b><span class="agd" data-d="${g.d}">${'●'.repeat(g.d)}${'○'.repeat(5-g.d)} ${ARCD[g.d]}</span></div>
+ <div class="agg"><div><h4>Punti deboli</h4><ul>${li(g.pt)}</ul></div><div><h4>Armi e munizioni</h4><ul>${li(g.ar)}</ul></div></div>
+ <h4>Tattica</h4><ol>${li(g.tc)}</ol>${g.no.length?`<h4>Attenzione</h4><ul class="agno">${li(g.no)}</ul>`:''}</div>`}
+const _detBotG=detBot;detBot=function(b){const h=_detBotG(b);const g=arcGuide(b);if(!g)return h;const i=h.indexOf('<h3>Su quali mappe</h3>');return i>0?h.slice(0,i)+g+h.slice(i):h.replace(/<\/div>$/,g+'</div>')};
+RENDER.arcguida=function(){const L=D.bots.slice().sort((a,b)=>((ARCG[b.id]||{}).d||0)-((ARCG[a.id]||{}).d||0)||a.n.localeCompare(b.n));
+ $('#extra').innerHTML=`<div class="tool"><p class="hint">Fonti: guide pubbliche (allthings.how, gamingbolt, pcgamer, dicembre 2026) e note delle patch fino alla 2.9.0. Tocca il nome per la scheda completa con mappe e loot.</p><div class="aglist">${L.map(b=>`<div class="tcard agc"><div class="agt" data-go="b-${toH(b.id)}" role="button" tabindex="0">${pic(b.img)}<span><b>${esc(b.n)}</b><small>${esc(b.t)} · pericolo ${esc(b.th)}</small></span></div>${arcGuide(b)||`<p>${esc(b.wk||'')}</p>`}</div>`).join('')}</div></div>`;$('#grid').innerHTML=''};
+document.head.insertAdjacentHTML('beforeend',`<style>.ag{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2,var(--panel))}.agh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.agh b{font:700 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.agd{font-size:12px;color:var(--mut);white-space:nowrap}.agd[data-d="5"],.agd[data-d="4"]{color:#ff6b5a}.agd[data-d="3"]{color:#ffd21a}.agd[data-d="1"],.agd[data-d="2"]{color:#2fd35a}
+.ag h4{margin:12px 0 4px;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.ag ul,.ag ol{margin:0;padding-left:20px}.ag li{margin:3px 0}.agno li::marker{color:#ff6b5a}
+.agg{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}@media(max-width:700px){.agg{grid-template-columns:1fr}}
+.aglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}@media(max-width:700px){.aglist{grid-template-columns:1fr}}
+.agt{display:flex;gap:12px;align-items:center;cursor:pointer}.agt img,.agt .ph{width:56px;height:56px;border-radius:8px;object-fit:contain;background:#121722}.agt b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}.agt small{color:var(--mut)}.agc .ag{border:0;padding:0;background:none}.agc{position:relative}.agc .nub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important;top:-9px!important;left:14px!important}</style>`);
+
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
 const NUV='2.9.0',NUD='8 dicembre 2026';
 let NUH=null;
@@ -2446,7 +2529,7 @@ function nuSet(){if(NUH||!D)return NUH;NUH=new Map();
  D.maps.forEach(m=>{if(m.nu)NUH.set('m-'+m.k,['mappa',m.n])});
  D.events.forEach(e=>{if(e.nu)NUH.set('c-'+e.id,['condizione',e.n])});
  return NUH}
-const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita','eventi','squadra','consiglio','calcrif','guide']);
+const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita','eventi','squadra','consiglio','calcrif','guide','vendita','arcguida']);
 function nuTabs(){NUTABS.forEach(k=>{const b=document.querySelector(`#tabs [data-tab="${k}"]`);if(b&&!b.querySelector('.nub'))b.insertAdjacentHTML('beforeend','<span class="nub inl tabnu">NUOVO</span>')})}
 function nuDeco(root){nuTabs();const S=nuSet();if(!S||!S.size)return;
  (root||document).querySelectorAll('[data-go]').forEach(el=>{if(!S.has(el.dataset.go)||el.classList.contains('isnu')||el.closest('.nucard,.tabs'))return;el.classList.add('isnu');
