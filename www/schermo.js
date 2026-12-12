@@ -29,7 +29,8 @@
       (t?'<li>Premi <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd>. Senti un suono quando ha finito.</li>':'<li>La scorciatoia non è disponibile: usa «Leggi tra 5 secondi» e torna subito al gioco.</li>')+
       '<li>Torna qui: trovi i progetti segnati in «Ce l’ho».</li></ol>'+
       '<p><small>Usalo solo nei menu, mai durante il raid. Se la foto viene nera, metti il gioco in «Finestra senza bordi» nelle opzioni video.</small></p>'+
-      '<div class="r"><button class="p" data-sc="tra5">Leggi tra 5 secondi</button>'+(ULT?'<button data-sc="ultimo">Ultima lettura</button>':'')+'</div>');
+      (INFO&&INFO.tastoMappa&&window.ArcApp.mappaGioco?'<h4>🗺️ Cosa cercare, sopra il gioco</h4><p>In raid premi <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd>: a lato dello schermo appare la mappa con i progetti e i materiali che ti mancano, e dove trovarli. <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd> cambia mappa. Premi di nuovo <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> per nasconderla.</p><p><small>È una finestra separata sopra il gioco: non entra nel gioco e non fa foto. Serve il gioco in «Finestra senza bordi». Tieni aperta questa app (anche ridotta a icona).</small></p>':'')+
+      '<div class="r"><button class="p" data-sc="tra5">Leggi tra 5 secondi</button>'+(ULT?'<button data-sc="ultimo">Ultima lettura</button>':'')+(INFO&&INFO.tastoMappa&&window.ArcApp.mappaGioco?'<button data-sc="mappa">Prova la mappa</button>':'')+'</div>');
   }
 
   // risolve i doppioni: ogni progetto compare una sola volta
@@ -180,6 +181,7 @@ function leggiOfficina(im){
     if(a==='chiudi')chiudi();
     else if(a==='guida')guida();
     else if(a==='ultimo')mostraUltimo();
+    else if(a==='mappa'){window.ArcApp.mappaGioco()}
     else if(a==='tra5'){toast('Torna al gioco: foto tra 5 secondi…');window.ArcApp.cattura(5)}
   });
 

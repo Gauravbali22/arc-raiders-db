@@ -589,7 +589,7 @@ img{image-rendering:auto}
 @media(max-width:700px){:root[data-pal=arc] .tabs{border-top:4px solid transparent;border-image:var(--rb) 1}:root[data-pal=arc] .t span.nm{font-size:15px}}
 :root[data-pal=arc] .hhero button[type=submit]{background:#ffd21a!important;color:#0e1117!important;border-radius:3px!important;font-family:"Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:1px}
 :root[data-pal=arc] .hhero input{border-radius:3px!important;background:#f6f0e3!important;color:#0e1117!important}
-:root[data-pal=arc] .hhero .chip{background:rgba(246,240,227,.08)!important;color:#f1e8d6!important;border:1px solid rgba(241,232,214,.3)!important}
+:root[data-pal=arc]:not([data-theme=light]) .hhero .chip{background:rgba(246,240,227,.08)!important;color:#f1e8d6!important;border:1px solid rgba(241,232,214,.3)!important}
 :root[data-pal=arc] .hhero{background:var(--rbd) right -60px top 0/230px 100% no-repeat,#0e1117!important;padding-right:200px!important;border:1px solid #283042}
 :root[data-pal=arc] .hst,:root[data-pal=arc] .htile{border-radius:3px!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);border-color:var(--line2)!important;background:var(--panel)!important}
 :root[data-pal=arc] .hbar{border-radius:0!important}
@@ -663,15 +663,75 @@ img{image-rendering:auto}
 @media(max-width:700px){:root[data-pal=arc] .hhero{padding-top:34px!important;background:var(--rbd) right 8px top 4px/40px 28px no-repeat,#0e1117!important}}
 /*v42.1 layout*/
 .app{grid-template-rows:auto 1fr;align-content:start}
-@media(min-width:1101px){.app{grid-template-rows:none}.app .side{height:auto!important;align-self:stretch;max-height:none}}
+@media(min-width:1101px){.app{grid-template-rows:none}.app .side{position:sticky;top:0;align-self:start;height:max(var(--vhp,0px),calc(100vh / var(--z,1)))!important;max-height:none}}
 :root[data-pal=arc] .app .side{align-content:flex-start;min-height:0!important;align-self:start}
-@media(min-width:701px){:root[data-pal=arc] .app{grid-template-rows:auto 1fr!important}}
+@media(min-width:701px){:root[data-pal=arc][data-gn=top] .app{grid-template-rows:auto 1fr!important}
+:root[data-pal=arc][data-gn=side] .app{grid-template-columns:240px minmax(0,1fr)!important;grid-template-rows:none!important}
+:root[data-pal=arc][data-gn=side] .app .side{position:sticky!important;top:0;align-self:start!important;height:max(var(--vhp,0px),calc(100vh / var(--z,1)))!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;overflow-y:auto!important;overflow-x:hidden!important;padding:18px 12px!important;gap:14px!important;border-right:1px solid #1f2533!important;border-bottom:0!important}
+:root[data-pal=arc][data-gn=side] .side #tabs{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;overflow:visible!important}
+:root[data-pal=arc][data-gn=side] .side #tabs button{white-space:normal}
+:root[data-pal=arc][data-gn=side] .side .foot{display:block}
+:root[data-pal=arc][data-gn=side] #eschint{left:258px}
+:root[data-pal=arc][data-gn=side] #tabs .nub{flex:none;margin-left:auto}
+:root[data-pal=arc][data-gn=side] #tabs button{display:flex;align-items:center;gap:10px;position:relative}
+}
 #gsub button{position:relative}
+/*v44 PULITO: meno colori, meno badge, più spazio*/
+:root[data-pal=arc] .side::after,:root[data-pal=arc] .bar::after{display:none!important}
+:root[data-pal=arc] .bar{border-bottom:1px solid var(--line)!important}
+:root[data-pal=arc] .page h1::after{width:56px!important;height:3px!important}
+:root[data-pal=arc] .side .tabnu{font-size:0!important;width:7px;height:7px;padding:0!important;border-radius:50%!important;background:#ffd21a!important;box-shadow:none!important;margin-left:6px;flex:none}
+:root[data-pal=arc] .side .tabs .n{opacity:.55;font-size:12px}
+:root[data-pal=arc] .side .lbl{opacity:.6;margin-top:10px}
+:root[data-pal=arc] .side .tabs button{padding-top:8px!important;padding-bottom:8px!important}
+:root[data-pal=arc]:not([data-theme=light]) .tcard>h3:first-child,:root[data-pal=arc][data-theme=light] .tcard>h3:first-child{background:transparent!important;color:var(--ink)!important;margin:0 0 12px!important;padding:0 0 8px!important;border-bottom:1px solid var(--line)!important}
+:root[data-pal=arc] .tcard h3{border-bottom:1px solid var(--line)}
+:root[data-pal=arc] .tcard{padding:20px!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-pal=arc] .page{padding-left:clamp(20px,3vw,48px)!important;padding-right:clamp(20px,3vw,48px)!important}
+:root[data-pal=arc] .hhero{background:var(--panel)!important;padding-top:20px!important}
+:root[data-pal=arc] .hhero::before,:root[data-pal=arc] .hhero::after{display:none!important}
+:root[data-pal=arc] .t.isnu{outline:0!important;border-color:var(--line)!important;box-shadow:none!important}
+:root[data-pal=arc] .t .nub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important;font-size:9.5px!important;padding:3px 6px!important;border-radius:3px!important}
+:root[data-pal=arc] .t .nub{font-size:0!important}
+:root[data-pal=arc] .t .nub::after{content:"NUOVO";font-size:9.5px;font-weight:800;letter-spacing:.06em}
+:root[data-pal=arc] .t .rl{background:transparent!important;font-size:10.5px!important;opacity:.9}
+:root[data-pal=arc] #grid{gap:16px!important}
+:root[data-pal=arc] .chip,:root[data-pal=arc] .filters button{box-shadow:none!important}
+/*maniglia per allargare il menu*/
+#sidegrip{display:none}
+@media(min-width:701px){:root[data-gn=side] #sidegrip,:root:not([data-pal=arc]) #sidegrip{display:block;position:fixed;top:0;bottom:0;width:8px;cursor:col-resize;z-index:30;background:transparent}
+#sidegrip:hover,#sidegrip.on{background:linear-gradient(90deg,transparent 3px,#ffd21a 3px 5px,transparent 5px)}
+:root[data-pal=arc][data-gn=side] .app{grid-template-columns:var(--sidew,240px) minmax(0,1fr)!important}}
+@media(min-width:1101px){:root:not([data-pal=arc]) .app{grid-template-columns:var(--sidew,232px) minmax(0,1fr)}}
+:root.sidedrag,:root.sidedrag *{cursor:col-resize!important;user-select:none!important}
+:root[data-pal=arc] .t img,:root[data-pal=arc] .t .ph{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--rc,#6b7280) 22%,transparent),transparent 60%),#121722!important;box-shadow:inset 0 -2px 0 var(--rc,#6b7280)!important}
+:root[data-pal=arc][data-theme=light] .t img,:root[data-pal=arc][data-theme=light] .t .ph{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--rc,#6b7280) 25%,transparent),transparent 60%),#20232b!important}
+:root[data-pal=arc] .t .nub{top:34px!important;left:auto!important;right:16px!important}
+:root[data-pal=arc] .chip.isnu,:root[data-pal=arc] .rcard.isnu,:root[data-pal=arc] .isnu:not(.t){border-color:rgba(255,210,26,.45)!important;box-shadow:none!important;outline:0!important}
+:root[data-pal=arc] .chip.isnu{border-width:1px!important}
+:root[data-pal=arc] .chip.nuc{border-color:var(--line2)!important}
+:root[data-pal=arc] .nucard{border:1px solid var(--line)!important}
+:root[data-pal=arc] .nubar{border:1px solid rgba(255,210,26,.35)!important;background:rgba(255,210,26,.06)!important}
+:root[data-pal=arc] .nubar b{color:#ffd21a!important}
+:root[data-pal=arc] .side .tabs button .nub.tabnu{background:#ffd21a!important;font-size:0!important;width:7px!important;height:7px!important;padding:0!important;border-radius:50%!important}
+:root[data-pal=arc] .nub.inl:not(.tabnu){background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important}
+/*v45 collaudo*/
+:root[data-pal=arc][data-theme=light]{--acc2:#8a4a07}
+:root[data-pal=arc] .hhero{padding-right:22px!important}
+:root[data-pal=arc][data-gn=side] #eschint{left:calc(var(--sidew,240px) + 18px)!important}
+:root[data-pal=arc] .wrap,:root[data-pal=arc] .main{padding-bottom:64px}
+.palpop{max-height:calc(100dvh - 90px);overflow-y:auto}
+.tabs .tabnu{flex:none}
+:root[data-theme=light]:not([data-pal=arc]):not([data-pal=blu]){--acc2:color-mix(in srgb,var(--acc) 55%,#000)}
+:root[data-theme=light]:not([data-pal=arc]) .app .side .tabs button[aria-selected=true]{color:var(--acc2)!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
+:root[data-pal=arc][data-theme=light] .hhero .chip{color:#0e1117!important;background:#efe6d3!important;border:1px solid #c9b998!important}
+:root[data-pal=arc][data-gn=side] #eschint{display:none!important}
+:root[data-pal=arc] #det .nub,:root[data-pal=arc] .rnub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important}
 /*ARC-THEME-END*/
 </style><script id="scale">(function(){const R=document.documentElement;function f(){const W=window.innerWidth,H=window.innerHeight;if(!W||!H)return;
 /* scala in base alla grandezza dello schermo (uguale in orizzontale e in verticale), mai così tanto da stringere troppo la pagina */
-const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}}
-f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});addEventListener('orientationchange',()=>setTimeout(f,150))})()</script></head><body><div id="scrim" data-back></div>
+const S=Math.max(screen.width||W,screen.height||H,W,H);let z=S/1900;z=Math.min(z,W/1000>1?W/1000:1,2.4);z=Math.max(1,z);/* v28: zoom «a gradini» così testo e bordi cadono su pixel interi (meno sfocato) */const d=window.devicePixelRatio||1;z=Math.max(1,Math.round(z*d*4)/4/d);const v=z>1.04?String(+z.toFixed(4)):'';if(R.style.zoom!==v){R.style.zoom=v;R.style.setProperty('--z',v||1)}R.style.setProperty('--vhp',(H/(+v||1))+'px')}
+f();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(f,100)});addEventListener('orientationchange',()=>setTimeout(f,150))})()</script><link rel="icon" href="data:,"></head><body><div id="scrim" data-back></div>
 <div class="app">
 <aside class="side">
 <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16"/><path d="M8 14h8"/></svg></span><div><b>Raider DB</b><small>Arc Raiders · in italiano</small></div></div>
@@ -746,15 +806,16 @@ function ansItem(e,q){const g=x=>`<button class="chip" data-go="i-${toH(x)}">${p
   if(e.qr)h+=`<p>🎁 Te lo danno anche delle missioni.</p>`;
   if(e.amp)h+=`<p>⚡ ${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh&&e.nw&&e.d)h+=`<p>${esc(e.d)}</p>`;else if(!e.c&&!e.ct&&!e.dr&&!b&&!e.wh)h+=`<p>Non ha una zona precisa: ${e.rc||e.vd?'il modo sicuro è crearlo o comprarlo.':'può uscire da contenitori di ogni tipo.'}</p>`;
   if((e.z&&Object.keys(e.z).length)||e.c||e.ct)map=true}
- if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b> al ${esc(e.b||'banco')}${e.bl?' livello '+esc(e.bl):''} con: </p>${chipsOf(e.rc)}`;
+ if((want.includes('crea')||all)&&e.rc)h+=`<p>🛠️ <b>Si crea</b>: ${esc(e.b||'al banco')}${e.bl?', livello '+esc(e.bl):''}. Serve: </p>${chipsOf(e.rc)}`;
  else if(want.includes('crea')&&e.nw)h+=`<p>La ricetta di questo oggetto nuovo non è ancora nei dati pubblici.</p>`;
  else if(want.includes('crea'))h+=`<p>Non si può creare: va trovato in raid${e.vd?' o comprato':''}.</p>`;
  if(want.includes('up')&&e.up){const tot={};[e.rc||{},...e.up.map(u=>u.c)].forEach(c=>Object.entries(c).forEach(([k,q2])=>tot[k]=(tot[k]||0)+q2));h+=`<p>⬆️ Per portarla al livello ${esc(e.up.at(-1).lv)} ti serve in totale:</p>${chipsOf(tot)}`}
  if(want.includes('uso')||all){if(e.us)h+=`<p>🔧 Serve per creare ${e.us.length} cose:</p><div class="chips">${e.us.slice(0,10).map(g).join('')}</div>`;
   if(e.hb||e.pj)h+=`<p>🏠 Serve anche per il rifugio${e.hb?': '+e.hb.map(([b2,l,n])=>`${n}× ${esc(b2)} liv. ${l}`).join(', '):''}.</p>`;
   if(e.qn)h+=`<p>📜 Lo chiedono ${e.qn.length} missioni: ${e.qn.slice(0,4).map(([id,n])=>qc(id,n)).join(' ')}</p>`;
-  if(want.includes('uso')&&!e.us&&!e.hb&&!e.pj&&!e.qn)h+=e.nw?`<p>È un oggetto nuovo: gli usi precisi non sono ancora nei dati pubblici. Di solito i materiali di superficie servono per creare oggetti e per i progetti del rifugio, quindi tienilo finché non ne sai di più.</p>`:`<p>Non serve per creare nulla: ${e.ri?'riciclalo':'vendilo'}.</p>`}
+  if(want.includes('uso')&&!want.includes('crea')&&e.k!=='arma'&&!e.us&&!e.hb&&!e.pj&&!e.qn)h+=e.nw?`<p>È un oggetto nuovo: gli usi precisi non sono ancora nei dati pubblici. Di solito i materiali di superficie servono per creare oggetti e per i progetti del rifugio, quindi tienilo finché non ne sai di più.</p>`:`<p>Non serve per creare nulla: ${e.ri?'riciclalo':'vendilo'}.</p>`}
  if((want.includes('ric')||all)&&e.ri)h+=`<p>♻️ <b>Riciclandolo</b> ottieni:</p>${chipsOf(e.ri)}`;
+ else if(want.includes('ric')&&/per (avere|ottenere|fare)/.test(nrm(q))&&e.rf&&e.rf.length)h+=`<p>♻️ Lo ottieni riciclando:</p>${chipsOf(Object.fromEntries(e.rf.slice(0,14).map(r=>[r[0],r[1]])))}`;
  else if(want.includes('ric'))h+=`<p>Non si ricicla.</p>`;
  if(want.includes('ven')||all){if(e.v)h+=`<p>💰 Vale <b>${e.v.toLocaleString('it-IT')}</b> monete.</p>`;if(e.vd)h+=`<p>🛒 Lo vende: ${e.vd.map(v=>esc(v.tr)+' ('+Object.entries(v.c||{}).map(([k,q2])=>k==='coins'?q2.toLocaleString('it-IT')+' monete':q2+'× '+(D.items[k]?.n||k)).join(', ')+')').join(', ')}.</p>`}
  if(e.k==='arma'&&all&&e.why)h+=`<p>🎯 ${esc(e.why)}</p>`;
@@ -781,17 +842,17 @@ function answer(q){const n=nrm(q);
  if(top.k==='i')h=ansItem(top.o,q);else if(top.k==='b')h=ansBot(top.o,q);else if(top.k==='m')h=ansMap(top.o,q);
  else if(top.k==='q'){const x=top.o;h=`<p class="ah"><button class="chip big" data-go="q-${toH(x.id)}"><b>${esc(x.n)}</b></button></p><p>${esc(x.d||'')}</p>`}
  const others=E.slice(1,6).filter(x=>x.sc>=top.sc*0.6);
- if(others.length)h+=`<p class="mut" style="margin-top:12px">Forse cercavi anche:</p><div class="chips">${others.map(x=>{const o=x.o;const hh=x.k==='i'?'i-'+toH(o.id):x.k==='b'?'b-'+toH(o.id):x.k==='m'?'m-'+o.k:'q-'+toH(o.id);return `<button class="chip" data-ask="${esc(o.n)}">${pic(o.img)} ${esc(o.n)}</button>`}).join('')}</div>`;
+ if(others.length)h+=`<p class="mut" style="margin-top:12px">Forse cercavi anche:</p><div class="chips">${others.map(x=>{const o=x.o;return `<button class="chip" data-ask="${esc(o.n)}">${pic(o.img)} ${esc(o.n)}</button>`}).join('')}</div>`;
  return h}
 const ASKSUG=['Dove trovo i componenti meccanici?','Cosa mi serve per creare il Vulcano?','Qual è l\'arma migliore?','Punto debole della Regina?','Quali progetti mi mancano alla Diga?','Cosa lascia il Bastion?','Il trapano manuale a cosa serve?','Conviene riciclare la paperella di gomma?','Cosa c\'è di nuovo nel gioco?','Città Sepolta'];
 function renderAsk(){const X=$('#extra');
  X.innerHTML=`<div class="ask"><form id="askf" autocomplete="off"><input id="askq" placeholder="Chiedimi qualcosa… es. dove trovo le batterie?" aria-label="La tua domanda"><button type="submit">Chiedi</button></form>
  <p class="hint">Rispondo usando i dati di questo sito, senza internet e senza intelligenza artificiale esterna: funziona per tutti, anche per i tuoi amici. Scrivi in modo semplice, col nome dell'oggetto.</p>
  ${ASK.log.length?'':`<div class="sugg">${ASKSUG.map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
- <div class="alog">${ASK.log.map((m,i)=>`<div class="aq">${esc(m.q)}</div><div class="aa">${i===ASK.log.length-1?answer(m.q):m.h}</div>`).reverse().join('')}</div>
+ <div class="alog">${ASK.log.map((m,i)=>`<div class="aq">${esc(m.q)}</div><div class="aa">${i===ASK.log.length-1?(()=>{try{return answer(m.q)}catch(_){return '<p>Non sono riuscito a rispondere: prova a scriverla in un altro modo.</p>'}})():m.h}</div>`).reverse().join('')}</div>
  ${ASK.log.length?`<div class="sugg" style="margin-top:14px"><span class="mut">Altre domande:</span> ${ASKSUG.slice(0,6).map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>`;
  $('#askf').onsubmit=ev=>{ev.preventDefault();const v=$('#askq').value.trim();if(v)doAsk(v)};}
-function doAsk(q){if(ASK.log.length){const l=ASK.log.at(-1);l.h=answer(l.q)}ASK.log.push({q});if(ASK.log.length>8)ASK.log.shift();MAPSEL.ask=null;if(TAB!=='chiedi'){TAB='chiedi';renderTabs()}renderAsk();$('#grid').innerHTML='';const a=document.querySelector('.alog');a&&a.scrollIntoView({block:'start',behavior:'smooth'});}
+function doAsk(q){if(ASK.log.length){const l=ASK.log.at(-1);try{l.h=answer(l.q)}catch(_){l.h='<p>Non sono riuscito a rispondere a questa domanda.</p>'}}ASK.log.push({q});if(ASK.log.length>8)ASK.log.shift();MAPSEL.ask=null;if(TAB!=='chiedi'){TAB='chiedi';renderTabs()}renderAsk();$('#grid').innerHTML='';const a=document.querySelector('.alog');a&&a.scrollIntoView({block:'start',behavior:'smooth'});}
 const TABS=[['chiedi','Chiedi'],['novita','Novità'],['armi','Armi'],['progetti','Progetti'],['materiali','Materiali'],['oggetti','Oggetti'],['nemici','Nemici ARC'],['mappe','Mappe'],['missioni','Missioni'],['rifugio','Rifugio'],['venditori','Venditori'],['condizioni','Condizioni']];
 const MN={diga:'La Diga',citta:'Città Sepolta',varco:'Il Varco Blu',spazioporto:'Lo Spazioporto',spezzamarea:'Spezzamarea',pendola:'Pendola Pass',stella:'Stella Montis A',stellab:'Stella Montis B'};
 const fixId=id=>D.items[id]?id:id.replace(/_(ii|iii|iv)$/,'_i');
@@ -831,20 +892,25 @@ function listFor(){
  if(TAB==='venditori')return D.traders.map(t=>({h:'v-'+toH(t.n.replace(/ /g,'')),n:t.n,img:t.img}));
  if(TAB==='condizioni'){let L=D.events;if(f&&f!=='tutte')L=L.filter(e=>e.c===f);return L.map(e=>({h:'c-'+e.id,n:e.n,txt:e.c}))}
  return[]}
-function searchAll(t){t=t.toLowerCase();const out=[];
- for(const e of Object.values(D.items))if((e.n+' '+e.en+' '+(e.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t});
- for(const b of D.bps)if(('progetto '+b.n+' '+b.en).toLowerCase().includes(t))out.push({h:'p-'+toH(b.id),n:'Progetto: '+b.n,img:b.img,have:own[b.id]});
- for(const b of D.bots)if((b.n+' '+(b.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img});
+function searchAll(t){const q=nrm(t);if(!q)return[];const st=w=>w.length>4?w.replace(/[aeio]$/,''):w;const qt=q.split(' ').map(st);
+ const R=searchAll0('');const sc=x=>{const nn=nrm(x.n.replace(/^(Progetto|Missione): /,'')).replace(/^(la|il|lo|le|gli|i|l) /,'');const hay=nrm(x._hay||x.n);if(nn===q||nn===q.replace(/^(la|il|lo|le|gli|i|l) /,''))return 100;if(nn.startsWith(q))return 70;if(qt.every(w=>nn.includes(w)))return 50-Math.min(20,nn.length/4);if(qt.every(w=>hay.includes(w)))return 20;return 0};
+ let out=R.map(x=>[sc(x),x]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);
+ if(!out.length&&typeof entities==='function'){try{const seen=new Set();for(const e of entities(t)){const o=e.o;const h=e.k==='i'?'i-'+toH(o.id):e.k==='b'?'b-'+toH(o.id):e.k==='m'?'m-'+o.k:e.k==='q'?'q-'+toH(o.id):null;if(!h||seen.has(h)||e.sc<1)continue;seen.add(h);const f=R.find(x=>x.h===h);if(f)out.push(f)}}catch(_){}}
+ const u=new Set();return out.filter(x=>!u.has(x.h+x.n)&&u.add(x.h+x.n))}
+function searchAll0(t){t=t.toLowerCase();const out=[];
+ for(const e of Object.values(D.items))if((e.n+' '+e.en+' '+(e.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'i-'+toH(e.id),n:e.n,img:e.img,tier:e.tier,r:e.r,sub:e.t,_hay:e.n+' '+e.en+' '+(e.al||[]).join(' ')+' '+(e.t||'')});
+ for(const b of D.bps)if(('progetto '+b.n+' '+b.en).toLowerCase().includes(t))out.push({h:'p-'+toH(b.id),n:'Progetto: '+b.n,img:b.img,have:own[b.id],_hay:'progetto '+b.n+' '+b.en});
+ for(const b of D.bots)if((b.n+' '+(b.al||[]).join(' ')).toLowerCase().includes(t))out.push({h:'b-'+toH(b.id),n:b.n,img:b.img,_hay:b.n+' '+(b.al||[]).join(' ')});
  for(const q of D.quests)if(q.n.toLowerCase().includes(t))out.push({h:'q-'+toH(q.id),n:'Missione: '+q.n});
  for(const b of D.benches)if(b.n.toLowerCase().includes(t))out.push({h:'h-'+toH(b.id),n:b.n});
  for(const e of D.events)if(e.n.toLowerCase().includes(t))out.push({h:'c-'+e.id,n:e.n,txt:e.c});
  for(const v of D.traders)if(v.n.toLowerCase().includes(t))out.push({h:'v-'+toH(v.n.replace(/ /g,'')),n:v.n,img:v.img});
  for(const m of D.maps){if(m.n.toLowerCase().includes(t))out.push({h:'m-'+m.k,n:m.n,mapimg:m.k});
-  m.z.forEach((z,i)=>{if(z.n.toLowerCase().includes(t))out.push({h:'m-'+m.k,n:z.n+' ('+m.n+')',mapimg:m.k})})}
+  m.z.forEach((z,i)=>{if((z.n+' '+(z.en||'')).toLowerCase().includes(t))out.push({h:'m-'+m.k,n:z.n+' ('+m.n+')',mapimg:m.k,_hay:z.n+' '+(z.en||'')+' '+m.n})})}
  return out}
 function renderFilters(){
  const t=$('#q').value.trim(),F=$('#filters'),X=$('#extra');X.innerHTML='';
- if(t){F.innerHTML=`<p class="hint">Risultati per «${esc(t)}» in tutte le sezioni.</p>`;return}
+ if(t){F.innerHTML='';return}
  let opts=[];
  if(TAB==='armi')opts=[['tutte','Tutte'],...TIERS.map(x=>[x,'Fascia '+x]),['–','Senza fascia']];
  if(TAB==='progetti')opts=[['miss','Mi mancano'],['have',"Ce l'ho"],['mie','Per La Diga e Città Sepolta'],['tutti','Tutti']];
@@ -1042,7 +1108,7 @@ let FIRST=true;
 function route(){
  if(!D)return;const h=location.hash.slice(1);const prev=LASTH;LASTH=h;if(FIRST){FIRST=false;renderAll()}
  const tab=TABS.find(t=>t[0]===h);
- if(tab){if(h===TAB&&!$('#q').value.trim()&&$('#grid').children.length){showDetail('');$('#det').classList.remove('open');return}
+ if(tab){if(h===TAB&&$('#q').value.trim()){showDetail('');$('#det').classList.remove('open');return}if(h===TAB&&!$('#q').value.trim()&&$('#grid').children.length){showDetail('');$('#det').classList.remove('open');return}
   if(prev&&TABS.find(t=>t[0]===prev))SCR[prev]=scrollY;TAB=h;LIMIT=120;$('#q').value='';renderAll();showDetail('');const y=SCR[h]||0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));return}
  if(/^[ipbmqhjvc]-/.test(h)){const t={i:null,p:'progetti',b:'nemici',m:'mappe',q:'missioni',h:'rifugio',j:'rifugio',v:'venditori',c:'condizioni'}[h[0]];
   if(h[0]==='i'){const e=D.items[fromH(h.slice(2))];if(e&&!$('#q').value.trim()){const nt={arma:'armi',mat:'materiali',ogg:'oggetti'}[e.k];if(nt!==TAB){TAB=nt;renderAll()}}}
@@ -1092,7 +1158,7 @@ const PALS=[['arc','Arc Raiders','carta crema, nero e strisce, come il gioco',['
 ['rosso','Ghiaccio e rosso ARC','icone su carta chiara',['#0d0d0f','#e4e2dd','#ef4444']],
 ['sabbia','Militare e sabbia','icone su cerchio oliva',['#11130e','#3c4430','#d6b47a']]];
 function setPal(k){if(k)document.documentElement.dataset.pal=k;else delete document.documentElement.dataset.pal}
-let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal4')||'arc'}catch(e){pal='arc'}}
+let pal=new URLSearchParams(location.search).get('pal');if(pal===null){try{pal=localStorage.getItem('arc-db-pal4');if(pal===null)pal='arc'}catch(e){pal='arc'}}
 setPal(pal);
 $('#pal').addEventListener('click',ev=>{ev.stopPropagation();let p=document.querySelector('.palpop');if(p){p.remove();return}
  p=document.createElement('div');p.className='palpop';
@@ -1109,7 +1175,7 @@ TH.addEventListener('click',()=>{const dark=TH.getAttribute('aria-pressed')==='t
  if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.innerHTML='✓ <span>Installata</span>';}catch(e){b.textContent='Installazione non riuscita'}}}
  else if(st==='installed'&&dk.install.open){b.hidden=false;b.textContent='Apri l\'app';b.onclick=()=>dk.install.open()}}catch(e){}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#det').classList.contains('open'))document.querySelector('[data-back]')?.click()});
-let got=0;const IMGV='f5dde11737';
+let got=0;const IMGV='16d434e490';
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const o=indexedDB.open('arc-db-img',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const tx=o.result.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}}catch(e){rej(e)}});
 const IMGC=Promise.race([idb('readonly',st=>st.get('all')),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null).then(c=>{if(c&&c.img){Object.assign(IMG,c.img);if(c.v===IMGV)got=5}return c});
 const saveImg=()=>{idb('readwrite',st=>st.put({v:IMGV,img:IMG},'all')).catch(()=>{})};
@@ -1118,6 +1184,20 @@ IMGC.then(c=>{if(!(c&&c.v===IMGV))[1,2,3,4,5].forEach(i=>loadPack(i))});
 fetch('dati.json?v='+IMGV).then(r=>r.json()).then(d=>IMGC.then(()=>d)).then(d=>{D=d;
  if(!own)own={};
  route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">Non riesco a caricare i dati. Ricarica la pagina.</p>'});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1226,8 +1306,8 @@ const FILT={};
 function suggest(inp){const q=nrm(inp.value),f=FILT[inp.id]||(()=>true),box=document.getElementById(inp.id+'-s');if(!q){box.innerHTML='';return}
  const L=Object.values(D.items).filter(f).map(e=>{const a=nrm(e.n),b=nrm((e.en||'')+' '+(e.al||[]).join(' '));const s=a.startsWith(q)||b.startsWith(q)?3:a.includes(q)||b.includes(q)?2:q.split(' ').every(w=>a.includes(w)||b.includes(w))?1:0;return[s,e]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).slice(0,8);
  box.innerHTML=L.length?L.map(([,e])=>`<button class="chip${e.r?rcl(e.r):''}" data-pick="${esc(inp.id)}" data-id="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}${e.en&&e.en!==e.n?` <small class="mut">${esc(e.en)}</small>`:''}</button>`).join(''):'<span class="mut">Niente con questo nome.</span>'}
-document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.tf)suggest(t);if(t.dataset&&t.dataset.inv){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[t.dataset.inv]=v;else delete TL.inv[t.dataset.inv];save('inv');clearTimeout(window._invT);window._invT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.inv;RENDER.spesa();if(f){const el=document.querySelector(`[data-inv="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}}},700)}
- if(t.dataset&&t.dataset.zq){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.zaino[t.dataset.zq]=v;else delete TL.zaino[t.dataset.zq];save('zaino');clearTimeout(window._zT);window._zT=setTimeout(()=>{const f=t.dataset.zq;RENDER.zaino();const el=document.querySelector(`[data-zq="${f}"]`);if(el){el.focus();el.setSelectionRange(99,99)}},700)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.tf)suggest(t);if(t.dataset&&t.dataset.inv){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[t.dataset.inv]=v;else delete TL.inv[t.dataset.inv];save('inv');clearTimeout(window._invT);window._invT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.inv;RENDER.spesa();if(f){const el=document.querySelector(`[data-inv="${f}"]`);if(el){el.focus();try{el.setSelectionRange(99,99)}catch(_){}}}},700)}
+ if(t.dataset&&t.dataset.zq){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.zaino[t.dataset.zq]=v;else delete TL.zaino[t.dataset.zq];save('zaino');clearTimeout(window._zT);window._zT=setTimeout(()=>{const f=t.dataset.zq;RENDER.zaino();const el=document.querySelector(`[data-zq="${f}"]`);if(el){el.focus();try{el.setSelectionRange(99,99)}catch(_){}}},700)}});
 
 // ---------- 1) LISTA DELLA SPESA
 FILT['sp-f']=e=>(e.rc&&Object.keys(e.rc).length)||(e.up&&e.up.length);
@@ -1273,7 +1353,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pick],[d
   if(d.pick==='z-f'){TL.zaino[d.id]=(TL.zaino[d.id]||0)+1;save('zaino');RENDER.zaino();renderTabs();document.getElementById('z-f').focus();return}
   if(d.pick==='rd-f'){if(!TL.raid.t.includes(d.id))TL.raid.t.push(d.id);save('raid');RENDER.raid();return}}
  if(d.spAdd){const e=IT(d.id);const tt=d.spAdd==='craft'?{k:'craft',id:d.id,q:+d.q}:{k:'up',id:d.id,from:curLv(e),to:+d.to};TL.spesa.push(tt);save('spesa');RENDER.spesa();renderTabs();return}
- if(d.spBench){TL.spesa.push({k:'bench',id:d.spBench,lv:+d.lv});save('spesa');RENDER.spesa();renderTabs();return}
+ if(d.spBench){if(!TL.spesa.some(x=>x.k==='bench'&&x.id===d.spBench&&x.lv===+d.lv))TL.spesa.push({k:'bench',id:d.spBench,lv:+d.lv});save('spesa');RENDER.spesa();renderTabs();return}
  if(d.spDel){TL.spesa.splice(+d.spDel,1);save('spesa');RENDER.spesa();renderTabs();return}
  if(d.spOff){const x=TL.spesa[+d.spOff];x.off=!x.off;save('spesa');RENDER.spesa();return}
  if('spClear' in d){if(window._spc){TL.spesa=[];save('spesa');window._spc=false;renderTabs()}else{window._spc=true;setTimeout(()=>{window._spc=false},4000)}RENDER.spesa();return}
@@ -1285,7 +1365,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pick],[d
  if(d.rdDel){TL.raid.t=TL.raid.t.filter(x=>x!==d.rdDel);save('raid');RENDER.raid();return}
  if(d.rdCat){const c='cat:'+d.rdCat;TL.raid.t=TL.raid.t.includes(c)?TL.raid.t.filter(x=>x!==c):[...TL.raid.t,c];save('raid');RENDER.raid();return}
  if('rdSpesa' in d){const tot=totals();TL.raid.t=[...new Set([...TL.raid.t,...Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k])])];save('raid');RENDER.raid();return}
- if(d.evFav){const i=TL.evfav.indexOf(d.evFav);if(i>=0)TL.evfav.splice(i,1);else TL.evfav.push(d.evFav);save('evfav');armAlerts();RENDER.eventi();return}
+ if(d.evFav){const i=TL.evfav.indexOf(d.evFav);if(i>=0)TL.evfav.splice(i,1);else{TL.evfav.push(d.evFav);if(typeof askNotif==='function')try{askNotif()}catch(_){}}save('evfav');armAlerts();RENDER.eventi();return}
  if(d.evLead){TL.lead=+d.evLead;save('lead');armAlerts();RENDER.eventi();return}
  if('evNotif' in d){askNotif().then(()=>RENDER.eventi());return}
  if('evTest' in d){notify('Prova avviso','Così ti arriverà il promemoria degli eventi.');return}
@@ -1495,7 +1575,7 @@ const st=document.createElement('style');st.textContent=`
 #rarleg[hidden]{display:none!important}
 .tool{display:grid;gap:14px;max-width:1240px}.tcard{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:16px}.tcard h3{margin:0 0 10px;font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tfind{position:relative}.tfind input,.atf input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line2,#ccc);padding:0 14px;font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}.tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tsug .chip small{opacity:.6;margin-left:4px}
-.f.sm{min-height:30px;padding:0 10px;font-size:12.5px}.f[aria-pressed=true]{background:var(--acc,#2340d8);color:#fff;border-color:transparent}
+.f.sm{min-height:30px;padding:0 10px;font-size:12.5px}.f[aria-pressed=true]{background:var(--acc,#2340d8);color:var(--onacc,#fff);border-color:transparent}
 .tlist{display:grid;gap:8px}.trow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px}.trow.off{opacity:.5}.trow img,.trow .ph,.mrow img,.mrow .ph{width:46px!important;height:46px!important;flex:none;border-radius:8px;padding:3px!important}.trow .tl{flex:1;min-width:0}.trow small,.mrow small{display:block;color:var(--mut,#666);font-size:12.5px;line-height:1.35;margin-top:2px}
 .tmat{display:grid;gap:8px}.mrow{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;border-left:4px solid #e63c32}.mrow.ok{border-left-color:#18a957;opacity:.75}.mrow .mt{flex:1;min-width:0}.mrow .need{font-weight:700;color:var(--acc,#2340d8);white-space:nowrap}.mi{border:0;background:none;padding:0;cursor:pointer}
 .qty{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut,#666);gap:2px}.qty input{width:64px;min-height:38px;text-align:center;border-radius:8px;border:1.5px solid var(--line2,#ccc);font:inherit;font-size:16px;background:var(--bg2,#fff);color:inherit}
@@ -1665,8 +1745,8 @@ const roomById=id=>ROOMS().find(r=>r.id===id);
 const _tc2=tabCount;tabCount=k=>k==='stanze'?ROOMS().length:_tc2(k);
 function roomNum(r){const L=ROOMS().filter(x=>x.m===r.m);return L.indexOf(r)+1}
 function roomPins(m,L,sel,SS){const S=SS||Math.max(16,Math.round(m.w/44));
- const placed=[];const dodge=p=>{let x=p[0],y=p[1],i=0;while(i<6&&placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<S*1.9)){x+=S*1.9;i++}placed.push([x,y]);return[x,y]};
- return L.map(r=>{const c=RTY[r.ty][2],n=roomNum(r),on=sel===r.id;return r.p.map(dodge).map(p=>`<g class="rpin${on?' on':''}" data-room="${esc(r.id)}" style="cursor:pointer">${on?`<circle class="pul" cx="${p[0]}" cy="${p[1]}" r="${S*1.5}" fill="none" stroke="#fff" stroke-width="5"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${S}" fill="${c}" stroke="#0a1029" stroke-width="${on?6:4}"/><text x="${p[0]}" y="${p[1]+S*.42}" text-anchor="middle" style="font:800 ${Math.round(S*1.15)}px Inter;fill:#0a1029">${n}</text><title>${esc(n+'. '+r.n)}</title></g>`).join('')}).join('')}
+ const placed=[];const H=m.h||m.w;const cl=(x,y)=>[Math.max(S,Math.min(m.w-S,x)),Math.max(S,Math.min(H-S,y))];const free=(x,y)=>!placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<S*1.9);const dodge=p=>{let [x,y]=cl(p[0],p[1]);if(!free(x,y)){let best=null;for(const d of [1.9,2.4])for(let k=0;k<12&&!best;k++){const a=k*Math.PI/6-Math.PI/2;const c=cl(x+Math.cos(a)*S*d,y+Math.sin(a)*S*d);if(free(c[0],c[1]))best=c}if(best){placed.push(best);return[best[0],best[1],x,y]}}placed.push([x,y]);return[x,y]};
+ return L.map(r=>{const c=RTY[r.ty][2],n=roomNum(r),on=sel===r.id;return r.p.map(dodge).map(p=>`<g class="rpin${on?' on':''}" data-room="${esc(r.id)}" style="cursor:pointer">${p.length>2?`<line x1="${p[2]}" y1="${p[3]}" x2="${p[0]}" y2="${p[1]}" stroke="#fff" stroke-width="3" opacity=".8"/><circle cx="${p[2]}" cy="${p[3]}" r="${S*.3}" fill="#fff"/>`:''}${on?`<circle class="pul" cx="${p[0]}" cy="${p[1]}" r="${S*1.5}" fill="none" stroke="#fff" stroke-width="5"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${S}" fill="${c}" stroke="#0a1029" stroke-width="${on?6:4}"/><text x="${p[0]}" y="${p[1]+S*.42}" text-anchor="middle" style="font:800 ${Math.round(S*1.15)}px Inter;fill:#0a1029">${n}</text><title>${esc(n+'. '+r.n)}</title></g>`).join('')}).join('')}
 function roomCrop(m,L,sel){const P=L.flatMap(r=>r.p);let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
  const w=Math.min(m.w,Math.max(x1-x0+m.w*.3,m.w*.55)),h=w*.62,cx=(x0+x1)/2,cy=(y0+y1)/2;let X=Math.min(Math.max(cx-w/2,0),m.w-w),Y=Math.min(Math.max(cy-h/2,0),m.h-h);if(w>=m.w)X=0;
  return `<div class="rcrop"><svg viewBox="${Math.round(X)} ${Math.round(Y)} ${Math.round(w)} ${Math.round(Math.min(h,m.h))}" role="img" aria-label="Dove si trova su ${esc(m.n)}" style="width:100%;height:auto;aspect-ratio:${Math.round(w)}/${Math.round(Math.min(h,m.h))};display:block;border-radius:14px;position:static"><image href="mappe/${m.k}.jpg" width="${m.w}" height="${m.h}"/>${roomPins(m,L,sel,Math.round(w/38))}</svg></div><p class="note">Ingrandimento di ${esc(m.n)}.</p>`}
@@ -1699,6 +1779,7 @@ document.addEventListener('click',ev=>{
  const a=ev.target.closest('[data-rmap]');if(a){RS.m=a.dataset.rmap;RS.sel=null;rsave();RENDER.stanze();return}
  const t=ev.target.closest('[data-rty]');if(t){RS.t=t.dataset.rty;rsave();RENDER.stanze();return}
  const o=ev.target.closest('[data-room-open]');if(o){openRoom(o.dataset.roomOpen);return}
+ const fp=ev.target.closest('#fmv [data-room]');if(fp&&TAB==='stanze'){RS.sel=fp.dataset.room;if(typeof fmClose==='function')fmClose();RENDER.stanze();setTimeout(()=>{const c=document.getElementById('room-'+RS.sel);if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},250);return}
  const p=ev.target.closest('.stanze [data-room]');if(p){RS.sel=p.dataset.room;RENDER.stanze();const c=document.getElementById('room-'+RS.sel);if(c)c.scrollIntoView({block:'center',behavior:'smooth'});return}
  const c=ev.target.closest('.stanze [data-roomcard]');if(c&&!ev.target.closest('button')){RS.sel=c.dataset.roomcard;const box=c.closest('.tool');const svg=box&&box.querySelector('.rmap svg');const m=D.maps.find(x=>x.k===RS.m);
   if(svg&&m)svg.innerHTML=roomPins(m,ROOMS().filter(r=>r.m===m.k&&(!RS.t||r.ty===RS.t||(RS.t==='evento'&&r.ty==='nascosta'))),RS.sel);box.querySelectorAll('.rcard.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
@@ -1774,7 +1855,7 @@ const GVID={diga_torre:[['jN_q3QZRl2Y','Dam Control Tower Key – guida'],['SxK0
  varco_confische:[['z4idmaJM-Oo','Confiscation Room Key – guida'],['5DeLIpU4Zoc','Confiscation Room in 70 secondi']],varco_cancello:[['R22yUZCemJg','Locked Gate – guida'],['5M6alJnExeE','Codice Pilgrim’s Peak (evento Locked Gate)']],
  sm_archivi:[['dW14_gWRAJ4','Classified Records Keycard – guida'],['FPnDI2uKIfk','Dove usare la Classified Records Keycard']],sm_deposito:[['58fhFZx7mzc','Secure Storage + Classified Records'],['6Al1fJjcFE8','Tutte le chiavi di Spezzamarea']],
  st_checkpoint:[['orPX2T98R7M','Security Checkpoint Key – guida'],['VJ_cmr_lxv4','Security Checkpoint: dov’è la porta']],pp_imperatore:[['OzkTiwFLUvg','Come entrare nell’Imperatore caduto'],['71LB5QgnBJw','Missione «Belly of the Beast»']]};
-const GS=Object.assign({sel:''},LS('arc-db-guide',{}));let GF=null,GFload=null;
+const GS=Object.assign({},LS('arc-db-guide',{}),{sel:''});let GF=null,GFload=null;
 function gfLoad(){if(GF||GFload)return GFload;GFload=fetch('guide-foto.json?v='+IMGV).then(r=>r.json()).then(j=>{GF=j;if(TAB==='guide')RENDER.guide()}).catch(()=>{GFload=null});return GFload}
 const gRoom=id=>D.rooms.find(r=>r.id===id);
 function gExit(r){const m=D.maps.find(x=>x.k===r.m);if(!m||!m.x||!m.x.length||!r.p||!r.p.length)return null;const [px,py]=r.p[0];let b=null;m.x.forEach(e=>{const d=Math.hypot(e[0]-px,e[1]-py);if(!b||d<b[1])b=[e,d]});return b&&b[0][2]}
@@ -1861,9 +1942,9 @@ function skDetail(){const s=SKI[SKS.sel];if(!s)return `<div class="skdet mut">To
  return `<div class="skdet" style="--c:${SKB[s.b][1]}"><div><b>${esc(s.n)}</b> <small class="mut">${esc(s.en)} · ${SKB[s.b][0]}</small></div><p>${esc(s.d)}</p>
  <div class="skctl"><button class="f" data-skd="-1" ${v?'':'disabled'}>−</button><b>${v} / ${s.m}</b><button class="f" data-skd="1" ${wa?'disabled':''}>+</button>${s.id==='security_breach'?' <button class="f sm" data-go="stanze">Vedi gli armadietti sulle mappe</button>':''}</div>
  ${s.p.length?`<p class="hint">Si sblocca con: ${s.p.map(p=>esc(SKI[p].n)).join(' oppure ')}.${s.g?` Gruppo a scelta: puoi prenderne ${s.pk===1?'una sola':s.pk}, servono ${s.nd.join(' e poi ')} punti nel ramo.`:''}</p>`:'<p class="hint">Abilità di partenza del ramo.</p>'}
- ${v<s.m&&wa?`<p class="warn">${esc(wa)}</p>`:''}${SKS.msg?`<p class="warn">${esc(SKS.msg)}</p>`:''}</div>`}
+ ${v<s.m&&wa?`<p class="warn">${esc(wa)}</p>`:''}${SKS.msg&&!(v<s.m&&wa===SKS.msg)?`<p class="warn">${esc(SKS.msg)}</p>`:''}</div>`}
 RENDER.abilita=function(){const tot=skTot(SKR),code=skEnc(SKR);
- let h=`<div class="tcard skwrap"><div class="sktop"><div class="skpts"><b>${tot}</b> / <input type="number" min="1" max="99" value="${SKS.cap}" data-skcap aria-label="Punti disponibili"> punti usati<br><small class="mut">76 punti dai livelli, fino a 15 in più dalle Spedizioni: scrivi quanti ne hai tu.</small></div>
+ let h=`<div class="tcard skwrap"><div class="sktop"><div class="skpts"><b>${tot}</b> / <input type="number" min="1" max="99" value="${SKS.cap}" data-skcap aria-label="Punti disponibili"> punti usati${tot>SKS.cap?` <b class="warn" style="display:inline;padding:2px 6px">⚠️ ${tot-SKS.cap} oltre il limite</b>`:''}<br><small class="mut">76 punti dai livelli, fino a 15 in più dalle Spedizioni: scrivi quanti ne hai tu.</small></div>
  <div class="skbtn"><button class="f sm" data-skclear>${window._skc?'Sicuro? Tocca di nuovo':'Azzera'}</button></div></div>
  ${skDetail()}<div class="sktrees">${[0,1,2].map(skTree).join('')}</div></div>
  <div class="tgrid2"><div class="tcard"><h3>Build pronte</h3><p class="hint">Idee di partenza, poi cambiale come vuoi. Rispettano i punti che hai scritto sopra.</p>${SKP.map((p,i)=>`<div class="trow"><span class="tl"><b>${esc(p[0])}</b><small>${esc(p[1])}</small></span><button class="f sm" data-skpre="${i}">Usa</button></div>`).join('')}</div>
@@ -1884,10 +1965,10 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-sk],[dat
  else if(d.skdel){SKS.saved.splice(+d.skdel,1);sksave()}
  else if('skcopy' in d){const c=skEnc(SKR);const ok=()=>{window._skcp=true;setTimeout(()=>{window._skcp=false;if(TAB==='abilita')RENDER.abilita()},2500);RENDER.abilita()};
   try{navigator.clipboard.writeText(c).then(ok,()=>{const i=document.querySelector('[data-skcode]');i.select();document.execCommand('copy');ok()})}catch(e){ok()}return}
- else if('skimp' in d){const i=document.querySelector('[data-skin]');const r=skDec(i&&i.value);if(!r){SKS.imsg='Codice non valido: deve iniziare con AB1- e avere 48 cifre.'}else{const ok=skOk(r);SKR=r;SKS.cur=skEnc(r);SKS.imsg=ok?'':'Build caricata, ma alcune regole non tornano (forse è di una versione diversa dell\'albero).';sksave();scrollTo({top:0,behavior:'smooth'})}}
+ else if('skimp' in d){const i=document.querySelector('[data-skin]');const r=skDec(i&&i.value);if(r&&skTot(r)>99){SKS.imsg='Codice non valido: ha più punti di quanti se ne possono avere.'}else if(!r){SKS.imsg='Codice non valido: deve iniziare con AB1- e avere 48 cifre.'}else{const ok=skOk(r);SKR=r;SKS.cur=skEnc(r);SKS.imsg=ok?'':'Build caricata, ma alcune regole non tornano (forse è di una versione diversa dell\'albero).';sksave();scrollTo({top:0,behavior:'smooth'})}}
  const y=scrollY;RENDER.abilita();scrollTo(0,y);renderTabs()});
 document.addEventListener('contextmenu',ev=>{const t=ev.target.closest('[data-sk]');if(!t||TAB!=='abilita')return;ev.preventDefault();SKS.sel=t.dataset.sk;skSet(t.dataset.sk,-1);const y=scrollY;RENDER.abilita();scrollTo(0,y);renderTabs()});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&'skcap' in t.dataset){SKS.cap=Math.max(1,Math.min(99,parseInt(t.value)||76));sksave();RENDER.abilita()}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&'skcap' in t.dataset){{const v=parseInt(t.value);SKS.cap=Math.max(1,Math.min(99,isNaN(v)?76:v))};sksave();RENDER.abilita()}
  if(t.dataset&&t.dataset.bnl){const v=+t.value;if(v)TL.bench[t.dataset.bnl]=v;else delete TL.bench[t.dataset.bnl];save('bench');if(TAB==='profilo')RENDER.profilo()}});
 const _tc3=tabCount;tabCount=k=>k==='abilita'?(skTot(SKR)||''):_tc3(k);
 {const m=(location.hash+location.search).match(/[#?&]ab=([0-9A-Za-z-]+)/);if(m){const r=skDec(m[1]);if(r){SKR=r;SKS.cur=skEnc(r);sksave()}history.replaceState(null,'',location.pathname+'#abilita')}if(location.hash==='#abilita')TAB='abilita';}
@@ -1958,8 +2039,8 @@ function baScore(w,st,rg,slot){if(w.amp||!w.t||w.t==='Arma')return -99;let s=(BT
 function baPick(st,rg){const W=Object.values(D.items).filter(x=>x.k==='arma');const p1=W.map(w=>[w,baScore(w,st,rg,0)]).sort((a,b)=>b[1]-a[1]);const main=p1[0][0];
  const rg2=rg==='vicino'?'media':rg==='lontano'?'vicino':(st==='arc'?'lontano':'vicino');
  const p2=W.filter(w=>w.id!==main.id&&w.t!==main.t).map(w=>[w,baScore(w,st,rg2,0)+(st==='arc'&&w.t==='Speciale'?4:0)]).sort((a,b)=>b[1]-a[1]);
- return {main,alt:p1.slice(1,4).filter(x=>x[1]>-20).map(x=>x[0]),sec:p2[0]&&p2[0][0],rg2}}
-function baMods(w){const nm=w.n.toLowerCase();return Object.values(D.items).filter(x=>x.t==='Modifica arma'&&/Compatibile con:/i.test(x.d||'')&&(x.d.split(/Compatibile con:/i)[1]||'').toLowerCase().split(/[,.]/).some(s=>s.trim()&&nm.startsWith(s.trim()))).sort((a,b)=>(b.n.match(/III|II|I$/)||[''])[0].length-(a.n.match(/III|II|I$/)||[''])[0].length)}
+ const sec=p2[0]&&p2[0][0];return {main,alt:p1.slice(1,6).filter(x=>x[1]>-20&&x[0]!==sec).slice(0,3).map(x=>x[0]),sec,rg2}}
+function baMods(w){const nms=[w.n,(w.en||'').replace(/ I+$/,''),...(w.al||[])].map(x=>String(x||'').toLowerCase()).filter(Boolean);return Object.values(D.items).filter(x=>x.t==='Modifica arma'&&/Compatibile con:/i.test(x.d||'')&&(x.d.split(/Compatibile con:/i)[1]||'').toLowerCase().split(/[,.]/).some(s=>{s=s.trim().replace(/^tempestas$/,'tempest');return s&&nms.some(nm=>nm.startsWith(s))})).sort((a,b)=>(b.n.match(/III|II|I$/)||[''])[0].length-(a.n.match(/III|II|I$/)||[''])[0].length)}
 function baBest(mods){const g={};mods.forEach(m=>{const k=m.n.replace(/\s+(I{1,3})$/,'');const lv=(m.n.match(/\s(I{1,3})$/)||['',''])[1].length;if(!g[k]||lv>g[k].lv)g[k]={m,lv}});return Object.values(g).map(x=>x.m)}
 const BSK={pvp:1,furtivo:0,arc:1,supporto:2};
 const BGEAR={pvp:['heavy_shield','combat_mk3_aggressive','Scudo pesante e potenziamento da combattimento: reggi gli scontri lunghi.'],furtivo:['light_shield','looting_mk3_survivor','Scudo leggero per restare veloce e un potenziamento da saccheggio per portare più roba.'],arc:['medium_shield','tactical_mk3_defensive','Scudo medio: equilibrio tra protezione e peso contro gli attacchi degli ARC.'],supporto:['medium_shield','tactical_mk3_revival','Scudo medio e potenziamento tattico per rianimare e curare i compagni.']};
@@ -2022,7 +2103,7 @@ function mevBox(k){const now=Date.now();const L=EV.list.filter(x=>evOn(x,k)&&x.e
  const bell=x=>{const key=x.c+'|'+x.m,on=TL.evfav.includes(key)||TL.evfav.includes(x.c);return `<button class="f sm mevbell${on?' on':''}" data-mevfav="${esc(key)}" title="${on?'Avviso attivo':'Avvisami quando arriva su questa mappa'}">${on?'🔔':'🔕'}</button>`};
  const info=x=>{const i=D.events.find(e=>e.id===slug(x.c));return i};
  const row=(x,live)=>{const i=info(x);return `<div class="mevr${live?' live':''}"><div class="mevt">${live?'<b class="liveb">IN CORSO</b>':`<b>${hm2(x.s)}</b><small>${dayLbl(x.s)}</small>`}</div><div class="mevb"><b>${i?`<a href="#c-${esc(i.id)}" data-go="c-${esc(i.id)}">${esc(evName(x.c))}</a>`:esc(evName(x.c))}</b>${i&&i.c==='Maggiore'?' <span class="tag">maggiore</span>':''}<small>${live?`finisce tra <span data-cd="${x.e}">${cdTxt(x.e-now)}</span> (alle ${hm2(x.e)})`:`inizia tra <span data-cd="${x.s}">${cdTxt(x.s-now)}</span> · dura ${cdTxt(x.e-x.s)}`}</small>${mevWhere(x,k)}</div>${bell(x)}</div>`};
- return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa <span class="nub inl">NUOVO</span></b>${cur.length?cur.map(x=>row(x,1)).join(''):'<p class="mut" style="margin:4px 0">Adesso nessuna condizione speciale.</p>'}${nx.length?`<div class="mevnx">In arrivo</div>${nx.map(x=>row(x,0)).join('')}`:''}<p class="hint" style="margin:6px 0 0">Orari ufficiali Embark, ora italiana. 🔕 = tocca per avere un avviso quando arriva su questa mappa. <a href="#eventi" data-go="eventi">Tutti gli eventi</a></p></div>`}
+ return `<div class="box mapev"><b class="k">⚡ Eventi su questa mappa <span class="nub inl">NUOVO</span></b>${cur.length?cur.map(x=>row(x,1)).join(''):'<p class="mut" style="margin:4px 0">Adesso nessuna condizione speciale.</p>'}${nx.length?`<div class="mevnx">In arrivo</div>${nx.map(x=>row(x,0)).join('')}`:''}<p class="hint" style="margin:6px 0 0">Orari ufficiali Embark, con l’ora del tuo dispositivo. 🔕 = tocca per avere un avviso quando arriva su questa mappa. <a href="#eventi" data-go="eventi">Tutti gli eventi</a></p></div>`}
 const _dmEv=detMap;detMap=function(m){let h=_dmEv(m);const i=h.indexOf('<div class="db">');const b=mevBox(m.k);return i>=0?h.slice(0,i+16)+b+h.slice(i+16):h+b};
 function mevCards(){if(!EV.list.length)return;const now=Date.now();document.querySelectorAll('#grid [data-go^="m-"],.mapcards [data-go^="m-"]').forEach(el=>{const k=el.dataset.go.slice(2);const cur=EV.list.filter(x=>evOn(x,k)&&x.s<=now&&x.e>now);const nx=EV.list.find(x=>evOn(x,k)&&x.s>now);
  const txt=cur.length?`⚡ Ora: ${cur.map(x=>evName(x.c)).join(', ')}`:nx?`⏱ ${evName(nx.c)} tra ${cdTxt(nx.s-now)}`:'';let s=el.querySelector('.mevtag');if(!txt){if(s)s.remove();return}
@@ -2055,7 +2136,7 @@ armAlerts=function(){TIMERS.forEach(clearTimeout);TIMERS=[];const now=Date.now()
  alUp().forEach(x=>{const where=`Su ${mapName(x.m)} alle ${alHM(x.s)}`;if(x.s-lead>now)L.push({at:x.s-lead,title:`${evName(x.c)} tra ${TL.lead} min`,body:where});if(AL.start&&x.s>now)L.push({at:x.s,title:`${evName(x.c)} è iniziato`,body:`Adesso su ${mapName(x.m)}, finisce alle ${alHM(x.e)}`})});
  L.sort((x,y)=>x.at-y.at);const a=alApp();if(a&&a.scheduleNotifications){try{const r=a.scheduleNotifications(a===window.ArcApp?JSON.stringify(L.slice(0,40)):L.slice(0,40));return}catch(e){}}
  L.forEach(n=>{const w=n.at-now;if(w>0&&w<2**31-1)TIMERS.push(setTimeout(()=>notify(n.title,n.body),w))})};
-function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
+function alList(n){const now=Date.now(),lead=TL.lead*60e3;return alUp().filter(x=>x.s>now||x.e>now).slice(0,n).map(x=>{const live=x.s<=now;return `<li class="alrow"><b>${live?'<span class="liveb">IN CORSO</span>':(new Date(x.s).toDateString()!==new Date().toDateString()?'domani ':'')+alHM(x.s)}</b> <a href="#" data-mevopen="${esc(x.m)}">${esc(evName(x.c))}</a> · ${esc(mapName(x.m))} <small class="mut">${live?'finisce alle '+alHM(x.e):'parte tra <span data-cd="'+x.s+'">'+cdTxt(x.s-now)+'</span>'}</small></li>`}).join('')}
 function alBox(home){const fav=TL.evfav.length,lst=fav?alList(home?3:6):'';const bg=alApp()?'✅ L’app ti avvisa anche quando è chiusa.':'Gli avvisi arrivano finché il sito o l’app restano aperti (anche in secondo piano).';
  return `<div class="tcard albox"><h3>🔔 ${home?'I tuoi prossimi avvisi':'Come ti avviso'} <span class="nub inl">NUOVO</span></h3>
  ${home?'':`<div class="filters"><button class="f sm" data-alstart aria-pressed="${AL.start}">${AL.start?'✓':'○'} Anche quando inizia</button><button class="f sm" data-alsnd aria-pressed="${AL.snd}">${AL.snd?'🔊 Suono':'🔇 Senza suono'}</button><button class="f sm" data-ev-test>Prova</button></div>`}
@@ -2103,7 +2184,7 @@ TKR.riepilogo=function(){const st=raidStats(),nb=D.benches.filter(b=>b.lv.length
  <button class="tcard tkst" data-tks="progetti"><small>Progetti imparati</small><b>${nOwn()}<span>/${D.bps.length}</span></b>${tkBar(nOwn(),D.bps.length)}</button>
  <button class="tcard tkst" data-tks="missioni"><small>Missioni fatte</small><b>${nQ()}<span>/${D.quests.length}</span></b>${tkBar(nQ(),D.quests.length)}</button>
  <button class="tcard tkst" data-tks="rifugio"><small>Livelli del rifugio</small><b>${bl}<span>/${bm}</span></b>${tkBar(bl,bm)}</button>
- <button class="tcard tkst" data-tks="scorta"><small>Valore della scorta</small><b>${fmt(invVal())}</b><small>${Object.keys(TL.inv).length} oggetti segnati</small></button>
+ <button class="tcard tkst" data-tks="scorta"><small>Valore della scorta</small><b>${fmt(invVal())}</b><small>${Object.keys(TL.inv).length===1?'1 oggetto segnato':Object.keys(TL.inv).length+' oggetti segnati'}</small></button>
  <button class="tcard tkst" data-tks="raid"><small>Raid nel diario</small><b>${st.n}</b><small>${st.n?`estratto ${Math.round(st.ex/st.n*100)}% · serie ${st.streak}`:'nessuno ancora'}</small></button></div>
  <div class="tgrid2"><div class="tcard"><h3>Prossime missioni disponibili</h3>${avail.length?avail.map(q=>`<div class="trow"><span class="tl"><b>${esc(q.n)}</b><small>${esc(q.tr)}${q.ob&&q.ob[0]?' · '+esc(q.ob[0]):''}</small></span><button class="f sm" data-tkq="${esc(q.id)}">✓ Fatta</button></div>`).join(''):'<p class="mut">Hai finito tutte le missioni disponibili.</p>'}</div>
  <div class="tcard"><h3>I tuoi raid</h3>${st.n?`<p>${best?`Mappa che rende di più: <b>${esc(mapN(best[0]))}</b> (${fmt(Math.round(best[1].v/best[1].n))} di valore medio a raid).`:''}</p><p>Progetti trovati nei raid: <b>${st.bp}</b>.</p>`:'<p class="mut">Segna i tuoi raid nel Diario: dopo qualche partita ti dico dove rendi di più.</p>'}<p><button class="f" data-tks="raid">+ Segna un raid</button></p></div></div>
@@ -2122,7 +2203,7 @@ TKR.missioni=function(){const T=[...new Set(D.quests.map(q=>q.tr))];const t=TK.q
 TKR.rifugio=function(){const m2=TK.msg2;TK.msg2='';return `<div class="tcard">${m2?`<p class="warn" style="color:#2fae5a">${m2}</p>`:''}<p class="hint">Tocca il livello a cui sei. Le schede degli oggetti useranno questi livelli per dirti se un materiale ti serve ancora.</p>
  ${D.benches.filter(b=>b.lv.length).map(b=>{const cur=TL.bench[b.id]||0,nx=b.lv.find(l=>l.lv===cur+1);return `<div class="tkbench"><div><b>${esc(b.n)}</b>${nx&&nx.rq?`<small>Per il livello ${nx.lv}: ${Object.entries(nx.rq).map(([k,q])=>`${q}× ${esc(nm(k))}${(TL.inv[k]||0)>=q?' ✓':''}`).join(', ')}</small>`:'<small>Al massimo ✓</small>'}</div><div class="tkseg">${[0,...b.lv.map(l=>l.lv)].map(v=>`<button class="${v===cur?'on':''}" data-tkb="${esc(b.id)}" data-v="${v}">${v||'—'}</button>`).join('')}</div>${nx?`<button class="f sm" data-tkspb="${esc(b.id)}" data-lv="${nx.lv}" title="Aggiungi alla lista della spesa">🛒 Lista</button>`:''}</div>`}).join('')}</div>`};
 TKR.scorta=function(){const R=tkSearch(TK.iq);const L=Object.entries(TL.inv).map(([k,q])=>[IT(k),q]).filter(x=>x[0]).sort((a,b)=>a[0].n.localeCompare(b[0].n));
- return `<div class="tcard"><div class="tkhd"><b>Scorta: ${L.length} oggetti · valore ${fmt(invVal())}</b></div><p class="hint">Segna quanti ne hai nella scorta. Lista della spesa, «Ti serve ancora?» e banchi del rifugio usano questi numeri.</p>
+ return `<div class="tcard"><div class="tkhd"><b>Scorta: ${L.length===1?'1 oggetto':L.length+' oggetti'} · valore ${fmt(invVal())}</b></div><p class="hint">Segna quanti ne hai nella scorta. Lista della spesa, «Ti serve ancora?» e banchi del rifugio usano questi numeri.</p>
  <div class="tkfl"><input data-tkiq placeholder="Aggiungi un oggetto: scrivi il nome…" value="${esc(TK.iq)}"></div>${R.length?`<div class="chips">${R.map(e=>`<button class="chip${e.r?rcl(e.r):''}" data-tkadd="${esc(e.id)}">${pic(e.img)} ${esc(e.n)}</button>`).join('')}</div>`:''}
  <div class="tlist">${L.map(([e,q])=>`<div class="trow">${pic(e.img)}<span class="tl"><b>${esc(e.n)}</b><small>${fmt((e.v||0)*q)} di valore</small></span><span class="tkqty"><button class="f sm" data-tki="${esc(e.id)}" data-d="-1">−</button><input type="number" min="0" data-tkinv="${esc(e.id)}" value="${q}"><button class="f sm" data-tki="${esc(e.id)}" data-d="1">+</button></span></div>`).join('')||'<p class="mut">Ancora vuota.</p>'}</div></div>`};
 TKR.raid=function(){const st=raidStats(),R=tkSearch(TK.rq);const lootV=Object.entries(RD.loot).reduce((a,[k,q])=>a+((IT(k)||{}).v||0)*q,0);
@@ -2142,7 +2223,7 @@ TKR.raid=function(){const st=raidStats(),R=tkSearch(TK.rq);const lootV=Object.en
  <div class="tcard"><h3>Statistiche</h3>${st.n?`<p><b>${st.n}</b> raid · estratto <b>${Math.round(st.ex/st.n*100)}%</b> · serie attuale <b>${st.streak}</b> · progetti trovati <b>${st.bp}</b></p>
  <table class="fx tkt"><tr><td><b>Mappa</b></td><td><b>Raid</b></td><td><b>Estratto</b></td><td><b>Valore medio</b></td></tr>${Object.entries(st.pm).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<tr><td>${esc(mapN(k))}</td><td>${o.n}</td><td>${Math.round(o.ex/o.n*100)}%</td><td>${fmt(Math.round(o.v/o.n))}</td></tr>`).join('')}</table>
  ${Object.keys(st.tot).length?`<p class="hint">Cosa hai trovato di più:</p><div class="chips">${Object.entries(st.tot).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,q])=>`<button class="chip" data-go="i-${toH(k)}"><b>${q}×</b> ${esc(nm(k))}</button>`).join('')}</div>`:''}`:'<p class="mut">Ancora nessun raid segnato.</p>'}</div></div>
- <div class="tcard"><h3>Diario</h3>${RAIDS.length?`<div class="tlist">${RAIDS.slice().reverse().slice(0,60).map(r=>{const i=RAIDS.indexOf(r),d=new Date(r.t);const it=Object.values(r.loot||{}).reduce((a,q)=>a+q,0);return `<div class="trow"><span class="tl"><b>${r.e?'✅':'💀'} ${esc(mapN(r.m))}${r.c?' · '+esc((D.events.find(e=>e.id===r.c)||{}).n||r.c):''}</b><small>${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · ${it} oggetti${(r.bp||[]).length?' · '+r.bp.length+' progetti':''}${r.n?' · '+esc(r.n):''}</small></span><button class="f sm" data-rddel="${i}" aria-label="Elimina">✕</button></div>`}).join('')}</div>`:'<p class="mut">Vuoto.</p>'}</div>`;
+ <div class="tcard"><h3>Diario</h3>${RAIDS.length?`<div class="tlist">${RAIDS.slice().reverse().slice(0,60).map(r=>{const i=RAIDS.indexOf(r),d=new Date(r.t);const it=Object.values(r.loot||{}).reduce((a,q)=>a+q,0);return `<div class="trow"><span class="tl"><b>${r.e?'✅':'💀'} ${esc(mapN(r.m))}${r.c?' · '+esc((D.events.find(e=>e.id===r.c)||{}).n||r.c):''}</b><small>${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · ${it===1?'1 oggetto':it+' oggetti'}${(r.bp||[]).length?' · '+r.bp.length+(r.bp.length===1?' progetto':' progetti'):''}${r.n?' · '+esc(r.n):''}</small></span><button class="f sm" data-rddel="${i}" aria-label="Elimina">✕</button></div>`}).join('')}</div>`:'<p class="mut">Vuoto.</p>'}</div>`;
  return h};
 TKR.backup=function(){return `<div class="tgrid2"><div class="tcard"><h3>Passa i progressi a un altro dispositivo</h3><p class="hint">Copia il codice sul PC e incollalo sul telefono (o il contrario): ci sono progetti, missioni, rifugio, scorta, diario dei raid, lista della spesa, albero abilità e preferenze.</p>
  <p><button class="f" data-tkexp>📋 Crea e copia il codice</button></p>${TK.code?`<textarea class="tkcode" readonly onclick="this.select()">${esc(TK.code)}</textarea>`:''}
@@ -2170,7 +2251,7 @@ document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=e
  if('tkqt' in d){TK.qt=d.tkqt;tksave();return tkRe()}
  if(d.tkb){const v=+d.v;if(v)TL.bench[d.tkb]=v;else delete TL.bench[d.tkb];save('bench');return tkRe()}
  if('tkat' in d){go('profilo',1);setTimeout(()=>atSync(),150);return}
- if(d.tkspb){TL.spesa.push({k:'bench',id:d.tkspb,lv:+d.lv});save('spesa');TK.msg2='Aggiunto alla lista della spesa.';return tkRe()}
+ if(d.tkspb){if(!TL.spesa.some(x=>x.k==='bench'&&x.id===d.tkspb&&x.lv===+d.lv))TL.spesa.push({k:'bench',id:d.tkspb,lv:+d.lv});save('spesa');TK.msg2='Aggiunto alla lista della spesa.';return tkRe()}
  if(d.tkadd){TL.inv[d.tkadd]=(TL.inv[d.tkadd]||0)+1;save('inv');TK.iq='';return tkRe()}
  if(d.tki){const v=Math.max(0,(TL.inv[d.tki]||0)+ +d.d);if(v)TL.inv[d.tki]=v;else delete TL.inv[d.tki];save('inv');return tkRe()}
  if(d.rdm){RD.m=d.rdm;rdsv();return tkRe()}
@@ -2187,7 +2268,7 @@ document.addEventListener('click',async ev=>{if(TAB!=='tracker')return;const t=e
  if('tkimp' in d){const v=(document.querySelector('[data-tkin]')||{}).value;if(!v){TK.msg='Incolla prima il codice.';return tkRe()}if(!window._tki){window._tki=v;setTimeout(()=>{window._tki=null},5000);RENDER.tracker();const i=document.querySelector('[data-tkin]');if(i)i.value=v;return}const c=window._tki;window._tki=null;return tkImport(c)}
  if('tkcmpb' in d){return tkCompare((document.querySelector('[data-tkcmp]')||{}).value)}
 });
-document.addEventListener('input',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};const keep=k=>{clearTimeout(window._tkT);window._tkT=setTimeout(()=>{RENDER.tracker();const el=document.querySelector(`[${k}]`);if(el){el.focus();el.setSelectionRange(99,99)}},350)};
+document.addEventListener('input',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};const keep=k=>{clearTimeout(window._tkT);window._tkT=setTimeout(()=>{RENDER.tracker();const el=document.querySelector(`[${k}]`);if(el){el.focus();try{el.setSelectionRange(99,99)}catch(_){}}},350)};
  if('tkpq' in d){TK.pq=t.value;keep('data-tkpq')}if('tkiq' in d){TK.iq=t.value;keep('data-tkiq')}if('tkrq' in d){TK.rq=t.value;keep('data-tkrq')}if('rdn' in d){RD.n=t.value;rdsv()}});
 document.addEventListener('change',ev=>{if(TAB!=='tracker')return;const t=ev.target,d=t.dataset||{};if('rdc' in d){RD.c=t.value;rdsv()}if('rdinv' in d){RD.inv=t.checked;rdsv()}
  if('tkinv' in d){const v=Math.max(0,parseInt(t.value)||0);if(v)TL.inv[d.tkinv]=v;else delete TL.inv[d.tkinv];save('inv');tkRe()}
@@ -2214,96 +2295,9 @@ if(location.hash==='#tracker')TAB='tracker';
 
 window.TKT={TK,TKR,tkPack,tkUnpack,raidStats,get RAIDS(){return RAIDS},set RAIDS(v){RAIDS=v}};
 
-// ================= v38: MODALITÀ SQUADRA (codici da scambiare in chat, niente server)
-TABS.splice(TABS.findIndex(t=>t[0]==='tracker')+1,0,['squadra','Squadra']);
-
-PT.squadra=['Squadra','Tu e i tuoi compagni vedete chi cerca cosa: progetti mancanti e materiali per missioni e rifugio. Vi scambiate un codice in chat (WhatsApp, Discord…): niente account, niente server.'];
-ICO.squadra='<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 14.2c2.9-.4 5.5 1.4 5.5 4.3"/>';
-TOOLS.push('squadra');
-if(window.NUTABS&&!NUTABS.includes('squadra'))NUTABS.push('squadra');
-const SQ=Object.assign({name:'',mates:[],map:'',sec:'progetti'},LS('arc-db-squad',{}));const sqsave=()=>SS('arc-db-squad',{name:SQ.name,mates:SQ.mates,map:SQ.map,sec:SQ.sec});
-const SQC=['#f6c329','#22a3cc','#e5412d','#4fb455'];
-function sqMine(){const m={};
- D.quests.filter(qAvail).forEach(q=>Object.entries(q.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)}));
- D.benches.forEach(b=>{const cur=TL.bench[b.id]||0;const l=b.lv.find(x=>x.lv===cur+1);if(l)Object.entries(l.rq||{}).forEach(([k,v])=>{if(IT(k))m[k]=(m[k]||0)+(+v||0)})});
- return {n:SQ.name||'Io',t:Date.now(),v:1,o:D.bps.filter(b=>own[b.id]).map(b=>b.id),m}}
-async function sqPack(){const txt=new TextEncoder().encode(JSON.stringify(sqMine()));
- if(window.CompressionStream){try{const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return 'SQ1-'+btoa(s)}catch(e){}}
- let s='';for(let i=0;i<txt.length;i+=8192)s+=String.fromCharCode(...txt.subarray(i,i+8192));return 'SQ0-'+btoa(s)}
-async function sqUnpack(c){c=String(c||'').trim().replace(/\s+/g,'');const m=c.match(/SQ([01])-([A-Za-z0-9+/=_-]+)/);if(!m)throw new Error('codice');let b=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'));let u=Uint8Array.from(b,ch=>ch.charCodeAt(0));
- if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('gzip');u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
- const o=JSON.parse(new TextDecoder().decode(u));if(!o||!Array.isArray(o.o)||!o.m)throw new Error('vuoto');o.n=String(o.n||'Compagno').slice(0,24);return o}
-function sqTeam(){const me=sqMine();me.me=1;return [me,...SQ.mates.slice(0,3)].map((p,i)=>Object.assign({},p,{c:SQC[i%4],own:new Set(p.o)}))}
-const sqDot=p=>`<span class="sqd" style="--c:${p.c}">${esc(p.n)}</span>`;
-const sqAge=t=>{const h=Math.round((Date.now()-t)/36e5);return h<1?'adesso':h<24?h+' h fa':Math.round(h/24)+' g fa'};
-const onMap=(x,k)=>!k||!!(x&&x.z&&(x.z[k]||(k==='stella'&&x.z.stellab)));
-RENDER.squadra=function(){const T=sqTeam(),mk=SQ.map;let h='<div class="tool">';
- h+=`<div class="tcard sqcard"><h3>👥 La tua squadra <span class="nub inl">NUOVO</span></h3>
- <div class="sqrow"><label>Il tuo nome <input id="sqname" maxlength="24" value="${esc(SQ.name)}" placeholder="es. Gaurav"></label></div>
- <div class="sqteam">${T.map(p=>`<div class="sqm" style="--c:${p.c}"><b>${esc(p.n)}${p.me?' (tu)':''}</b><small>${p.o.length}/${D.bps.length} progetti · ${Object.keys(p.m).length} materiali da cercare${p.me?'':' · codice di '+sqAge(p.t)}</small>${p.me?'':`<button class="x" data-sqdel="${esc(p.n)}" aria-label="Togli">✕</button>`}</div>`).join('')}</div>
- <ol class="sqsteps"><li><b>Copia il tuo codice</b> e mandalo ai compagni in chat. <button class="f" data-sqcopy>📋 Copia il mio codice</button>${navigator.share?' <button class="f" data-sqshare>Condividi…</button>':''} <span class="mut" id="sqmsg">${SQ.msg||''}</span></li>
- <li><b>Incolla qui il codice</b> di un compagno (arriva uguale dal suo sito o dalla sua app):<div class="skrow"><input id="sqin" placeholder="SQ1-…" autocomplete="off"><button class="f" data-sqadd>Aggiungi</button></div></li>
- <li>Quando trovate un progetto o segnate una missione, <b>rimandatevi il codice</b>: si aggiorna da solo, non si duplica.</li></ol></div>`;
- if(T.length<2){h+=`<div class="tcard"><p class="mut">Aggiungi il codice di almeno un compagno per vedere chi cerca cosa. Intanto vedi qui sotto cosa serve a te.</p></div>`}
- h+=`<div class="filters sqmap"><span class="mut" style="align-self:center">Giochiamo su:</span><button class="f sm" data-sqmap="" aria-pressed="${!mk}">Tutte le mappe</button>${D.maps.filter(m=>m.k!=='stellab').map(m=>`<button class="f sm" data-sqmap="${m.k}" aria-pressed="${mk===m.k}">${esc(m.n.replace(/ A$/,''))}</button>`).join('')}</div>`;
- h+=`<div class="filters"><button class="f" data-sqsec="progetti" aria-pressed="${SQ.sec==='progetti'}">📘 Progetti</button><button class="f" data-sqsec="materiali" aria-pressed="${SQ.sec==='materiali'}">🧰 Materiali</button><button class="f" data-sqsec="chi" aria-pressed="${SQ.sec==='chi'}">🎯 Chi prende cosa</button></div>`;
- if(SQ.sec==='progetti'){const rows=D.bps.map(b=>({b,need:T.filter(p=>!p.own.has(b.id))})).filter(r=>r.need.length&&onMap(r.b,mk)).sort((a,b)=>b.need.length-a.need.length||a.b.n.localeCompare(b.b.n));
-  h+=`<div class="tcard"><h3>Progetti che mancano (${rows.length})</h3><p class="hint">Se in raid trovi un progetto che a te non serve, lascialo a chi ce l'ha in rosso. Prima quelli che mancano a più persone.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
-  <div class="sqlist">${rows.slice(0,150).map(r=>`<div class="sqi"><button class="sqn" data-go="p-${toH(r.b.id)}">${pic(r.b.img)}<span><b>${esc(r.b.n)}</b><small>${esc(r.b.m||'')}</small></span></button><div class="sqwho">${T.map(p=>`<span class="sqp ${p.own.has(r.b.id)?'ok':'no'}" style="--c:${p.c}" title="${esc(p.n)}">${p.own.has(r.b.id)?'✓':'✗'} ${esc(p.n)}</span>`).join('')}</div></div>`).join('')||'<p class="mut">Nessuno: avete tutto!</p>'}</div></div>`}
- else if(SQ.sec==='materiali'){const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
-  const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{tot:r.per.reduce((a,b)=>a+b,0),cnt:r.per.filter(Boolean).length})).sort((a,b)=>b.cnt-a.cnt||b.tot-a.tot);
-  h+=`<div class="tcard"><h3>Materiali da cercare (${rows.length})</h3><p class="hint">Quanto serve a ognuno per le missioni aperte e il prossimo livello dei banchi. Totale = quanti pezzi raccogliere come squadra.${mk?' Solo quelli che si trovano su '+esc(mapName(mk)||mk)+'.':''}</p>
-  <div class="sqtab"><div class="sqh"><span>Materiale</span>${T.map(p=>`<span style="color:${p.c}">${esc(p.n)}</span>`).join('')}<span>Totale</span></div>
-  ${rows.slice(0,120).map(r=>`<div class="sqtr"><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<b>${esc(r.it.n)}</b></button>${r.per.map((n,i)=>`<span class="${n?'':'mut'}">${n||'–'}</span>`).join('')}<span><b>${r.tot}</b></span></div>`).join('')||'<p class="mut">Niente da cercare.</p>'}</div></div>`}
- else{const rows=sqSplit(T,mk);
-  h+=`<div class="tcard"><h3>Chi prende cosa${mk?' su '+esc(mapName(mk)||mk):''}</h3><p class="hint">Divisione automatica: ognuno raccoglie prima le cose che servono soprattutto a lui, quelle che servono a tutti vanno a chi ne ha meno da cercare. È un consiglio: poi dividete come volete.</p>
-  <div class="sqsplit">${T.map((p,i)=>`<div class="sqcol" style="--c:${p.c}"><h4>${esc(p.n)}</h4>${rows[i].length?`<ul>${rows[i].slice(0,12).map(r=>`<li><button class="sqn" data-go="i-${toH(r.id)}">${pic(r.it.img)}<span>${esc(r.it.n)} <b>×${r.q}</b>${r.for.length>1?`<small>per ${r.for.map(x=>esc(x)).join(', ')}</small>`:''}</span></button></li>`).join('')}</ul>`:'<p class="mut">Niente di urgente.</p>'}</div>`).join('')}</div></div>`}
- X().innerHTML=h+'</div>'};
-function sqSplit(T,mk){const load=T.map(()=>0),out=T.map(()=>[]);const ids=[...new Set(T.flatMap(p=>Object.keys(p.m)))].filter(id=>IT(id)&&onMap(IT(id),mk));
- const rows=ids.map(id=>({id,it:IT(id),per:T.map(p=>p.m[id]||0)})).map(r=>Object.assign(r,{q:r.per.reduce((a,b)=>a+b,0),for:T.filter((p,i)=>r.per[i]).map(p=>p.n)})).sort((a,b)=>b.q-a.q);
- rows.forEach(r=>{const need=r.per.map((n,i)=>[n,i]).filter(x=>x[0]);let i;if(need.length===1)i=need[0][1];else{i=need.map(x=>x[1]).sort((a,b)=>load[a]-load[b])[0]}load[i]+=r.q;out[i].push(r)});return out}
-async function sqAdd(c){try{const o=await sqUnpack(c);const me=(SQ.name||'Io').toLowerCase();if(o.n.toLowerCase()===me&&SQ.mates.length===0&&false)throw 0;
- const i=SQ.mates.findIndex(p=>p.n.toLowerCase()===o.n.toLowerCase());if(i>=0)SQ.mates[i]=o;else{if(SQ.mates.length>=3)SQ.mates.shift();SQ.mates.push(o)}SQ.msg=`✓ ${esc(o.n)} ${i>=0?'aggiornato':'aggiunto'}`;sqsave()}
- catch(e){SQ.msg='Codice non valido: fatti rimandare il codice intero (inizia con SQ1-).'}RENDER.squadra()}
-document.addEventListener('click',async ev=>{if(TAB!=='squadra')return;const t=ev.target.closest('[data-sqcopy],[data-sqshare],[data-sqadd],[data-sqdel],[data-sqmap],[data-sqsec]');if(!t)return;const d=t.dataset;
- if('sqcopy' in d){const c=await sqPack();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
-  if(!ok){const ta=document.createElement('textarea');ta.value=c;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
-  SQ.msg=ok?'✓ Copiato: incollalo nella chat della squadra.':'Non riesco a copiare: tieni premuto sul codice qui sotto.';RENDER.squadra();if(!ok){const m=$('#sqmsg');if(m)m.insertAdjacentHTML('afterend',`<textarea class="sqraw" readonly>${c}</textarea>`)}return}
- if('sqshare' in d){const c=await sqPack();try{await navigator.share({text:'Il mio codice squadra Arc Raiders: '+c})}catch(e){}return}
- if('sqadd' in d){const v=$('#sqin').value;if(v.trim())sqAdd(v);return}
- if(d.sqdel){SQ.mates=SQ.mates.filter(p=>p.n!==d.sqdel);sqsave();RENDER.squadra();return}
- if('sqmap' in d){SQ.map=d.sqmap;sqsave();RENDER.squadra();return}
- if(d.sqsec){SQ.sec=d.sqsec;sqsave();RENDER.squadra();return}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='sqname'){SQ.name=e.target.value.trim().slice(0,24);sqsave();RENDER.squadra()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='sqin'){const v=e.target.value;if(v.trim())sqAdd(v)}});
-window.SQT={sqMine,sqPack,sqUnpack,sqAdd,sqSplit,sqTeam,SQ};
-document.head.insertAdjacentHTML('beforeend',`<style>
-.sqrow input{font:inherit;padding:8px 10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:3px;margin-left:8px;width:200px;max-width:60%}
-.sqteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}
-.sqm{position:relative;border:1px solid var(--line2);border-left:6px solid var(--c);padding:10px 30px 10px 12px;background:var(--panel2)}
-.sqm b{display:block;font-family:"Barlow Condensed",Inter,sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.5px}.sqm small{color:var(--mut)}
-.sqm .x{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mut);cursor:pointer;font-size:15px}
-.sqsteps{padding-left:20px;margin:6px 0 0}.sqsteps li{margin:8px 0}.sqraw{width:100%;height:70px;font:12px monospace;margin-top:6px}
-.sqd{display:inline-block;padding:1px 7px;border-left:4px solid var(--c);background:var(--panel2);font-weight:700}
-.sqlist{display:grid;gap:6px}
-.sqi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
-.sqn{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
-.sqn img,.sqn .ph{width:40px;height:40px;flex:none;border-radius:3px;background:var(--itbg)!important;padding:3px}
-.sqn small{display:block;color:var(--mut);font-size:12px}
-.sqwho{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.sqp{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:2px;border-left:4px solid var(--c);white-space:nowrap}
-.sqp.ok{background:rgba(79,180,85,.16);color:var(--ink)}.sqp.no{background:rgba(229,65,45,.14);color:#c0301e}
-:root:not([data-theme=light]) .sqp.no{color:#ff8a7a}
-.sqtab{overflow-x:auto}.sqh,.sqtr{display:grid;grid-template-columns:minmax(180px,1fr) repeat(var(--n,4),70px);gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);text-align:center}
-.sqh{font:700 13px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}.sqh span:first-child,.sqtr .sqn{text-align:left}
-.sqsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.sqcol{border-top:6px solid var(--c);background:var(--panel2);padding:10px 12px}.sqcol h4{margin:0 0 6px;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}
-.sqcol ul{list-style:none;padding:0;margin:0}.sqcol li{padding:4px 0;border-bottom:1px solid var(--line)}
-@media(max-width:700px){.sqi{grid-template-columns:1fr}.sqwho{justify-content:flex-start}.sqh,.sqtr{grid-template-columns:minmax(140px,1fr) repeat(var(--n,4),48px)}}
-</style>`);
 
 // ================= v40: CALCOLATORE DEL RIFUGIO (cosa farmare prima e dove)
-TABS.splice(TABS.findIndex(t=>t[0]==='squadra')+1,0,['calcrif','Calcolatore rifugio']);
+TABS.splice(TABS.findIndex(t=>t[0]==='tracker')+1,0,['calcrif','Calcolatore rifugio']);
 PT.calcrif=['Calcolatore del rifugio','Segna a che livello sono i tuoi banchi e cosa hai in scorta: ti dico cosa farmare prima per il prossimo livello, quanto ne manca e dove trovarlo.'];
 ICO.calcrif='<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/><path d="M15 7.5V5h2.5v4.5"/>';
 TOOLS.push('calcrif');if(window.NUTABS&&!NUTABS.includes('calcrif'))NUTABS.push('calcrif');
@@ -2331,13 +2325,13 @@ function crBench(b){const l=crNext(b),cur=crCur(b),max=b.lv[b.lv.length-1].lv;le
  <span class="crlv"><button class="f sm" data-crlv="${b.id}" data-d="-1" ${cur>crBase(b)?'':'disabled'}>−</button> liv. <b>${cur}</b>/${max} <button class="f sm" data-crlv="${b.id}" data-d="1" ${cur<max?'':'disabled'}>+</button></span></div>
  ${l?`<div class="crbar"><i style="width:${pc}%"></i></div><small>Per il livello ${l.lv}: ${Object.entries(l.rq||{}).map(([k,q])=>{const h=crHave(k);return `<span class="${h>=q?'crok':''}">${Math.min(h,q)}/${q} ${esc((IT(k)||{}).n||nm(k))}</span>`}).join(' · ')||'niente'}${l.un&&l.un.length?` · sblocca ${l.un.length} ricette`:''}</small>`:'<small class="crok">✓ Al massimo</small>'}</div>`}
 RENDER.calcrif=function(){const N=crNeeds().filter(x=>x.miss>0).sort((a,b)=>crScore(b)-crScore(a));const done=crNeeds().filter(x=>x.miss===0);
- const ready=crB().filter(b=>{const l=crNext(b);return l&&l.rq&&Object.entries(l.rq).every(([k,q])=>crHave(k)>=q)});
+ const ready=crB().filter(crOn).filter(b=>{const l=crNext(b);return l&&l.rq&&Object.entries(l.rq).every(([k,q])=>crHave(k)>=q)});
  const close=crB().filter(crOn).map(b=>{const l=crNext(b);if(!l||!l.rq)return null;let m=0;Object.entries(l.rq).forEach(([k,q])=>m+=Math.max(0,q-crHave(k)));return [b,m,l]}).filter(x=>x&&x[1]>0).sort((a,b)=>a[1]-b[1]);
  let h=`<div class="tool"><div class="tcard"><h3>🏠 I tuoi banchi <span class="nub inl">NUOVO</span></h3><p class="hint">Tocca − e + per segnare il livello di ogni banco (è lo stesso del tracker). Togli la spunta ai banchi che non ti interessano adesso.</p>
  <div class="filters"><button class="f sm" data-crinv="1" aria-pressed="${CR.inv}">Conta la mia scorta</button><button class="f sm" data-crinv="0" aria-pressed="${!CR.inv}">Non contarla</button><button class="f sm" data-go="tracker">Segna la scorta nel tracker</button></div>
  <div class="crgrid">${crB().map(crBench).join('')}</div></div>`;
  if(ready.length)h+=`<div class="tcard crready"><h3>✅ Puoi già migliorare</h3><p>${ready.map(b=>`<b>${esc(b.n)}</b> al livello ${crNext(b).lv}`).join(' · ')}: vai al rifugio e fallo!</p></div>`;
- if(close.length)h+=`<div class="tcard"><h3>🎯 Il più vicino</h3><p><b>${esc(close[0][0].n)}</b> al livello ${close[0][2].lv}: ti mancano ${close[0][1]} pezzi in tutto.${close[1]?` Poi <b>${esc(close[1][0].n)}</b> (${close[1][1]} pezzi).`:''}</p></div>`;
+ if(close.length)h+=`<div class="tcard"><h3>🎯 Il più vicino</h3><p><b>${esc(close[0][0].n)}</b> al livello ${close[0][2].lv}: ${close[0][1]===1?'ti manca 1 pezzo':'ti mancano '+close[0][1]+' pezzi'} in tutto.${close[1]?` Poi <b>${esc(close[1][0].n)}</b> (${close[1][1]} pezzi).`:''}</p></div>`;
  h+=`<div class="tcard"><h3>⛏️ Cosa farmare prima (${N.length})</h3><p class="hint">In cima le cose che servono a più banchi e le più rare. Tocca un materiale per la scheda completa con mappa.</p>
  ${N.length?`<div class="crlist">${N.slice(0,40).map((x,i)=>`<div class="crrow"><span class="crn">${i+1}</span><button class="sqn" data-go="i-${toH(x.id)}">${pic(x.it&&x.it.img)}<span><b>${esc((x.it||{}).n||nm(x.id))}</b><small>mancano <b>${x.miss}</b>${x.have?` (ne hai ${x.have})`:''} · per ${x.by.map(([b,lv,q])=>`${esc(b.n)} ${lv} (${q})`).join(', ')}</small></span></button><div class="crw">${crWhere(x.it)}</div></div>`).join('')}</div>`:'<p class="mut">Niente da farmare per i banchi scelti. 🎉</p>'}
  ${done.length?`<p class="hint">Già a posto: ${done.map(x=>esc((x.it||{}).n||nm(x.id))).join(', ')}.</p>`:''}
@@ -2365,6 +2359,92 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-width:700px){.crrow{grid-template-columns:26px 1fr}.crw{grid-column:2}}
 </style>`);
 
+// ================= v47: VALORI DI VENDITA + COME UCCIDERE GLI ARC
+TABS.splice(TABS.findIndex(t=>t[0]==='zaino')+1,0,['vendita','Valori di vendita']);
+PT.vendita=['Valori di vendita','Tutto in ordine di prezzo di vendita: armi, materiali e oggetti. Guarda anche il valore per kg, utile quando lo zaino è pieno.'];
+ICO.vendita='<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>';
+TOOLS.push('vendita');if(window.NUTABS&&!NUTABS.includes('vendita'))NUTABS.push('vendita');
+TABS.splice(TABS.findIndex(t=>t[0]==='nemici')+1,0,['arcguida','Come uccidere gli ARC']);
+PT.arcguida=['Come uccidere gli ARC','Per ogni ARC: punti deboli, armi e munizioni giuste, tattica passo per passo e cosa evitare. Dal più pericoloso al più facile.'];
+ICO.arcguida='<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>';
+TOOLS.push('arcguida');if(window.NUTABS&&!NUTABS.includes('arcguida'))NUTABS.push('arcguida');
+{const _tc=tabCount;tabCount=k=>k==='arcguida'?D.bots.length:k==='vendita'?Object.values(D.items).filter(x=>+x.v>0).length:_tc(k)}
+
+/* ---------- Valori di vendita ---------- */
+const VV=Object.assign({k:'arma',s:'v',q:'',n:60},LS('arc-db-vendita',{}));const vvsave=()=>SS('arc-db-vendita',{k:VV.k,s:VV.s});
+const VK=[['arma','Armi'],['mat','Materiali'],['ogg','Oggetti'],['','Tutto']];
+const VADV={tieni:['Tieni','#2fd35a'],ricicla:['Ricicla','#3fe3ff'],vendi:['Vendi','#ffd21a']};
+RENDER.vendita=function(){const q=nrm(VV.q);
+ let L=Object.values(D.items).filter(x=>+x.v>0&&(!VV.k||x.k===VV.k)&&(!q||nrm(x.n+' '+x.en+' '+(x.t||'')).includes(q)));
+ const kg=x=>+x.kg>0?+x.v/ +x.kg:+x.v;L.sort((a,b)=>VV.s==='kg'?kg(b)-kg(a):(+b.v)-(+a.v)||a.n.localeCompare(b.n));
+ const tot=L.length;L=L.slice(0,VV.n);
+ let h=`<div class="tool"><div class="tcard"><h3>💰 Classifica per prezzo di vendita <span class="nub inl">NUOVO</span></h3>
+ <div class="chips vvk">${VK.map(([k,l])=>`<button class="f" data-vvk="${k}" aria-pressed="${VV.k===k}">${l}</button>`).join('')}</div>
+ <div class="chips vvk" style="margin-top:8px"><span class="mut">Ordina per:</span> <button class="f sm" data-vvs="v" aria-pressed="${VV.s==='v'}">Prezzo</button><button class="f sm" data-vvs="kg" aria-pressed="${VV.s==='kg'}">Prezzo per kg</button>
+ <input class="vvq" data-vvq value="${esc(VV.q)}" placeholder="Filtra per nome…" aria-label="Filtra"></div>
+ <p class="hint">Prezzo di vendita ai mercanti (valore base, per le armi è il livello I). «Per kg» ti dice cosa rende di più per ogni kg di zaino. ${VV.k==='arma'?'':'Il consiglio a destra tiene conto di missioni, rifugio e progetti.'}</p>
+ <div class="vvlist">${L.map((x,i)=>{const a=x.adv&&VADV[x.adv[0]];return `<button class="vvrow" data-go="i-${toH(x.id)}"><span class="vvn">${i+1}</span>${pic(x.img)}<span class="vvt"><b>${esc(x.n)}</b><small>${esc(x.t||'')}${x.r?' · '+esc(x.r):''}${x.tier?' · fascia '+esc(x.tier):''}</small></span><span class="vvv"><b>${fmt(x.v)}</b><small>${+x.kg>0?fmt(Math.round(kg(x)))+'/kg · '+String(x.kg).replace('.',',')+' kg':'peso 0'}</small></span>${a?`<span class="vva" style="--c:${a[1]}" title="${esc(x.adv[1])}">${a[0]}</span>`:'<span></span>'}</button>`}).join('')}</div>
+ ${tot>VV.n?`<p style="text-align:center;margin-top:12px"><button class="f" data-vvmore>Mostra altri (${tot-VV.n})</button></p>`:''}</div></div>
+ <style>.vvlist{display:grid;gap:6px;margin-top:12px}.vvrow{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto 70px;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink);cursor:pointer}
+ .vvrow{position:relative}.vvrow .nub{display:none!important}.vvrow:hover{border-color:var(--line2)}.vvrow img,.vvrow .ph{width:44px;height:44px;border-radius:6px;object-fit:contain;background:#121722}.vvn{color:var(--mut);font-weight:700;text-align:right}.vvt b{display:block}.vvt small,.vvv small{color:var(--mut);font-size:12px}.vvv{text-align:right}.vvv b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;color:#ffd21a}
+ :root[data-theme=light] .vvv b{color:#8a4a07}.vva{justify-self:end;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:3px 8px}
+ .vvq{margin-left:auto;min-width:180px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+ @media(max-width:700px){.vvrow{grid-template-columns:22px 36px minmax(0,1fr) auto;gap:8px}.vva{display:none}.vvrow img,.vvrow .ph{width:36px;height:36px}.vvq{margin-left:0;flex:1}}</style>`;
+ $('#extra').innerHTML=h;$('#grid').innerHTML=''};
+document.addEventListener('click',ev=>{if(TAB!=='vendita')return;const t=ev.target.closest('[data-vvk],[data-vvs],[data-vvmore]');if(!t)return;const d=t.dataset;
+ if('vvk' in d){VV.k=d.vvk;VV.n=60}else if(d.vvs){VV.s=d.vvs}else if('vvmore' in d){VV.n+=100}vvsave();RENDER.vendita()});
+document.addEventListener('input',ev=>{const t=ev.target;if(TAB!=='vendita'||!t.dataset||!('vvq' in t.dataset))return;VV.q=t.value;clearTimeout(window._vvT);window._vvT=setTimeout(()=>{RENDER.vendita();const e=document.querySelector('[data-vvq]');if(e){e.focus();try{e.setSelectionRange(99,99)}catch(_){}}},250)});
+
+/* ---------- Come uccidere gli ARC ---------- */
+// fonti: allthings.how, gamingbolt.com, pcgamer.com (dic 2026) + note delle patch. d = difficoltà 1-5
+const ARCG={
+arc_tick:{d:1,pt:['Nessuna corazza: muore con qualsiasi colpo, anche corpo a corpo.'],ar:['Qualsiasi arma','Un colpo corpo a corpo'],tc:['Si nasconde al buio, nei posti chiusi: ascolta il ticchettio delle zampe.','Uccidilo prima che ti salti addosso.','Se si attacca, premi il tasto indicato per staccarlo e poi finiscilo.'],no:['Attaccato ti toglie scudo e vita finché non lo stacchi.']},
+arc_pop:{d:2,pt:['Pochissima vita: basta colpirlo.'],ar:['Munizioni pesanti (un colpo)','Fucile a pompa da vicino'],tc:['Sparagli da lontano, prima che si avvicini.','Spesso arrivano in gruppo: sali su un punto rialzato.','Dietro una porta: apri e rotola subito indietro.'],no:['Quando lampeggia rosso e bippa più veloce sta per esplodere: allontanati.']},
+arc_turret:{d:2,pt:['Senza corazza: qualsiasi munizione va bene.'],ar:['Qualsiasi arma'],tc:['Cercala sui soffitti, negli atri e nei vani ascensore prima di entrare.','Puoi passare di nascosto evitando il raggio blu di scansione.','Altrimenti spara da dietro una copertura tra una raffica e l’altra.'],no:['Se entri nel raggio blu ti vede subito.']},
+arc_wasp:{d:2,pt:['4 propulsori con poca corazza: distruggine 1 o 2 e cade.'],ar:['Fucile di precisione da lontano','Fucile a pompa da vicino'],tc:['Resta vicino a una copertura, aspetta la fine della raffica e colpisci.','Alterna tra i propulsori: con uno rotto vola storto.','Se cade a terra può ancora sparare: finiscilo.'],no:['Corre verso chi spara e gira in gruppo, spesso con un Calabrone.']},
+arc_hornet:{d:3,pt:['Propulsori posteriori senza corazza.','Quelli davanti sono corazzati: servono munizioni pesanti.'],ar:['Fucile a pompa da vicino','Munizioni pesanti per i propulsori davanti'],tc:['Uccidilo per primo, da lontano.','Giragli intorno o aspetta che si volti per colpire i propulsori dietro.','Taser: quando i 3 laser gialli si uniscono e diventano rossi, rotola di lato.'],no:['Il taser carico ti stordisce e toglie tanto scudo.','Non rotolare di continuo: si adatta.']},
+arc_snitch:{d:2,pt:['I 3 propulsori intorno al corpo, o le piastre più deboli sotto la pancia.'],ar:['Arma pesante a lunga distanza (es. Ferro: un propulsore con un colpo)'],tc:['Meglio non farti vedere.','Se lo combatti, abbattilo prima che finisca la chiamata.'],no:['Non spara, ma sente da lontano e chiama Vespe e Calabroni.']},
+arc_spotter:{d:2,pt:['Propulsori senza corazza.'],ar:['Non sprecare munizioni: pensa al Bombardiere.'],tc:['Uccidi il Bombardiere: senza di lui gli Spotter se ne vanno.','Per scappare usa fumogeni o oggetti che confondono.'],no:['Ti segna col laser anche attraverso i muri e da lontano.','Se lo abbatti, ne arriva un altro.']},
+arc_surveyor:{d:2,pt:['Il nucleo, scoperto quando si ferma e spara il raggio blu verso il cielo.'],ar:['Fucile di precisione o munizioni pesanti da lontano','Driver di calabrone per stordirlo'],tc:['Colpiscilo mentre si muove per togliere la corazza.','Raccogli i pezzi che cadono: possono avere loot.','Quando si ferma, colpisci il nucleo.'],no:['Appena lo colpisci scappa, ed è molto veloce.']},
+arc_fireball:{d:3,pt:['Il nucleo, scoperto quando apre le piastre davanti per usare il lanciafiamme.'],ar:['Munizioni medie o pesanti (le leggere non passano la corazza)'],tc:['Aspetta che si apra e spara al nucleo.','Attacca da lontano o da una copertura dove non può girarti intorno.','Il suo Inceneritore Sfera infuocata è ottimo contro i Leaper.'],no:['Il muro di fuoco al chiuso è pericolosissimo.']},
+arc_sentinel:{d:3,pt:['La tanica gialla in basso sul retro: colpita, muore subito.'],ar:['Arma precisa a media/lunga distanza'],tc:['Interrompi la linea di vista per fargli perdere la mira.','Esci dalla copertura subito dopo il suo colpo e spara alla tanica.'],no:['Ti segue con un laser rosso e spara colpi pesanti da torri e tetti: la distanza non ti protegge.']},
+arc_rocketeer:{d:4,pt:['I propulsori (corazzati).','Il nucleo rosso, visibile quando ricarica.','Il punto debole triangolare in alto, se sei più in alto di lui.'],ar:['Munizioni pesanti o che perforano la corazza','Granate stordenti, poi incendiarie o adesive'],tc:['Stai al massimo della distanza con una copertura vicina.','Distruggi un propulsore, poi un secondo: con due rotti esplode e cade.','Al chiuso entra ed esci dalla copertura.'],no:['I razzi ad area ti uccidono in circa 2 colpi se sei allo scoperto.','Le munizioni normali lo graffiano appena.']},
+arc_leaper:{d:4,pt:['Zampe e piastra della faccia, dopo che atterra da un salto.','Il fuoco funziona molto bene.'],ar:['Armi pesanti','Granata incendiaria (anche come trappola, con una Mina Jolt)','Inceneritore Sfera infuocata sull’occhio centrale'],tc:['Aspetta che atterri: mentre si riprende sparagli e lo fai barcollare.','Attiralo dentro un edificio dove non entra, o su terreno con dislivelli.','Togli le piastre delle zampe o usa le granate.'],no:['Salta oltre le coperture e colpisce il terreno con un’onda d’urto.','Col fuoco attento a non bruciarti da solo.']},
+arc_bombardier:{d:4,pt:['Le ginocchia gialle, poi il cilindro sul retro subito dopo che ha sparato.'],ar:['Showstopper per bloccarlo, poi Granate detonatrici attaccate e fatte esplodere insieme','Fucile a pompa da vicino'],tc:['Combatti sotto un tetto: blocca i suoi colpi di mortaio.','Uccidi prima gli Spotter: senza di loro mira peggio.','Attacca subito dopo che ha sparato.'],no:['Il mortaio da lontano passa da porte e finestre e prevede dove vai.']},
+arc_bastion:{d:5,pt:['La tanica gialla sul retro (distruggila per scoprire il punto debole).','Le giunture gialle delle zampe: colpendole barcolla.'],ar:['Arma a raffica veloce sulla tanica (es. Torrente)','Fucile a pompa da vicino','Da solo: 5-6 Granate detonatrici'],tc:['In squadra: uno lo attira e lo fa girare, gli altri sparano alla tanica.','Colpisci le zampe posteriori per farlo piegare e scoprire il nucleo.','Attacca durante le pause di ricarica. Da solo, metti una granata ogni volta che cambia bersaglio.'],no:['Tanta corazza e una mitragliatrice che stende una squadra in pochi secondi.','Il rumore attira altri giocatori e ARC; spesso ha Vespe e Calabroni di scorta.']},
+arc_shredder:{d:4,pt:['La barra «occhio» sulla testa e il nucleo arancione tra le piastre.','Il propulsore principale sotto e quelli laterali (lo sbilanciano).'],ar:['Armi pesanti','Fucile a pompa','Granate o fuoco da distanza sicura'],tc:['Quando diventa rosso e stride, mettiti al riparo per la raffica da 4.','Poi esci e colpisci i propulsori.'],no:['Schegge a 360° mortali negli spazi stretti.','Dalla 2.9.0 lo trovi quasi sempre al chiuso.']},
+arc_the_queen:{d:5,pt:['Le giunture gialle delle zampe.','La faccia, e il nucleo quando spara il laser.'],ar:['Lanciatori pesanti (es. Spaccascudi)'],tc:['Elimina subito gli ARC piccoli che chiama.','Resta lontano e sotto coperture con un tetto.','Colpisci i punti deboli nelle pause tra un attacco e l’altro.','Spesso conviene evitarla e saccheggiare il Raccoglitore.'],no:['Artiglieria, laser, onda EMP e colpi al suolo che ti buttano a terra.','Non andare corpo a corpo.']},
+arc_matriarch:{d:5,pt:['Prima lo scudo, poi ginocchia e corazza della faccia per scoprire il nucleo luminoso.','Le zone rosse sulla corona.'],ar:['Armi pesanti e lanciatori, tutta la squadra insieme'],tc:['Combatti dall’alto o al chiuso per smorzare armi e rinforzi.','Non sparare mentre ha lo scudo di energia: aspetta.','Elimina prima la scorta (anche Lanciarazzi), poi avvicinati.'],no:['Missili a ricerca, mortai a gas, flashbang e rinforzi continui. Più dura della Regina.']},
+new_bully:{d:4,pt:['Le giunture delle zampe: falle esplodere e diventa lentissimo.','Quando usa il fucile a pompa apre la corazza della testa.'],ar:['Munizioni pesanti sulle giunture'],tc:['Tieni la distanza e spara alle zampe.','Quando apre la testa per sparare, colpiscila.'],no:['Da vicino il suo fucile a pompa è devastante.']},
+new_comet:{d:2,pt:['Quando si carica apre il guscio e mostra il nucleo.'],ar:['Colpo preciso al centro','2-3 Granate cercatrici'],tc:['Colpisci il nucleo appena si apre, prima che esploda.'],no:['Se arriva vicino esplode.']},
+new_firefly:{d:2,pt:['Il serbatoio giallo senza corazza, scoperto quando tira fuori il lanciafiamme.','Distruggere più propulsori lo fa cadere.'],ar:['Arma precisa a media distanza'],tc:['Aspetta il lanciafiamme e mira al serbatoio.'],no:['Fiamme a breve distanza: non farti raggiungere.']},
+new_skulker:{d:3,pt:['I propulsori: con due distrutti resta fermo.'],ar:['Spaccascudi','Granate cercatrici'],tc:['Da lontano mira male: tieni la distanza.','Distruggi i propulsori e poi finiscilo.'],no:['Si avvicina di nascosto: guardati intorno.']},
+new_vaporizer:{d:4,pt:['Rotori e nucleo sotto la pancia: spara sotto per far saltare il pannello.'],ar:['Armi pesanti da dietro una copertura'],tc:['Combatti sempre da dietro una copertura solida.','Quando alza lo scudo aspetta, poi riattacca.'],no:['Il laser lascia pozze di fuoco a terra.']},
+new_hydra:{d:5,pt:['Il retro non ha corazza e mostra i punti deboli gialli.'],ar:['Armi pesanti, in squadra'],tc:['Nasconditi durante la raffica (anche dietro lo scafo della Fregata).','Giragli dietro e colpisci i punti gialli.'],no:['Raffiche multiple molto forti.']},
+new_arc_assessor:{d:4,pt:['Non va ucciso: è una piattaforma con 3 contenitori da aprire.'],ar:['Preparati agli ARC che arrivano (anche Vaporizer)'],tc:['Compare con Controllo ravvicinato: cerca i raggi rossi.','Sali sulle gambe e apri i contenitori (aspetta che sia del tutto aperto).','Può dare il progetto della Dolabra e la Matrice dell’Assessore.'],no:['Aprirlo fa scattare l’allarme: arrivano ARC e gli altri giocatori sanno dove sei.']},
+new_frigate:{d:5,pt:['Si combatte durante l’evento Fregata ARC, con le sue torrette (Hydra).'],ar:['Armi pesanti e tutta la squadra'],tc:['Segui il rumore e i razzi di segnalazione.','Usa lo scafo come copertura e distruggi le torrette.'],no:['Distrugge ogni resistenza: porte chiuse e botole disattivate.']},
+new_turbine:{d:2,pt:['Dati sul punto debole ancora incompleti.'],ar:['Armi a media distanza'],tc:['Resta vicina al suo punto: non inseguirla lontano.'],no:[]}
+};
+const ARCD=['','Facile','Facile','Medio','Difficile','Molto difficile'];
+let AF=null,AFload=null;
+function afHtml(id){const f=AF&&AF[id];if(!f)return `<p class="afno">Per questo ARC non ho una foto intera dove segnare i punti: segui la descrizione qui sotto.</p>`;
+ return `<figure class="afig"><img src="${f.i}" alt="Punti dove sparare" loading="lazy"><figcaption><b>Dove sparare</b><ol>${f.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></figcaption></figure>`}
+function afLoad(){if(AF||AFload)return AFload;AFload=fetch('arc-foto.json?v='+IMGV).then(r=>r.json()).then(j=>{AF=j;document.querySelectorAll('.afslot').forEach(e=>{e.outerHTML=afHtml(e.dataset.af)})}).catch(()=>{AFload=null;document.querySelectorAll('.afslot').forEach(e=>{e.textContent='Foto non caricata: riprova più tardi.'})});return AFload}
+function afSlot(id){if(AF)return afHtml(id);afLoad();return `<div class="afslot" data-af="${esc(id)}">Carico la foto con i punti…</div>`}
+function arcGuide(b,full){const g=ARCG[b.id];if(!g)return '';const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+ return `<div class="ag"><div class="agh"><b>🎯 Come ucciderlo</b><span class="agd" data-d="${g.d}">${'●'.repeat(g.d)}${'○'.repeat(5-g.d)} ${ARCD[g.d]}</span></div>${afSlot(b.id)}
+ <div class="agg"><div><h4>Punti deboli</h4><ul>${li(g.pt)}</ul></div><div><h4>Armi e munizioni</h4><ul>${li(g.ar)}</ul></div></div>
+ <h4>Tattica</h4><ol>${li(g.tc)}</ol>${g.no.length?`<h4>Attenzione</h4><ul class="agno">${li(g.no)}</ul>`:''}</div>`}
+const _detBotG=detBot;detBot=function(b){const h=_detBotG(b);const g=arcGuide(b);if(!g)return h;const i=h.indexOf('<h3>Su quali mappe</h3>');return i>0?h.slice(0,i)+g+h.slice(i):h.replace(/<\/div>$/,g+'</div>')};
+RENDER.arcguida=function(){const L=D.bots.slice().sort((a,b)=>((ARCG[b.id]||{}).d||0)-((ARCG[a.id]||{}).d||0)||a.n.localeCompare(b.n));
+ $('#extra').innerHTML=`<div class="tool"><p class="hint">Fonti: guide pubbliche (allthings.how, gamingbolt, pcgamer, dicembre 2026) e note delle patch fino alla 2.9.0. Tocca il nome per la scheda completa con mappe e loot.</p><div class="aglist">${L.map(b=>`<div class="tcard agc"><div class="agt" data-go="b-${toH(b.id)}" role="button" tabindex="0">${pic(b.img)}<span><b>${esc(b.n)}</b><small>${esc(b.t)} · pericolo ${esc(b.th)}</small></span></div>${arcGuide(b)||`<p>${esc(b.wk||'')}</p>`}</div>`).join('')}</div></div>`;$('#grid').innerHTML=''};
+document.head.insertAdjacentHTML('beforeend',`<style>.ag{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2,var(--panel))}.agh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.agh b{font:700 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.agd{font-size:12px;color:var(--mut);white-space:nowrap}.agd[data-d="5"],.agd[data-d="4"]{color:#ff6b5a}.agd[data-d="3"]{color:#ffd21a}.agd[data-d="1"],.agd[data-d="2"]{color:#2fd35a}
+.ag h4{margin:12px 0 4px;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.ag ul,.ag ol{margin:0;padding-left:20px}.ag li{margin:3px 0}.agno li::marker{color:#ff6b5a}
+.agg{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}@media(max-width:700px){.agg{grid-template-columns:1fr}}
+.aglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}@media(max-width:700px){.aglist{grid-template-columns:1fr}}
+.agt{display:flex;gap:12px;align-items:center;cursor:pointer}.agt img,.agt .ph{width:56px;height:56px;border-radius:8px;object-fit:contain;background:#121722}.agt b{display:block;font:700 20px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase}.agt small{color:var(--mut)}.agc .ag{border:0;padding:0;background:none}.agc{position:relative}.afig{margin:8px 0 12px;display:grid;grid-template-columns:minmax(0,3fr) minmax(170px,2fr);gap:14px;align-items:start}.afig img{width:100%;border-radius:8px;display:block;background:#0a0d16}.afig figcaption b{display:block;font:700 15px "Barlow Condensed",Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#ffd21a;margin-bottom:4px}.afig ol{margin:0;padding:0;list-style:none;counter-reset:af}.afig li{counter-increment:af;display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:14px}.afig li::before{content:counter(af);flex:none;width:20px;height:20px;border-radius:50%;background:#ffd21a;color:#0e1117;font:700 12px/20px Inter,sans-serif;text-align:center}.afno,.afslot{font-size:13px;color:var(--mut);margin:6px 0 10px}#det .afig{grid-template-columns:1fr}@media(max-width:700px){.afig{grid-template-columns:1fr}}.agc .nub{background:#ffd21a!important;color:#0e1117!important;box-shadow:none!important;top:-9px!important;left:14px!important}</style>`);
+
 // ================= v31: IN EVIDENZA CIÒ CHE È NUOVO O CAMBIATO CON L'ULTIMA PATCH (regola chiesta da Gaurav)
 const NUV='2.9.0',NUD='8 dicembre 2026';
 let NUH=null;
@@ -2374,7 +2454,7 @@ function nuSet(){if(NUH||!D)return NUH;NUH=new Map();
  D.maps.forEach(m=>{if(m.nu)NUH.set('m-'+m.k,['mappa',m.n])});
  D.events.forEach(e=>{if(e.nu)NUH.set('c-'+e.id,['condizione',e.n])});
  return NUH}
-const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita','eventi','squadra','consiglio','calcrif','guide']);
+const NUTABS=window.NUTABS||(window.NUTABS=['tracker','abilita','eventi','squadra','consiglio','calcrif','guide','vendita','arcguida']);
 function nuTabs(){NUTABS.forEach(k=>{const b=document.querySelector(`#tabs [data-tab="${k}"]`);if(b&&!b.querySelector('.nub'))b.insertAdjacentHTML('beforeend','<span class="nub inl tabnu">NUOVO</span>')})}
 function nuDeco(root){nuTabs();const S=nuSet();if(!S||!S.size)return;
  (root||document).querySelectorAll('[data-go]').forEach(el=>{if(!S.has(el.dataset.go)||el.classList.contains('isnu')||el.closest('.nucard,.tabs'))return;el.classList.add('isnu');
@@ -2480,6 +2560,7 @@ const fms=document.createElement('style');fms.textContent=`
 @media(max-width:700px){#fmv .fmt{font-size:18px}#fmv .fmb button{padding:0 10px}#fmv .fmb [data-fm=fit]{display:none}#fmv .fmbot .mt{flex-wrap:nowrap;overflow-x:auto}#fmv .fmbot .mt button{flex:none}#fmv .fmh{display:none}}
 `;document.head.appendChild(fms);
 
+document.documentElement.dataset.gn=(localStorage.getItem('arc-db-gn')||'side');
 // ================= v42: MENU IN ALTO COME NEL GIOCO (gruppi a pillola + sottomenu), tasto ESC Indietro
 const GNL={'Inizio':'Home','Assistente':'Chiedi','Aggiornamenti':'Novità'};
 function gnGroups(){const G=[];let cur=null;TABS.forEach(([k,l])=>{if(GRP[k]||!cur){cur={n:GRP[k]||'',tabs:[]};G.push(cur)}cur.tabs.push([k,l])});G.forEach(g=>{g.lbl=g.tabs.length===1?g.tabs[0][1]:(GNL[g.n]||g.n)});return G}
@@ -2500,36 +2581,188 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gng]');if(
 document.head.insertAdjacentHTML('beforeend',`<style>
 #gnav,#gsub,#eschint{display:none}
 @media(min-width:701px){
-:root[data-pal=arc] .app{grid-template-columns:minmax(0,1fr)!important}
-:root[data-pal=arc] .app .side{position:sticky!important;top:0;z-index:20;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px!important;border:0!important;overflow:visible!important}
-:root[data-pal=arc] .side::after{display:none}
-:root[data-pal=arc] .side #tabs,:root[data-pal=arc] .side .foot{display:none!important}
-:root[data-pal=arc] .side .brand{margin:0!important;padding:0!important}
-:root[data-pal=arc] .side .brand small{display:none}
-:root[data-pal=arc] #gnav{display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center}
-:root[data-pal=arc] #gnav button{position:relative;background:none;border:0;color:#d9dbe3;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;cursor:pointer}
-:root[data-pal=arc] #gnav button:hover{color:#fff;background:rgba(255,255,255,.06)}
-:root[data-pal=arc] #gnav button.on{color:#fff;box-shadow:inset 0 0 0 2px #f1ece0}
-:root[data-pal=arc] #gnav .gnd{position:absolute;left:50%;bottom:-7px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd21a;box-shadow:0 0 0 2px #07090c,0 0 8px #ffd21a}
-:root[data-pal=arc] #gsub{display:flex;flex-basis:100%;flex-wrap:wrap;gap:6px;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,.08)}
-:root[data-pal=arc] #gsub[hidden]{display:none}
-:root[data-pal=arc] #gsub button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9ccd6;font:600 14.5px "Barlow Condensed",Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:5px 14px;border-radius:999px;cursor:pointer}
-:root[data-pal=arc] #gsub button:hover{color:#fff;border-color:rgba(255,255,255,.3)}
-:root[data-pal=arc] #gsub button.on{color:#fff;background:transparent;border:2px solid #f1ece0;padding:4px 13px}
-:root[data-pal=arc] #gsub svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
-:root[data-pal=arc] #gsub .n{color:#8f97a8;font-size:13px}
-:root[data-pal=arc] #gsub .nub{font-size:10px;padding:1px 5px}
-:root[data-pal=arc] .bar{position:static!important}
+:root[data-pal=arc][data-gn=top] .app{grid-template-columns:minmax(0,1fr)!important}
+:root[data-pal=arc][data-gn=top] .app .side{position:sticky!important;top:0;z-index:20;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px!important;border:0!important;overflow:visible!important}
+:root[data-pal=arc][data-gn=top] .side::after{display:none}
+:root[data-pal=arc][data-gn=top] .side #tabs,:root[data-pal=arc][data-gn=top] .side .foot{display:none!important}
+:root[data-pal=arc][data-gn=top] .side .brand{margin:0!important;padding:0!important}
+:root[data-pal=arc][data-gn=top] .side .brand small{display:none}
+:root[data-pal=arc][data-gn=top] #gnav{display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center}
+:root[data-pal=arc][data-gn=top] #gnav button{position:relative;background:none;border:0;color:#d9dbe3;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;cursor:pointer}
+:root[data-pal=arc][data-gn=top] #gnav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+:root[data-pal=arc][data-gn=top] #gnav button.on{color:#fff;box-shadow:inset 0 0 0 2px #f1ece0}
+:root[data-pal=arc][data-gn=top] #gnav .gnd{position:absolute;left:50%;bottom:-7px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd21a;box-shadow:0 0 0 2px #07090c,0 0 8px #ffd21a}
+:root[data-pal=arc][data-gn=top] #gsub{display:flex;flex-basis:100%;flex-wrap:wrap;gap:6px;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,.08)}
+:root[data-pal=arc][data-gn=top] #gsub[hidden]{display:none}
+:root[data-pal=arc][data-gn=top] #gsub button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9ccd6;font:600 14.5px "Barlow Condensed",Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:5px 14px;border-radius:999px;cursor:pointer}
+:root[data-pal=arc][data-gn=top] #gsub button:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+:root[data-pal=arc][data-gn=top] #gsub button.on{color:#fff;background:transparent;border:2px solid #f1ece0;padding:4px 13px}
+:root[data-pal=arc][data-gn=top] #gsub svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+:root[data-pal=arc][data-gn=top] #gsub .n{color:#8f97a8;font-size:13px}
+:root[data-pal=arc][data-gn=top] #gsub .nub{font-size:10px;padding:1px 5px}
+:root[data-pal=arc][data-gn=top] .bar{position:static!important}
 :root[data-pal=arc] #eschint{display:flex;position:fixed;left:18px;bottom:16px;z-index:25;align-items:center;gap:8px;background:rgba(7,9,12,.85);color:#e8e9ee;border:0;border-radius:999px;padding:6px 14px 6px 6px;font:600 15px "Barlow Condensed",Inter,sans-serif;letter-spacing:1px;cursor:pointer}
 :root[data-pal=arc] #eschint[hidden]{display:none}
 :root[data-pal=arc] #eschint kbd{background:#3a404f;color:#fff;border-radius:4px;padding:2px 7px;font:700 14px Inter,sans-serif}
 }
 </style>`);
+/* v44: menu a sinistra ridimensionabile (min 190, max 380), salvato */
+(function(){const R=document.documentElement,MIN=190,MAX=380;let w=+localStorage.getItem('arc-db-sidew')||0;
+function z(){return parseFloat(R.style.zoom)||1}
+function apply(){if(w){w=Math.max(MIN,Math.min(MAX,w));R.style.setProperty('--sidew',w+'px')}else R.style.removeProperty('--sidew');pos()}
+const g=document.createElement('div');g.id='sidegrip';g.title='Trascina per allargare o stringere il menu (doppio clic: larghezza normale)';document.body.appendChild(g);function pos(){const s=document.querySelector('.side');if(s)g.style.left=(parseFloat(getComputedStyle(s).width)-4)+'px'}
+g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);g.classList.add('on');R.classList.add('sidedrag');
+const s=document.querySelector('.side');const mv=ev=>{const r=s.getBoundingClientRect(),cur=parseFloat(getComputedStyle(s).width);if(r.right>0){w=Math.round(cur*(ev.clientX-r.left)/(r.right-r.left));apply()}};
+const up=()=>{g.classList.remove('on');R.classList.remove('sidedrag');g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);localStorage.setItem('arc-db-sidew',w)};
+g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)});
+g.addEventListener('dblclick',()=>{w=0;localStorage.removeItem('arc-db-sidew');apply()});
+addEventListener('resize',()=>setTimeout(pos,150));setTimeout(apply,0);setTimeout(pos,600)})();
+
+// ================= v48: PIÙ PULITO (Squadra tolta, elenchi a righe, Home nuova)
+
+// menu riordinato per argomento
+{const ORD=[['Inizio',['home','chiedi','novita']],['I miei progressi',['tracker','missioni','rifugio','calcrif','spesa','profilo']],['Equipaggiamento',['armi','progetti','materiali','oggetti','vendita','zaino','consiglio','abilita']],['Mappe e raid',['mappe','stanze','guide','raid','eventi','condizioni']],['ARC e commercianti',['nemici','arcguida','venditori']]];
+ const by=Object.fromEntries(TABS.map(t=>[t[0],t]));const NT=[];for(const k in GRP)delete GRP[k];
+ for(const [g,ks] of ORD){let first=1;for(const k of ks){if(!by[k])continue;if(first){GRP[k]=g;first=0}NT.push(by[k]);delete by[k]}}
+ for(const k in by)NT.push(by[k]);TABS.splice(0,TABS.length,...NT);
+ if(window.NUTABS)NUTABS.splice(0,NUTABS.length,'vendita','arcguida');}
+const WSIMG={"weapon_bench": "data:image/webp;base64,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", "equipment_bench": "data:image/webp;base64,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", "explosives_bench": "data:image/webp;base64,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", "med_station": "data:image/webp;base64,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", "refiner": "data:image/webp;base64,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", "utility_bench": "data:image/webp;base64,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"};
+const HSVG='<svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10M10 20v-5h4v5"/></svg>';
+const ROWT={missioni:1,rifugio:1,condizioni:1};
+const firstS=t=>{t=String(t||'');const m=t.match(/^.{20,110}?[.!?](\s|$)/);return m?m[0].trim():t.slice(0,100).replace(/\s\S*$/,'')+'…'};
+function rowsHtml(){const f=(typeof FIL!=='undefined'&&FIL[TAB])||'';const L=listFor();const cur=h=>SEL===h?' aria-current="true"':'';
+ if(TAB==='missioni'){const Q=Object.fromEntries(D.quests.map(q=>['q-'+toH(q.id),q]));
+  return `<div class="rwl">${L.map(x=>{const q=Q[x.h];if(!q)return '';const t=D.traders.find(z=>z.n===q.tr);let mp=(q.maps||[]).map(k=>MN[k]||k);if(mp.length>2)mp=[...mp.slice(0,2),'+'+(mp.length-2)];
+   return `<button class="rw${doneQ[q.id]?' done':''}" data-go="${esc(x.h)}"${cur(x.h)}><span class="rn">${q.o||''}</span>${t&&t.img?pic(t.img,'rav'):`<span class="rav ic">${HSVG}</span>`}<span class="rt"><b>${esc(q.n)}</b><small>${esc(q.tr||'')}${mp.length?' · '+esc(mp.join(', ')):''}</small></span><span class="rck">${doneQ[q.id]?'✓ Fatta':''}</span></button>`}).join('')}</div>`}
+ if(TAB==='rifugio'){const B=D.benches.map(b=>{const h='h-'+toH(b.id);const im=WSIMG[b.id];return `<button class="rw" data-go="${esc(h)}"${cur(h)}>${im?`<img class="rav sq" src="${im}" alt="">`:`<span class="rav ic sq">${HSVG}</span>`}<span class="rt"><b>${esc(b.n)}</b><small>${b.lv.length?b.lv.length+' livell'+(b.lv.length===1?'o':'i'):'Banco base, già pronto'}</small></span><span class="rck">›</span></button>`}).join('');
+  const P=D.projects.map(p=>{const h='j-'+toH(p.id);const n=(p.ph||[]).length;return `<button class="rw" data-go="${esc(h)}"${cur(h)}><span class="rav ic sq">${HSVG}</span><span class="rt"><b>${esc(p.n)}</b><small>${n?n+' fas'+(n===1?'e':'i'):'Progetto'}</small></span><span class="rck">›</span></button>`}).join('');
+  return `<h3 class="rwh">Banchi del rifugio</h3><div class="rwl">${B}</div><h3 class="rwh">Progetti del rifugio</h3><div class="rwl">${P}</div>`}
+ if(TAB==='condizioni'){const E=Object.fromEntries(D.events.map(e=>['c-'+e.id,e]));
+  return `<div class="rwl">${L.map(x=>{const e=E[x.h];if(!e)return '';return `<button class="rw ev" data-go="${esc(x.h)}"${cur(x.h)}><span class="rbad ${e.c==='Maggiore'?'mag':'min'}">${esc(e.c)}</span><span class="rt"><b>${esc(e.n)}${e.nu?' <span class="rnu">NUOVO</span>':''}</b><small>${esc(firstS(e.d))}</small></span><span class="rck">›</span></button>`}).join('')}</div>`}
+ return ''}
+const _rlP=renderList;renderList=function(){const G=$('#grid');const t=$('#q').value.trim();G.classList.remove('rows');
+ if(t||!ROWT[TAB]||!D)return _rlP();_rlP();G.classList.add('rows');G.innerHTML=rowsHtml();const lg=document.getElementById('rarleg');if(lg)lg.hidden=true};
+
+// ---------- Home pulita
+RENDER.home=function(){
+ if(!EV.t&&!HOMEEV){HOMEEV=1;loadEvents().then(()=>{if(TAB==='home'&&!$('#q').value.trim())RENDER.home()})}
+ const nb=D.bps.filter(b=>own[b.id]).length,nq=D.quests.filter(q=>doneQ[q.id]).length;
+ const tot=totals();const nMiss=Object.keys(tot).filter(k=>(TL.inv[k]||0)<tot[k]).length;
+ const now=Date.now();const cur=EV.list.filter(x=>x.s<=now&&x.e>now),nx=EV.list.filter(x=>x.s>now);
+ const mine=k=>k==='diga'||k==='citta';
+ const sortM=a=>a.slice().sort((x,y)=>(mine(MKEY(y.m))?1:0)-(mine(MKEY(x.m))?1:0));
+ const evRow=x=>`<li><span class="hev"><b>${esc(evName(x.c))}</b><small>${esc(MN[MKEY(x.m)]||x.m)}</small></span><span class="hwhen">${x.s<=now?'fino alle '+hm(x.e):'alle '+hm(x.s)}</span></li>`;
+ const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+ const bar=(a,b)=>`<div class="hbar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div>`;
+ const nuN=(typeof NUV!=='undefined')?[...Object.values(D.items),...D.bots,...D.maps,...D.events].filter(x=>x.nu===NUV).length:0;
+ const fav=TL.evfav.length&&typeof alList==='function'?alList(true):'';
+ const SC=[['tracker','Il mio tracker'],['spesa','Lista della spesa'],['raid','Piano del raid'],['arcguida','Come uccidere gli ARC'],['vendita','Valori di vendita'],['stanze','Stanze a chiave']].filter(([k])=>TABS.some(t=>t[0]===k));
+ let h=`<div class="tool home hp">
+ <div class="hhero"><form id="hask" autocomplete="off"><input id="haskq" placeholder="Chiedimi qualcosa… es. dove trovo le batterie?" aria-label="Domanda"><button type="submit">Chiedi</button></form>
+ <div class="sugg">${['Dove trovo le batterie?','Cosa lascia la Vespa?','Stanze a chiave sulla Diga'].map(s=>`<button class="chip" data-hask="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+ <div class="hstats">
+  <button class="hst" data-tab="progetti"><small>Progetti</small><b>${nb}<span>/${D.bps.length}</span></b>${bar(nb,D.bps.length)}</button>
+  <button class="hst" data-tab="missioni"><small>Missioni</small><b>${nq}<span>/${D.quests.length}</span></b>${bar(nq,D.quests.length)}</button>
+  <button class="hst" data-tab="spesa"><small>Lista della spesa</small><b>${nMiss}</b><em>${nMiss?'materiali da trovare':'niente da cercare'}</em></button>
+  <button class="hst" data-tab="eventi"><small>Eventi adesso</small><b>${cur.length}</b><em>${nx.length?'prossimo alle '+hm(nx[0].s):'orari non disponibili'}</em></button>
+ </div>
+ <div class="hgrid">
+  <div class="tcard hevc"><div class="hh"><h3>Eventi in corso</h3><button class="lnk" data-tab="eventi">Tutti gli orari ›</button></div>
+   ${cur.length?`<ul class="hl">${sortM(cur).slice(0,4).map(evRow).join('')}</ul>`:'<p class="mut">Nessun evento in corso adesso.</p>'}
+   ${nx.length?`<p class="hsub">Tra poco</p><ul class="hl">${sortM(nx).slice(0,3).map(evRow).join('')}</ul>`:''}
+   ${fav?`<p class="hsub">🔔 I tuoi avvisi</p><ul class="hl alul">${fav}</ul>`:`<p class="hnote">Tocca 🔕 su un evento per avere un avviso prima che inizi.</p>`}</div>
+  <div class="hside">
+   <div class="tcard"><h3>Raid veloce</h3><p class="mut">Scegli la mappa e ti preparo il giro.</p><div class="hmaps">${D.maps.map(m=>`<button class="f${mine(m.k)?' on':''}" data-hraid="${m.k}">${esc(m.n)}</button>`).join('')}</div>
+    ${nMiss?`<button class="lnk" data-hraid-spesa style="margin-top:10px">Cerca i ${nMiss} materiali che mi mancano ›</button>`:''}</div>
+   ${nuN?`<button class="tcard hnu" data-tab="novita"><span class="rnu">NUOVO</span><span><b>Aggiornamento ${esc(NUV)}</b><small>${nuN} cose nuove o cambiate · ${esc(NUD)}</small></span><span class="rck">›</span></button>`:''}
+   <div class="tcard htip"><small>Consiglio del giorno</small><p>${esc(tip)}</p></div>
+  </div>
+ </div>
+ <h3 class="hsec">Scorciatoie</h3><div class="hsc">${SC.map(([k,l])=>`<button class="hsci" data-tab="${k}"><svg viewBox="0 0 24 24">${ICO[k]||''}</svg><span>${esc(l)}</span></button>`).join('')}</div>
+ </div>`;
+ X().innerHTML=h;
+ $('#hask').onsubmit=ev=>{ev.preventDefault();const v=$('#haskq').value.trim();if(v){go('chiedi',1);doAsk(v)}};
+};
+{const st=document.createElement('style');st.textContent=`
+.ph.noimg small{display:none}.ph.noimg svg{opacity:.35}
+#grid.rows{display:block!important}
+.rwh{margin:18px 0 8px;font:700 15px "Barlow Condensed",Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.rwh:first-child{margin-top:0}
+.rwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
+.rw{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:62px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink,inherit);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.rw{position:relative}.rw .nub{display:none!important}.rw:hover,.rw[aria-current=true]{border-color:#ffd21a}.rw.done{opacity:.55}
+.rn{flex:none;min-width:28px;font:700 18px "Barlow Condensed",Inter,sans-serif;color:var(--mut);text-align:right}
+.rav{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#121722;display:grid;place-items:center}.rav.sq{border-radius:8px;object-fit:contain;padding:3px}
+.rav.ic svg{width:22px;height:22px;fill:none;stroke:#ffd21a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rt{flex:1;min-width:0}.rt b{display:block;font-weight:600;font-size:15px;line-height:1.25}.rt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:2px}
+.rck{flex:none;color:#2fd35a;font-size:13px;font-weight:600}.rw:not(.done) .rck{color:var(--mut);font-size:20px}
+.rbad{flex:none;width:76px;text-align:center;padding:4px 0;border-radius:6px;font:700 12px "Barlow Condensed",Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}.rbad.mag{background:#ffd21a;color:#0e1117}.rbad.min{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.rnu{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 6px;border-radius:4px;background:#ffd21a;color:#0e1117;font:700 10px Inter,sans-serif;letter-spacing:.04em}
+.hp .hgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+.hp .hside{display:grid;gap:14px}.hp .tcard{margin:0}
+.hp .hh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hp .hh h3{margin:0 0 6px}
+.hp .lnk{background:none;border:0;color:#ffd21a;font:600 13px Inter,sans-serif;cursor:pointer;padding:0}
+.hp .hl li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0}
+.hp .hev b{display:block;font-weight:600}.hp .hev small{color:var(--mut);font-size:12.5px}.hp .hwhen{flex:none;color:var(--mut);font-size:13px}
+.hp .hsub{margin:12px 0 2px;font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hp .hnote{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.hp .hmaps{display:flex;flex-wrap:wrap;gap:6px}.hp .hmaps .f.on{border-color:#ffd21a}
+.hp .hnu{display:flex;align-items:center;gap:12px;text-align:left;width:100%;cursor:pointer;color:inherit;font:inherit}.hp .hnu span:nth-child(2){flex:1}.hp .hnu b{display:block}.hp .hnu small{color:var(--mut)}
+.hp .htip small{display:block;color:var(--mut);font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.hp .htip p{font-size:15px;margin:0}
+.hp .hsc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.hp .hsci{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}.hp .hsci:hover{border-color:#ffd21a}
+.hp .hsci svg{width:22px;height:22px;fill:none;stroke:#ffd21a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1100px){.hp .hsc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.hp .hgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.hp .hhero .sugg{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.hp .hhero .chip{flex:none}.rwl{grid-template-columns:1fr}.hp .hsc{grid-template-columns:repeat(2,minmax(0,1fr))}.rbad{width:64px}}`;document.head.appendChild(st)}
+
+// ================= v50: LINGUA INGLESE (selettore IT/EN)
+const LANG=(()=>{try{return localStorage.getItem('arc-db-lang')||'it'}catch(e){return 'it'}})();
+window.ARCLANG=LANG;
+{const ins=()=>{const top=[...document.querySelectorAll('button')].find(b=>/^(Colori|Colors)$/i.test(b.textContent.trim()));if(!top||document.getElementById('langbtn'))return;
+ top.insertAdjacentHTML('beforebegin',`<button id="langbtn" class="${top.className}" title="${LANG==='en'?'Lingua: inglese. Tocca per l\'italiano':'Language: Italian. Tap for English'}">${LANG==='en'?'🌐 Italiano':'🌐 English'}</button>`);
+ document.getElementById('langbtn').onclick=()=>{try{localStorage.setItem('arc-db-lang',LANG==='en'?'it':'en')}catch(e){}location.reload()}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ins);else setTimeout(ins,0);setTimeout(ins,1500)}
+if(LANG==='en'){document.documentElement.lang='en';
+ let TM=null;const done=new WeakMap(),adone=new WeakMap();
+ const MON={gennaio:'January',febbraio:'February',marzo:'March',aprile:'April',maggio:'May',giugno:'June',luglio:'July',agosto:'August',settembre:'September',ottobre:'October',novembre:'November',dicembre:'December'};
+ const DAY={lun:'Mon',mar:'Tue',mer:'Wed',gio:'Thu',ven:'Fri',sab:'Sat',dom:'Sun'};
+ const NO={};const T=s=>{if(/^[\d\s.,:/+×%()-]*$/.test(s))return s;const r=tr(s);if(r==null)throw NO;return r};
+ const P=[
+  [/^Serve per (\d+)$/,m=>'Used for '+m[1]],[/^(\d+) livell[oi]$/,m=>m[1]+(m[1]==='1'?' level':' levels')],[/^(\d+) fas[ei]$/,m=>m[1]+(m[1]==='1'?' phase':' phases')],[/^(\d+) zone$/,m=>m[1]+' zones'],
+  [/^Livello (\d+)$/,m=>'Level '+m[1]],[/^fino alle (.+)$/,m=>'until '+m[1]],[/^alle (\d.+)$/,m=>'at '+m[1]],[/^prossimo alle (.+)$/,m=>'next at '+m[1]],[/^Mostra altri (\d+)$/,m=>'Show '+m[1]+' more'],
+  [/^(\d+) \/ (\d+) completate$/,m=>`${m[1]} / ${m[2]} completed`],[/^(\d+) \/ (\d+) segnati$/,m=>`${m[1]} / ${m[2]} marked`],[/^(\d+)\/(\d+) (.+)$/,m=>`${m[1]}/${m[2]} ${T(m[3])}`],
+  [/^(\d+)× (.+)$/,m=>`${m[1]}× ${T(m[2])}`],[/^dal livello (\d+)$/,m=>'from level '+m[1]],[/^max (\d+) al giorno$/,m=>'max '+m[1]+' per day'],[/^Per il livello (\d+):$/,m=>'For level '+m[1]+':'],
+  [/^(.+) liv\. (\d+)$/,m=>`${T(m[1])} lvl ${m[2]}`],[/^Creala: (.+) livello (\d+)$/,m=>`Craft it: ${T(m[1])} level ${m[2]}`],[/^Poi lo crei: (.+) livello (\d+)$/,m=>`Then craft it: ${T(m[1])} level ${m[2]}`],[/^(.+) livello (\d+)$/,m=>`${T(m[1])} level ${m[2]}`],
+  [/^per (.+)$/,m=>'for '+T(m[1])],[/^⚡ Ora: (.+)$/,m=>'⚡ Now: '+T(m[1])],[/^(.+) tra (\d+) min$/,m=>`${T(m[1])} in ${m[2]} min`],[/^In inglese: .+$/,m=>''],[/^Progetto: (.+)$/,m=>'Blueprint: '+T(m[1])],
+  [/^Valore (\d+)$/,m=>'Value '+m[1]],[/^sblocca (\d+) ricette$/,m=>'unlocks '+m[1]+' recipes'],[/^(lun|mar|mer|gio|ven|sab|dom) (\d+)$/,m=>DAY[m[1]]+' '+m[2]],
+  [/^(\d+) cose nuove o cambiate$/,m=>m[1]+' new or changed things'],[/^(\d+) (gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre) (\d{4})$/,m=>`${MON[m[2]]} ${m[1]}, ${m[3]}`],
+  [/^Aggiornamento (.+)$/,m=>'Update '+m[1]],[/^Zone segnate su (.+)$/,m=>'Zones marked on '+T(m[1])],[/^Stanze su (.+)$/,m=>'Rooms on '+T(m[1])],[/^Come avere (.+):$/,m=>`How to get ${T(m[1])}:`],
+  [/^Pericolo (.+)$/,m=>'Threat '+T(m[1]).toLowerCase()],[/^pericolo (.+)$/,m=>'threat '+T(m[1]).toLowerCase()],[/^Qualsiasi mappa con (.+)$/,m=>'Any map with '+T(m[1])],[/^Qualsiasi mappa di notte$/,m=>'Any map at night'],
+  [/^Cerca i (\d+) materiali che mi mancano ›$/,m=>`Find the ${m[1]} materials I'm missing ›`],[/^(.+) di notte$/,m=>T(m[1])+' at night'],[/^(.+) con (.+)$/,m=>{const a=tr(m[1]),b=tr(m[2]);return a!=null&&b!=null?a+' with '+b:null}],
+  [/^(\d+) oggetti segnati$/,m=>m[1]+' items marked'],[/^(\d+) punti$/,m=>m[1]+' points'],[/^(\d+) kg$/,m=>m[1]+' kg'],[/^(.+) \((\d+)\)$/,m=>{const a=tr(m[1]);return a==null?null:`${a} (${m[2]})`}],
+  [/^🛒 da (.+)$/,m=>'🛒 from '+m[1]],[/^Da (.+)$/,m=>{const a=tr(m[1]);return a==null?null:'From '+a}],[/^· dura (.+)$/,m=>'· lasts '+m[1]],[/^Scegline (\d+) · da (.+) punti$/,m=>`Pick ${m[1]} · from ${m[2].replace(' e ',' and ')} points`]];
+ function tr(s){if(!TM)return null;const t=s.trim();if(!t)return null;if(TM.has(t))return TM.get(t);
+  for(const [re,f] of P){const m=t.match(re);if(m){let r=null;try{r=f(m)}catch(e){if(e!==NO)throw e}if(r!=null)return r}}
+  const pm=t.match(/^([^A-Za-zÀ-ÿ0-9«(]+)(.+)$/);if(pm){const r=tr(pm[2]);if(r!=null)return pm[1]+r}
+  const em=t.match(/^(.+?)([\s.:,;›…]+)$/);if(em&&em[2].trim()){const r=TM.get(em[1]);if(r!=null)return r+em[2]}
+  for(const sep of [' · ',', ',': ',' – ',' e ']){if(t.includes(sep)){let ok=1;const ps=t.split(sep).map(p=>{if(!p.trim()||/^[\d\s.,:/+×%()-]*$/.test(p))return p;const r=tr(p);if(r==null){ok=0;return p}return r});if(ok)return ps.join(sep===' e '?' and ':sep)}}
+  return null}
+ window.arcTr=tr;
+ const sk=n=>{const p=n.parentElement;return !p||p.closest('script,style,textarea,[contenteditable],.notr')};
+ function run(root){if(!TM||!root)return;
+  if(root.nodeType===3){doNode(root);return}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())doNode(n);
+  (root.querySelectorAll?[root,...root.querySelectorAll('[placeholder],[title],[aria-label]')]:[]).forEach(e=>{if(!e.getAttribute)return;['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);const k=adone.get(e)||{};if(v&&k[a]!==v){const r=tr(v);if(r!=null){k[a]=r;adone.set(e,k);e.setAttribute(a,r)}else{k[a]=v;adone.set(e,k)}}})})}
+ function doNode(n){if(sk(n))return;const v=n.nodeValue;if(!v||!/[A-Za-zÀ-ÿ]/.test(v)||done.get(n)===v)return;const r=tr(v);if(r!=null){const lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];const nv=r?lead+r+trail:'';done.set(n,nv);n.nodeValue=nv}else done.set(n,v)}
+ let q=new Set(),sch=0;const flush=()=>{sch=0;const L=[...q];q.clear();L.forEach(x=>{if(x.isConnected)run(x)})};
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')q.add(m.target);else m.addedNodes.forEach(a=>q.add(a));if(m.type==='attributes')q.add(m.target)}if(!sch){sch=1;requestAnimationFrame(flush)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+ fetch('lingua-en.json?v='+(typeof IMGV!=='undefined'?IMGV:Date.now())).then(r=>r.json()).then(j=>{TM=new Map(Object.entries(j));run(document.body);document.title='Arc Raiders DB'}).catch(()=>{});
+}
 
 })();
 
 /*TOOLS-END*/
 }
 </script>
-<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script src="aggiorna.js"></script><script src="schermo.js"></script>
+<script>if(matchMedia('(max-width:700px)').matches){const q=document.getElementById('q');if(q)q.placeholder='Cerca armi, oggetti, zone…'}</script><script>addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(document.querySelector('#det.open,#fmv.open,.palpop:not([hidden])'))return;setTimeout(()=>{if(document.querySelector('#det.open'))return;const b=document.getElementById('backbtn');if(b&&b.offsetParent)b.click()},0)})</script><script src="aggiorna.js"></script><script src="schermo.js"></script>
 </body></html>
