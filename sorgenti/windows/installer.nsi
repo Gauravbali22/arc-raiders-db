@@ -5,10 +5,10 @@ OutFile "ArcRaidersDB-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Arc Raiders DB"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "1.3.0.0"
+VIProductVersion "1.5.0.0"
 VIAddVersionKey "ProductName" "Arc Raiders DB"
 VIAddVersionKey "FileDescription" "Installazione Arc Raiders DB"
-VIAddVersionKey "FileVersion" "1.3.0"
+VIAddVersionKey "FileVersion" "1.5.0"
 VIAddVersionKey "CompanyName" "Gaurav"
 VIAddVersionKey "LegalCopyright" "Gaurav"
 !define MUI_ICON "icon.ico"
@@ -32,7 +32,7 @@ Section "Install"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "DisplayName" "Arc Raiders DB"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "UninstallString" '"$INSTDIR\Disinstalla.exe"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "DisplayIcon" "$INSTDIR\ArcRaidersDB.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "DisplayVersion" "1.3.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "DisplayVersion" "1.5.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "Publisher" "Gaurav"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ArcRaidersDB" "NoRepair" 1

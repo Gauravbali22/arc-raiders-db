@@ -163,7 +163,7 @@ namespace ArcRaidersDB
 
     public class MainForm : Form
     {
-        const int APP_VERSION = 4; // aumentare quando cambia l'app (non i dati)
+        const int APP_VERSION = 6; // aumentare quando cambia l'app (non i dati)
         const string HOST = "arcraiders.example";
         static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string Bundled = Path.Combine(AppDir, "www");
@@ -171,13 +171,18 @@ namespace ArcRaidersDB
         readonly WebView2 web = new WebView2();
         readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         string root;
-        bool busy;
+        bool busy, tastoOk, catturando;
+        const string TASTO = "Ctrl+Alt+P";
         NotifyIcon tray;
+        CoreWebView2Environment env;
+        OverlayForm overlay;
+        const string TASTO_MAPPA = "Ctrl+Alt+M";
+        bool tastoMappaOk;
 
         const string BridgeJs = @"(function(){if(!window.chrome||!window.chrome.webview)return;var n=0,p={};
 window.chrome.webview.addEventListener('message',function(e){var d=e.data;if(d&&d.__arc&&p[d.id]){p[d.id](d.r);delete p[d.id];}});
 function c(m,a){return new Promise(function(res){var id=++n;p[id]=res;window.chrome.webview.postMessage({__arc:1,id:id,m:m,a:a||[]});});}
-window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);},scheduleNotifications:function(j){return c('schedule',[typeof j==='string'?j:JSON.stringify(j)]);},notify:function(t,b){return c('notify',[t||'',b||'']);}};})();";
+window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return c('update',[b,f,v]);},apri:function(u){return c('apri',[u]);},httpGet:function(u,h){return c('httpGet',[u,h||'{}']);},scheduleNotifications:function(j){return c('schedule',[typeof j==='string'?j:JSON.stringify(j)]);},notify:function(t,b){return c('notify',[t||'',b||'']);},cattura:function(s){return c('cattura',[s||0]);},suono:function(t){return c('suono',[t||'']);},mappaGioco:function(){return c('mappaGioco');}};})();";
 
         public MainForm()
         {
@@ -232,7 +237,7 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
             try
             {
                 Directory.CreateDirectory(DataRoot);
-                var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(DataRoot, "WebView2"));
+                env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(DataRoot, "WebView2"));
                 await web.EnsureCoreWebView2Async(env);
             }
             catch (Exception ex)
@@ -293,7 +298,7 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
             var a = d.ContainsKey("a") ? (d["a"] as System.Collections.ArrayList) : null;
             string m = d["m"] as string;
             if (m == "info")
-                Rispondi(id, json.Serialize(new Dictionary<string, object> { { "app", APP_VERSION }, { "contenuti", ReadVer(root) }, { "os", "windows" } }));
+                Rispondi(id, json.Serialize(new Dictionary<string, object> { { "app", APP_VERSION }, { "contenuti", ReadVer(root) }, { "os", "windows" }, { "schermo", 1 }, { "tasto", tastoOk ? TASTO : "" }, { "tastoMappa", tastoMappaOk ? TASTO_MAPPA : "" } }));
             else if (m == "apri" && a != null && a.Count > 0)
             { Apri(a[0] as string); Rispondi(id, null); }
             else if (m == "httpGet" && a != null && a.Count >= 1)
@@ -317,11 +322,80 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                 Avvisi.Mostra(tray, a[0] as string, a[1] as string);
                 Rispondi(id, "ok");
             }
+            else if (m == "cattura")
+            {
+                int sec = 0; try { sec = a != null && a.Count > 0 ? Convert.ToInt32(a[0]) : 0; } catch { }
+                Rispondi(id, null);
+                AvviaCattura(Math.Max(0, Math.Min(15, sec)));
+            }
+            else if (m == "mappaGioco")
+            { Rispondi(id, null); MostraNascondiOverlay(); }
+            else if (m == "suono")
+            { Schermo.Suono(a != null && a.Count > 0 ? a[0] as string : ""); Rispondi(id, null); }
             else if (m == "update" && a != null && a.Count >= 3)
             {
                 Rispondi(id, null);
                 if (!busy) { busy = true; string b = a[0] as string, f = a[1] as string, v = Convert.ToString(a[2]); Task.Run(() => Aggiorna(b, f, v)); }
             }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            tastoOk = Schermo.RegisterHotKey(Handle, 1, Schermo.MOD_CONTROL | Schermo.MOD_ALT | Schermo.MOD_NOREPEAT, (uint)Keys.P);
+            tastoMappaOk = Schermo.RegisterHotKey(Handle, 2, Schermo.MOD_CONTROL | Schermo.MOD_ALT | Schermo.MOD_NOREPEAT, (uint)Keys.M);
+            Schermo.RegisterHotKey(Handle, 3, Schermo.MOD_CONTROL | Schermo.MOD_ALT | Schermo.MOD_NOREPEAT, (uint)Keys.N);
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            try { Schermo.UnregisterHotKey(Handle, 1); Schermo.UnregisterHotKey(Handle, 2); Schermo.UnregisterHotKey(Handle, 3); } catch { }
+            base.OnHandleDestroyed(e);
+        }
+
+        protected override void WndProc(ref Message msg)
+        {
+            if (msg.Msg == Schermo.WM_HOTKEY && msg.WParam.ToInt32() == 1) { AvviaCattura(0); return; }
+            if (msg.Msg == Schermo.WM_HOTKEY && msg.WParam.ToInt32() == 2) { MostraNascondiOverlay(); return; }
+            if (msg.Msg == Schermo.WM_HOTKEY && msg.WParam.ToInt32() == 3) { if (overlay != null && overlay.Visible) overlay.CambiaMappa(1); else MostraNascondiOverlay(); return; }
+            base.WndProc(ref msg);
+        }
+
+        // Finestra «Cosa cercare» sopra il gioco: è una finestra normale di Windows sempre in primo piano.
+        // Non entra nel gioco, non legge la sua memoria e non fa foto dello schermo.
+        async void MostraNascondiOverlay()
+        {
+            if (env == null || root == null) return;
+            try
+            {
+                if (overlay == null || overlay.IsDisposed)
+                {
+                    overlay = new OverlayForm();
+                    overlay.MostraNascondi();
+                    await overlay.Prepara(env, HOST, root);
+                    return;
+                }
+                overlay.MostraNascondi();
+            }
+            catch { }
+        }
+
+        void AvviaCattura(int sec)
+        {
+            if (catturando || web.CoreWebView2 == null) return;
+            catturando = true;
+            IntPtr h = Handle;
+            Task.Run(async () =>
+            {
+                if (sec > 0) await Task.Delay(sec * 1000);
+                Schermo.Risultato r = Schermo.Cattura(h);
+                string js = json.Serialize(r);
+                BeginInvoke((Action)(() =>
+                {
+                    catturando = false;
+                    try { web.CoreWebView2.ExecuteScriptAsync("window.__arcShot?window.__arcShot(" + js + "):0"); } catch { }
+                }));
+            });
         }
 
         string HttpGet(string url, string headersJson)
@@ -394,6 +468,7 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                 {
                     try { await web.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache); } catch { }
                     root = dest;
+                    try { if (overlay != null && !overlay.IsDisposed) overlay.CambiaCartella(HOST, root); } catch { }
                     web.CoreWebView2.ClearVirtualHostNameToFolderMapping(HOST);
                     web.CoreWebView2.SetVirtualHostNameToFolderMapping(HOST, root, CoreWebView2HostResourceAccessKind.Allow);
                     busy = false;
@@ -406,6 +481,113 @@ window.ArcApp={info:function(){return c('info');},update:function(b,f,v){return 
                 busy = false;
                 Invia(new Dictionary<string, object> { { "stato", "errore" }, { "msg", ex.Message } });
             }
+        }
+    }
+
+    public class OverlayForm : Form
+    {
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        const uint SWP_NOMOVE = 2, SWP_NOSIZE = 1, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
+        readonly WebView2 web = new WebView2();
+        bool sinistra;
+        string host;
+        static readonly string Pref = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArcRaidersDB", "overlay-lato.txt");
+
+        public OverlayForm()
+        {
+            Text = "Arc Raiders DB - Cosa cercare";
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            TopMost = true;
+            StartPosition = FormStartPosition.Manual;
+            BackColor = ColorTranslator.FromHtml("#17111c");
+            web.Dock = DockStyle.Fill;
+            web.DefaultBackgroundColor = BackColor;
+            Controls.Add(web);
+            try { sinistra = File.Exists(Pref) && File.ReadAllText(Pref).Trim() == "sinistra"; } catch { }
+        }
+
+        protected override bool ShowWithoutActivation { get { return true; } }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= 0x80 | 0x8; // WS_EX_TOOLWINDOW (non va in Alt+Tab) | WS_EX_TOPMOST
+                return cp;
+            }
+        }
+
+        public async Task Prepara(CoreWebView2Environment env, string h, string root)
+        {
+            host = h;
+            await web.EnsureCoreWebView2Async(env);
+            var cw = web.CoreWebView2;
+            cw.Settings.AreDevToolsEnabled = false;
+            cw.Settings.IsStatusBarEnabled = false;
+            cw.Settings.AreDefaultContextMenusEnabled = false;
+            cw.Settings.IsZoomControlEnabled = false;
+            cw.SetVirtualHostNameToFolderMapping(host, root, CoreWebView2HostResourceAccessKind.Allow);
+            cw.NewWindowRequested += (s, e) => { e.Handled = true; };
+            cw.NavigationStarting += (s, e) =>
+            {
+                Uri u;
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out u) && u.Host != host) e.Cancel = true;
+            };
+            cw.WebMessageReceived += (s, e) =>
+            {
+                string m = null;
+                try { var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(e.WebMessageAsJson); if (d != null && d.ContainsKey("ov")) m = d["ov"] as string; } catch { }
+                if (m == "ovChiudi") Hide();
+                else if (m == "ovLato")
+                {
+                    sinistra = !sinistra;
+                    try { File.WriteAllText(Pref, sinistra ? "sinistra" : "destra"); } catch { }
+                    Posiziona();
+                }
+            };
+            cw.Navigate("https://" + host + "/overlay.html");
+        }
+
+        public void CambiaCartella(string h, string root)
+        {
+            if (web.CoreWebView2 == null) return;
+            web.CoreWebView2.ClearVirtualHostNameToFolderMapping(h);
+            web.CoreWebView2.SetVirtualHostNameToFolderMapping(h, root, CoreWebView2HostResourceAccessKind.Allow);
+            web.CoreWebView2.Reload();
+        }
+
+        public void CambiaMappa(int d)
+        {
+            try { web.CoreWebView2.ExecuteScriptAsync("window.__ovMappa&&window.__ovMappa(" + d + ")"); } catch { }
+        }
+
+        Screen schermo;
+
+        void Posiziona()
+        {
+            Screen scr = schermo ?? Screen.PrimaryScreen;
+            Rectangle b = scr.Bounds;
+            float k = DeviceDpi / 96f;
+            int w = (int)Math.Min(b.Width * 0.4, 460 * k);
+            int h = (int)Math.Min(b.Height - 80 * k, 1100 * k);
+            int y = b.Top + (b.Height - h) / 2;
+            int x = sinistra ? b.Left + (int)(12 * k) : b.Right - w - (int)(12 * k);
+            Bounds = new Rectangle(x, y, w, h);
+        }
+
+        public void MostraNascondi()
+        {
+            if (Visible) { Hide(); return; }
+            IntPtr fg = GetForegroundWindow();
+            schermo = fg != IntPtr.Zero ? Screen.FromHandle(fg) : Screen.PrimaryScreen;
+            Posiziona();
+            Show();
+            SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            try { web.CoreWebView2.ExecuteScriptAsync("window.__ovAggiorna&&window.__ovAggiorna()"); } catch { }
         }
     }
 }
