@@ -1,217 +1,7 @@
 {
- "syncedAt": 1798162990368,
+ "syncedAt": 1798188833107,
  "source": "https://arcraiders.com/map-conditions",
  "events": [
-  {
-   "conditionName": "Snowblind",
-   "mapDisplayName": "Pendola Pass",
-   "startTimestamp": 1798135200000,
-   "endTimestamp": 1798138800000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "Stella Montis",
-   "startTimestamp": 1798135200000,
-   "endTimestamp": 1798138800000
-  },
-  {
-   "conditionName": "Cold Snap",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798135200000,
-   "endTimestamp": 1798138800000
-  },
-  {
-   "conditionName": "Matriarch",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798135200000,
-   "endTimestamp": 1798138800000
-  },
-  {
-   "conditionName": "Bird City",
-   "mapDisplayName": "Buried City",
-   "startTimestamp": 1798138800000,
-   "endTimestamp": 1798142400000
-  },
-  {
-   "conditionName": "Night Raid",
-   "mapDisplayName": "Buried City",
-   "startTimestamp": 1798138800000,
-   "endTimestamp": 1798142400000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798138800000,
-   "endTimestamp": 1798142400000
-  },
-  {
-   "conditionName": "Harvester",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798138800000,
-   "endTimestamp": 1798142400000
-  },
-  {
-   "conditionName": "Locked Gate",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798138800000,
-   "endTimestamp": 1798142400000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "Pendola Pass",
-   "startTimestamp": 1798142400000,
-   "endTimestamp": 1798146000000
-  },
-  {
-   "conditionName": "ARC Frigate",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798142400000,
-   "endTimestamp": 1798146000000
-  },
-  {
-   "conditionName": "Matriarch",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798142400000,
-   "endTimestamp": 1798146000000
-  },
-  {
-   "conditionName": "Cold Snap",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798142400000,
-   "endTimestamp": 1798146000000
-  },
-  {
-   "conditionName": "Lush Blooms",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798142400000,
-   "endTimestamp": 1798146000000
-  },
-  {
-   "conditionName": "Bird City",
-   "mapDisplayName": "Buried City",
-   "startTimestamp": 1798146000000,
-   "endTimestamp": 1798149600000
-  },
-  {
-   "conditionName": "Night Raid",
-   "mapDisplayName": "Stella Montis",
-   "startTimestamp": 1798146000000,
-   "endTimestamp": 1798149600000
-  },
-  {
-   "conditionName": "Hurricane",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798146000000,
-   "endTimestamp": 1798149600000
-  },
-  {
-   "conditionName": "Harvester",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798146000000,
-   "endTimestamp": 1798149600000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798146000000,
-   "endTimestamp": 1798149600000
-  },
-  {
-   "conditionName": "Bird City",
-   "mapDisplayName": "Buried City",
-   "startTimestamp": 1798149600000,
-   "endTimestamp": 1798153200000
-  },
-  {
-   "conditionName": "Night Raid",
-   "mapDisplayName": "Stella Montis",
-   "startTimestamp": 1798149600000,
-   "endTimestamp": 1798153200000
-  },
-  {
-   "conditionName": "Hurricane",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798149600000,
-   "endTimestamp": 1798153200000
-  },
-  {
-   "conditionName": "Harvester",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798149600000,
-   "endTimestamp": 1798153200000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798149600000,
-   "endTimestamp": 1798153200000
-  },
-  {
-   "conditionName": "Cold Snap",
-   "mapDisplayName": "Buried City",
-   "startTimestamp": 1798153200000,
-   "endTimestamp": 1798156800000
-  },
-  {
-   "conditionName": "Snowblind",
-   "mapDisplayName": "Pendola Pass",
-   "startTimestamp": 1798153200000,
-   "endTimestamp": 1798156800000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "Riven Tides",
-   "startTimestamp": 1798153200000,
-   "endTimestamp": 1798156800000
-  },
-  {
-   "conditionName": "Lush Blooms",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798153200000,
-   "endTimestamp": 1798156800000
-  },
-  {
-   "conditionName": "Prospecting Probes",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798153200000,
-   "endTimestamp": 1798156800000
-  },
-  {
-   "conditionName": "Matriarch",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798153200000,
-   "endTimestamp": 1798156800000
-  },
-  {
-   "conditionName": "Bird City",
-   "mapDisplayName": "Buried City",
-   "startTimestamp": 1798156800000,
-   "endTimestamp": 1798160400000
-  },
-  {
-   "conditionName": "Night Raid",
-   "mapDisplayName": "Riven Tides",
-   "startTimestamp": 1798156800000,
-   "endTimestamp": 1798160400000
-  },
-  {
-   "conditionName": "Harvester",
-   "mapDisplayName": "Spaceport",
-   "startTimestamp": 1798156800000,
-   "endTimestamp": 1798160400000
-  },
-  {
-   "conditionName": "Ceasefire",
-   "mapDisplayName": "The Blue Gate",
-   "startTimestamp": 1798156800000,
-   "endTimestamp": 1798160400000
-  },
-  {
-   "conditionName": "Close Scrutiny",
-   "mapDisplayName": "Dam Battlegrounds",
-   "startTimestamp": 1798156800000,
-   "endTimestamp": 1798160400000
-  },
   {
    "conditionName": "Ceasefire",
    "mapDisplayName": "Buried City",
@@ -249,12 +39,6 @@
    "endTimestamp": 1798167600000
   },
   {
-   "conditionName": "Redirection",
-   "mapDisplayName": "Pendola Pass",
-   "startTimestamp": 1798164000000,
-   "endTimestamp": 1798167600000
-  },
-  {
    "conditionName": "Night Raid",
    "mapDisplayName": "Stella Montis",
    "startTimestamp": 1798164000000,
@@ -335,12 +119,6 @@
   {
    "conditionName": "Cold Snap",
    "mapDisplayName": "Buried City",
-   "startTimestamp": 1798174800000,
-   "endTimestamp": 1798178400000
-  },
-  {
-   "conditionName": "Redirection",
-   "mapDisplayName": "Pendola Pass",
    "startTimestamp": 1798174800000,
    "endTimestamp": 1798178400000
   },
@@ -401,12 +179,6 @@
   {
    "conditionName": "Ceasefire",
    "mapDisplayName": "Buried City",
-   "startTimestamp": 1798182000000,
-   "endTimestamp": 1798185600000
-  },
-  {
-   "conditionName": "Redirection",
-   "mapDisplayName": "Pendola Pass",
    "startTimestamp": 1798182000000,
    "endTimestamp": 1798185600000
   },
@@ -1059,6 +831,12 @@
    "endTimestamp": 1798257600000
   },
   {
+   "conditionName": "Redirection",
+   "mapDisplayName": "Pendola Pass",
+   "startTimestamp": 1798254000000,
+   "endTimestamp": 1798257600000
+  },
+  {
    "conditionName": "Night Raid",
    "mapDisplayName": "Stella Montis",
    "startTimestamp": 1798254000000,
@@ -1143,6 +921,12 @@
    "endTimestamp": 1798268400000
   },
   {
+   "conditionName": "Redirection",
+   "mapDisplayName": "Pendola Pass",
+   "startTimestamp": 1798264800000,
+   "endTimestamp": 1798268400000
+  },
+  {
    "conditionName": "Ceasefire",
    "mapDisplayName": "Stella Montis",
    "startTimestamp": 1798264800000,
@@ -1199,6 +983,12 @@
   {
    "conditionName": "Ceasefire",
    "mapDisplayName": "Buried City",
+   "startTimestamp": 1798272000000,
+   "endTimestamp": 1798275600000
+  },
+  {
+   "conditionName": "Redirection",
+   "mapDisplayName": "Pendola Pass",
    "startTimestamp": 1798272000000,
    "endTimestamp": 1798275600000
   },
@@ -1315,6 +1105,216 @@
    "mapDisplayName": "Dam Battlegrounds",
    "startTimestamp": 1798282800000,
    "endTimestamp": 1798286400000
+  },
+  {
+   "conditionName": "ARC Frigate",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798286400000,
+   "endTimestamp": 1798290000000
+  },
+  {
+   "conditionName": "Snowblind",
+   "mapDisplayName": "Pendola Pass",
+   "startTimestamp": 1798286400000,
+   "endTimestamp": 1798290000000
+  },
+  {
+   "conditionName": "Matriarch",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798286400000,
+   "endTimestamp": 1798290000000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "Dam Battlegrounds",
+   "startTimestamp": 1798286400000,
+   "endTimestamp": 1798290000000
+  },
+  {
+   "conditionName": "Bird City",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798290000000,
+   "endTimestamp": 1798293600000
+  },
+  {
+   "conditionName": "Night Raid",
+   "mapDisplayName": "Riven Tides",
+   "startTimestamp": 1798290000000,
+   "endTimestamp": 1798293600000
+  },
+  {
+   "conditionName": "Harvester",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798290000000,
+   "endTimestamp": 1798293600000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798290000000,
+   "endTimestamp": 1798293600000
+  },
+  {
+   "conditionName": "Locked Gate",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798290000000,
+   "endTimestamp": 1798293600000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798293600000,
+   "endTimestamp": 1798297200000
+  },
+  {
+   "conditionName": "Lush Blooms",
+   "mapDisplayName": "Riven Tides",
+   "startTimestamp": 1798293600000,
+   "endTimestamp": 1798297200000
+  },
+  {
+   "conditionName": "Matriarch",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798293600000,
+   "endTimestamp": 1798297200000
+  },
+  {
+   "conditionName": "ARC Frigate",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798293600000,
+   "endTimestamp": 1798297200000
+  },
+  {
+   "conditionName": "Cold Snap",
+   "mapDisplayName": "Dam Battlegrounds",
+   "startTimestamp": 1798293600000,
+   "endTimestamp": 1798297200000
+  },
+  {
+   "conditionName": "Bird City",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798297200000,
+   "endTimestamp": 1798300800000
+  },
+  {
+   "conditionName": "Night Raid",
+   "mapDisplayName": "Stella Montis",
+   "startTimestamp": 1798297200000,
+   "endTimestamp": 1798300800000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "Riven Tides",
+   "startTimestamp": 1798297200000,
+   "endTimestamp": 1798300800000
+  },
+  {
+   "conditionName": "Hidden Bunker",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798297200000,
+   "endTimestamp": 1798300800000
+  },
+  {
+   "conditionName": "Harvester",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798297200000,
+   "endTimestamp": 1798300800000
+  },
+  {
+   "conditionName": "Snowblind",
+   "mapDisplayName": "Pendola Pass",
+   "startTimestamp": 1798300800000,
+   "endTimestamp": 1798304400000
+  },
+  {
+   "conditionName": "ARC Frigate",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798300800000,
+   "endTimestamp": 1798304400000
+  },
+  {
+   "conditionName": "Matriarch",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798300800000,
+   "endTimestamp": 1798304400000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798300800000,
+   "endTimestamp": 1798304400000
+  },
+  {
+   "conditionName": "Prospecting Probes",
+   "mapDisplayName": "Dam Battlegrounds",
+   "startTimestamp": 1798300800000,
+   "endTimestamp": 1798304400000
+  },
+  {
+   "conditionName": "Bird City",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798304400000,
+   "endTimestamp": 1798308000000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798304400000,
+   "endTimestamp": 1798308000000
+  },
+  {
+   "conditionName": "Close Scrutiny",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798304400000,
+   "endTimestamp": 1798308000000
+  },
+  {
+   "conditionName": "Lush Blooms",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798304400000,
+   "endTimestamp": 1798308000000
+  },
+  {
+   "conditionName": "Harvester",
+   "mapDisplayName": "Dam Battlegrounds",
+   "startTimestamp": 1798304400000,
+   "endTimestamp": 1798308000000
+  },
+  {
+   "conditionName": "Night Raid",
+   "mapDisplayName": "Dam Battlegrounds",
+   "startTimestamp": 1798304400000,
+   "endTimestamp": 1798308000000
+  },
+  {
+   "conditionName": "ARC Frigate",
+   "mapDisplayName": "Buried City",
+   "startTimestamp": 1798308000000,
+   "endTimestamp": 1798311600000
+  },
+  {
+   "conditionName": "Launch Tower Loot",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798308000000,
+   "endTimestamp": 1798311600000
+  },
+  {
+   "conditionName": "Cold Snap",
+   "mapDisplayName": "Spaceport",
+   "startTimestamp": 1798308000000,
+   "endTimestamp": 1798311600000
+  },
+  {
+   "conditionName": "Ceasefire",
+   "mapDisplayName": "The Blue Gate",
+   "startTimestamp": 1798308000000,
+   "endTimestamp": 1798311600000
+  },
+  {
+   "conditionName": "Matriarch",
+   "mapDisplayName": "Dam Battlegrounds",
+   "startTimestamp": 1798308000000,
+   "endTimestamp": 1798311600000
   }
  ]
 }
