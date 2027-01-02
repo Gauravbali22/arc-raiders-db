@@ -1,8 +1,8 @@
 {
- "contenuti": 37,
+ "contenuti": 38,
  "app": 3,
  "data": "2026-12-08",
- "note": "Lingua inglese: tasto «English» in alto.",
+ "note": "App Windows 1.5: «Cosa cercare» sopra il gioco con Ctrl+Alt+M.",
  "note_app": "App 1.3 per Windows: mostra sempre l'ultima versione scaricata, niente più pagine vecchie.",
  "apk": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB.apk",
  "exe": "https://github.com/Gauravbali22/arc-raiders-db/raw/main/download/ArcRaidersDB-Setup.exe",
@@ -33,10 +33,14 @@
   "mappe/spezzamarea.jpg",
   "mappe/stella.jpg",
   "mappe/stellab.jpg",
-  "mappe/varco.jpg"
+  "mappe/varco.jpg",
+  "overlay.html",
+  "schermo.js"
  ],
- "app_windows": 4,
+ "app_windows": 6,
  "app_android": 3,
- "note_en": "English language: «English» button at the top.",
- "note_app_en": "App 1.3 for Windows: always shows the latest downloaded version, no more old pages."
+ "note_en": "Windows app 1.5: «What to look for» over the game with Ctrl+Alt+M.",
+ "note_app_en": "App 1.3 for Windows: always shows the latest downloaded version, no more old pages.",
+ "note_app_windows": "App Windows 1.5: premi Ctrl+Alt+M in raid e a lato dello schermo vedi la mappa con i progetti e i materiali che ti mancano e dove trovarli (Ctrl+Alt+N cambia mappa). È una finestra separata: non entra nel gioco. Serve il gioco in «Finestra senza bordi». Include «Leggi dal gioco» (Ctrl+Alt+P).",
+ "note_app_windows_en": "Windows app 1.5: press Ctrl+Alt+M in a raid to see, at the side of the screen, the map with the blueprints and materials you're missing and where to find them (Ctrl+Alt+N changes map). It's a separate window: it doesn't touch the game. The game must be in borderless window mode. Includes «Read from game» (Ctrl+Alt+P)."
 }

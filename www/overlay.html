@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arc Raiders DB · Cosa cercare</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--bg:rgba(20,16,24,.94);--card:rgba(255,255,255,.06);--line:rgba(243,236,220,.16);--tx:#f3ecdc;--mut:#b9b0a0;--acc:#ffc845;--ok:#46d07a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;color:var(--tx);font:13px/1.35 Inter,Segoe UI,sans-serif;overflow:hidden;user-select:none}
+#app{display:flex;flex-direction:column;height:100%;background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.stripes{height:5px;background:linear-gradient(90deg,#e6413c 0 20%,#f08a2c 20% 40%,#ffc845 40% 60%,#46d07a 60% 80%,#3fa9f5 80%)}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px 6px}
+h1{font:700 18px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0;flex:1}
+h1 small{display:block;font:600 12px/1.2 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--acc);margin-top:3px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#17111c;border-color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 6px}
+.row button{padding:3px 7px;font-size:12px}
+#mapbox{margin:0 10px 6px;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:0 0 auto;background:#000}#mapin{position:relative;margin:0 auto}
+#mapbox img{display:block;width:100%;opacity:.8}
+#mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+#list{flex:1;overflow-y:auto;padding:0 10px 10px}
+#list::-webkit-scrollbar{width:6px}#list::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+h2{cursor:pointer;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px;display:flex;justify-content:space-between}
+.it{background:var(--card);border:1px solid transparent;border-radius:6px;padding:6px 8px;margin-bottom:4px;cursor:pointer}
+.it:hover,.it.sel{border-color:var(--acc)}
+.it b{font-weight:700}
+.it .q{float:right;color:var(--acc);font-weight:700}
+.it .w{color:var(--mut);font-size:12px;margin-top:2px}
+.n{display:inline-block;min-width:17px;height:17px;border-radius:9px;background:var(--acc);color:#17111c;font:800 11px/17px Inter,sans-serif;text-align:center;margin-right:2px;padding:0 3px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.hint{color:var(--mut);font-size:12px;background:var(--card);border-radius:6px;padding:7px 8px;margin-top:8px}
+footer{padding:6px 10px;border-top:1px solid var(--line);color:var(--mut);font-size:11px}
+kbd{font:600 11px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="stripes"></div>
+ <header>
+  <h1 id="tit">Cosa cercare<small id="sub"></small></h1>
+  <button id="lato" title="Sposta a sinistra/destra">⇆</button>
+  <button id="chiudi" title="Nascondi (Ctrl+Alt+M)">✕</button>
+ </header>
+ <div class="row" id="mappe"></div>
+ <div class="row" id="filtri"></div>
+ <div id="mapbox"><div id="mapin"><img id="img" alt=""><svg id="svg" preserveAspectRatio="none"></svg></div></div>
+ <div id="list"></div>
+ <footer id="foot"></footer>
+</div>
+<script>
+(function(){
+'use strict';
+var EN=false;try{EN=localStorage.getItem('arc-db-lang')==='en'}catch(e){}
+function T(it,en){return EN?en:it}
+function LS(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var ROM=['I','II','III','IV','V'];
+var RC={'Comune':'#9aa0a6','Non comune':'#46d07a','Raro':'#3fa9f5','Epico':'#c08cff','Leggendario':'#ffc845'};
+var D=null,S=LS('arc-db-ov',{m:'diga',f:{bp:1,bench:1,q:1,sp:1}});S.sel=null;
+if(!S.f)S.f={bp:1,bench:1,q:1,sp:1};if(!S.c)S.c={};
+function save(){try{localStorage.setItem('arc-db-ov',JSON.stringify({m:S.m,f:S.f,c:S.c}))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+function nm(o){return o?(EN&&o.en?o.en:o.n):''}
+function IT(id){return D.items[id]}
+
+// ---- cosa ti serve (letto dai progressi salvati nell'app)
+function bisogni(){
+ var own=LS('arc-db-own-v2',{})||{},doneQ=LS('arc-db-q-v2',{})||{},bench=LS('arc-db-bench',{})||{},spesa=LS('arc-db-spesa',[])||[],inv=LS('arc-db-inv',{})||{};
+ var need={};
+ function add(id,q,why){if(!IT(id)||!(q>0))return;var x=need[id]||(need[id]={id:id,q:0,why:[]});x.q+=q;if(x.why.indexOf(why)<0)x.why.push(why)}
+ if(S.f.bench)D.benches.forEach(function(b){var cur=+bench[b.id]||0;var l=(b.lv||[]).filter(function(x){return x.lv===cur+1})[0];if(l&&l.rq)Object.keys(l.rq).forEach(function(k){add(k,+l.rq[k],nm(b)+' '+(cur+1))})});
+ if(S.f.q)D.quests.forEach(function(q){if(doneQ[q.id]||!q.rq||!Object.keys(q.rq).length)return;if(!(q.prev||[]).every(function(p){return doneQ[p]}))return;Object.keys(q.rq).forEach(function(k){add(k,+q.rq[k],T('Missione: ','Quest: ')+nm(q))})});
+ if(S.f.sp)spesa.forEach(function(t){if(t.off)return;var e=IT(t.id),o={};function ad(c,m){Object.keys(c||{}).forEach(function(k){o[k]=(o[k]||0)+c[k]*m})}
+  if(t.k==='craft'&&e)ad(e.rc,t.q||1);
+  if(t.k==='up'&&e)(e.up||[]).forEach(function(u){var L=ROM.indexOf(u.lv)+1;if(L>t.from&&L<=t.to)ad(u.c,1)});
+  if(t.k==='bench'){var b=D.benches.filter(function(x){return x.id===t.id})[0];var l=b&&b.lv.filter(function(x){return x.lv===t.lv})[0];if(l)ad(l.rq,1)}
+  Object.keys(o).forEach(function(k){add(k,o[k],T('Lista della spesa','Shopping list'))})});
+ Object.keys(need).forEach(function(k){need[k].q-=(+inv[k]||0);if(need[k].q<=0)delete need[k]});
+ var bps=S.f.bp?D.bps.filter(function(b){return !own[b.id]}):[];
+ return {need:need,bps:bps,benchSet:Object.keys(bench).length>0,ownSet:Object.keys(own).length>0};
+}
+
+function punti(m,e){// contenitori/posti della mappa dove può uscire l'oggetto
+ if(!m.p)return[];var cats=e.c||(e.dr&&!e.ct?['ARC']:null),ct=e.ct||[];
+ var ci=(cats||[]).map(function(c){return D.cats.indexOf(c)}).filter(function(i){return i>=0});
+ if(!ci.length&&!ct.length)return[];
+ return m.p.filter(function(p){return p[4]===0&&(p[2].some(function(c){return ci.indexOf(c)>=0})||ct.indexOf(p[5])>=0)});
+}
+
+var rows=[];
+function calcola(){
+ var m=D.maps.filter(function(x){return x.k===S.m})[0]||D.maps[0];S.m=m.k;
+ var B=bisogni();rows=[];
+ B.bps.forEach(function(b){var z=(b.z&&b.z[m.k])||[];if(z.length)rows.push({g:'bp',n:nm(b),r:b.r,z:z,w:b.s||'',q:''})});
+ Object.keys(B.need).forEach(function(id){var x=B.need[id],e=IT(id),z=(e.z&&e.z[m.k])||[],P=punti(m,e);
+  if(!z.length&&!P.length)return;
+  var cnt={};P.forEach(function(p){var n=D.pn[p[3]];cnt[n]=(cnt[n]||0)+1});
+  var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,3).map(function(n){return cnt[n]+'× '+n});
+  rows.push({g:'mat',n:nm(e),r:e.r,z:z,q:x.q,w:x.why.slice(0,2).join(' · '),p:P,top:top})});
+ rows.sort(function(a,b){return (a.g===b.g?0:a.g==='bp'?-1:1)||(b.z.length-a.z.length)});
+ return {m:m,B:B};
+}
+
+function disegna(){
+ var r=calcola(),m=r.m,B=r.B;
+ $('tit').firstChild.nodeValue=T('Cosa cercare','What to look for');
+ $('sub').textContent=nm(m)+(m.full&&!EN?' · '+m.full:'');
+ $('mappe').innerHTML=D.maps.map(function(x){return '<button data-m="'+x.k+'" class="'+(x.k===m.k?'on':'')+'">'+esc(nm(x))+'</button>'}).join('');
+ var F=[['bp',T('Progetti','Blueprints')],['bench',T('Banchi','Benches')],['q',T('Missioni','Quests')],['sp',T('Lista spesa','Shopping list')]];
+ $('filtri').innerHTML=F.map(function(f){return '<button data-f="'+f[0]+'" class="'+(S.f[f[0]]?'on':'')+'">'+f[1]+'</button>'}).join('');
+ // mappa
+ $('img').src='mappe/'+m.k+'.jpg';$('mapin').style.width='min(100%, calc(34vh * '+(m.w/m.h).toFixed(4)+'))';
+ var hot={};rows.forEach(function(x){x.z.forEach(function(i){hot[i]=(hot[i]||0)+1})});
+ var sel=S.sel!=null?rows[S.sel]:null,selZ=sel?sel.z:[],selP=sel&&sel.p?sel.p:[];
+ var R=Math.round(m.w/26),svg='';
+ selP.forEach(function(p){svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+Math.round(R/4)+'" fill="#3fa9f5" stroke="#000" stroke-width="3"/>'});
+ m.z.forEach(function(z,i){var h=hot[i],on=selZ.indexOf(i)>=0;var c=on?'#ffc845':h?'rgba(255,200,69,.75)':'rgba(243,236,220,.25)';
+  svg+='<g><circle cx="'+z.x+'" cy="'+z.y+'" r="'+(on?R*1.25:R)+'" fill="'+c+'" stroke="#17111c" stroke-width="'+(on?8:5)+'"/><text x="'+z.x+'" y="'+(z.y+R*.4)+'" text-anchor="middle" style="font:800 '+Math.round(R*1.1)+'px Inter;fill:#17111c">'+(i+1)+'</text></g>'});
+ $('svg').setAttribute('viewBox','0 0 '+m.w+' '+m.h);$('svg').innerHTML=svg;
+ // lista
+ var h='',g='';
+ if(!rows.length)h+='<div class="hint">'+T('Su questa mappa non c’è niente di quello che ti manca (per le scelte qui sopra). Prova un’altra mappa.','Nothing you are missing is on this map (for the filters above). Try another map.')+'</div>';
+ rows.forEach(function(x,i){
+  if(x.g!==g){g=x.g;var n=rows.filter(function(y){return y.g===g}).length;h+='<h2 data-c="'+g+'"><span>'+(S.c[g]?'▸ ':'▾ ')+(g==='bp'?T('Progetti che ti mancano','Missing blueprints'):T('Materiali che ti servono','Materials you need'))+'</span><span>'+n+'</span></h2>'}
+  if(S.c[x.g])return;
+  var zz=x.z.slice(0,4).map(function(j){return '<span class="n">'+(j+1)+'</span>'+esc(m.z[j].n)}).join('  ');
+  h+='<div class="it'+(S.sel===i?' sel':'')+'" data-i="'+i+'">'+(x.q?'<span class="q">×'+x.q+'</span>':'')+'<span class="dot" style="background:'+(RC[x.r]||'#9aa0a6')+'"></span><b>'+esc(x.n)+'</b>'+
+   (zz?'<div class="w">📍 '+zz+'</div>':'')+(x.top&&x.top.length?'<div class="w">📦 '+esc(x.top.join(', '))+'</div>':'')+(x.w?'<div class="w">'+esc(x.w)+'</div>':'')+'</div>'});
+ if(!B.ownSet&&S.f.bp)h+='<div class="hint">'+T('Non hai ancora segnato i progetti che hai: li mostro tutti. Segnali nell’app (Progetti) o con Ctrl+Alt+P.','You haven’t marked your blueprints yet, so all are shown. Mark them in the app (Blueprints) or with Ctrl+Alt+P.')+'</div>';
+ if(!B.benchSet&&S.f.bench)h+='<div class="hint">'+T('Livelli dei banchi non segnati: conto il livello 1 di tutti. Segnali nell’app (Rifugio) o con Ctrl+Alt+P dall’Officina.','Bench levels not set: counting level 1 for all. Set them in the app or with Ctrl+Alt+P in the Workshop.')+'</div>';
+ $('list').innerHTML=h;
+ $('foot').innerHTML='<kbd>Ctrl+Alt+M</kbd> '+T('mostra/nascondi','show/hide')+' · <kbd>Ctrl+Alt+N</kbd> '+T('mappa dopo','next map')+' · '+T('clic su una riga: zone e contenitori sulla mappa','click a row: zones and containers on the map');
+}
+
+document.addEventListener('click',function(e){
+ var t=e.target.closest('button,.it,h2');if(!t)return;
+ if(t.dataset.c){S.c[t.dataset.c]=S.c[t.dataset.c]?0:1;save();disegna();return}
+ if(t.dataset.m){S.m=t.dataset.m;S.sel=null;save();disegna()}
+ else if(t.dataset.f){S.f[t.dataset.f]=S.f[t.dataset.f]?0:1;S.sel=null;save();disegna()}
+ else if(t.dataset.i!=null){var i=+t.dataset.i;S.sel=S.sel===i?null:i;disegna()}
+ else if(t.id==='chiudi')manda('ovChiudi');
+ else if(t.id==='lato')manda('ovLato');
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')manda('ovChiudi')});
+function manda(m){try{window.chrome.webview.postMessage({ov:m})}catch(e){}}
+
+// chiamate dall'app
+window.__ovAggiorna=function(){try{EN=localStorage.getItem('arc-db-lang')==='en'}catch(e){}if(D)disegna()};
+window.__ovMappa=function(d){if(!D)return;var i=D.maps.map(function(x){return x.k}).indexOf(S.m);S.m=D.maps[(i+d+D.maps.length)%D.maps.length].k;S.sel=null;save();disegna()};
+
+fetch('dati.json').then(function(r){return r.json()}).then(function(d){D=d;disegna()}).catch(function(){$('list').innerHTML='<div class="hint">'+T('Non riesco a leggere i dati.','Cannot read the data.')+'</div>'});
+})();
+</script>
+</body>
+</html>
